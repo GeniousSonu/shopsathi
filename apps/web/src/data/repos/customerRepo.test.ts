@@ -104,4 +104,3 @@ describe('customerRepo M7 & cross-shop coins', () => {
     expect(list).toHaveLength(0);
   });
 });
-

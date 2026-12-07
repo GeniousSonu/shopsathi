@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M8**
+Current milestone: **M9**
 
 ---
 
@@ -102,11 +102,11 @@ Current milestone: **M8**
 
 ## M8 Returns, voids, udhaar, labels
 
-- [ ] Bill lookup (scan, number, phone)
-- [ ] Returns and exchanges with stock, money, coin reversal
-- [ ] Void with reversing entries
-- [ ] Credit ledger and customer due screen
-- [ ] Label generator and print
+- [x] Bill lookup (scan, number, phone)
+- [x] Returns and exchanges with stock, money, coin reversal
+- [x] Void with reversing entries
+- [x] Credit ledger and customer due screen
+- [x] Label generator and print
 - DoD: nothing deleted; reversals balance.
 
 ## M9 Staff and permissions

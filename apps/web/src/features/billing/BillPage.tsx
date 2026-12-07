@@ -361,7 +361,9 @@ export function BillPage() {
   const cashChangePaise = Math.max(0, safePaise(cashReceived) - billCalc.totals.totalPaise);
 
   if (step === 'done' && completedBundle) {
-    const lang: SupportedLanguage = (SUPPORTED_LANGUAGES as readonly string[]).includes(i18n.language)
+    const lang: SupportedLanguage = (SUPPORTED_LANGUAGES as readonly string[]).includes(
+      i18n.language,
+    )
       ? (i18n.language as SupportedLanguage)
       : 'en';
     const receiptModel: ReceiptModel = {

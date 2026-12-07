@@ -272,5 +272,37 @@
       "invalidPhone": "Enter a valid 10-digit Indian mobile number",
       "reasonRequired": "Enter non-zero coins and a reason"
     }
+  },
+  "returns": {
+    "title": "Returns & Voids",
+    "searchPlaceholder": "Search bill number...",
+    "restock": "Return items to stock",
+    "processReturn": "Process return",
+    "voidBill": "Void entire bill",
+    "confirmVoid": "Void this bill? Stock and coins will be reversed. Nothing is deleted.",
+    "returnDone": "Return recorded",
+    "voidDone": "Bill voided",
+    "voidedBadge": "VOID",
+    "refundMethods": {
+      "cash": "Refund Cash",
+      "upi": "Refund UPI",
+      "coins": "Refund Coins",
+      "credit": "Refund to Udhaar"
+    },
+    "errors": {
+      "billNotFound": "Bill not found",
+      "alreadyVoid": "Bill is already voided",
+      "noItems": "Select at least one item"
+    }
+  },
+  "labels": {
+    "title": "Barcode Labels",
+    "printSheet": "Print label sheet"
+  },
+  "more": {
+    "reports": "Reports & Day Close",
+    "staff": "Staff & Permissions",
+    "businesses": "Businesses",
+    "settings": "Settings"
   }
 }

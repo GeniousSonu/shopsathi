@@ -58,5 +58,12 @@ Status: Complete (real 58mm printer test in `docs/MANUAL_STEPS.md`)
 ## M7 — Customers and coins
 
 Status: Complete
+
 - **Plan:** Build `customerRepo.ts` (`+91` phone normalization, WhatsApp consent timestamp, coin balance/overdraft, credit due, DPDP anonymization); build `CustomersPage.tsx` and `CustomerDetailPage.tsx`; wire customer lookup, capped coin redemption, and credit payment into `BillPage.tsx`.
 - **Tests:** `customerRepo.test.ts` (cross-shop earn/redeem + anonymize), Playwright `m7.spec.ts` (invalid phone guard, earn 10 coins, 51->10 cap clamp, public bill coin balance).
+
+## M8 — Returns, voids, udhaar, labels
+
+Status: Complete
+- **Plan:** Build `returnRepo.ts` (bill lookup, returns with stock/coin/credit reversals, voids without deletion); build `ReturnsPage.tsx`, `LabelsPage.tsx` (QR labels + A4 print), and `MorePage.tsx` hub.
+- **Tests:** `returnRepo.test.ts` (void reverses stock & coins without deleting bill), Playwright `m8.spec.ts` (return restocks item + QR label generation).

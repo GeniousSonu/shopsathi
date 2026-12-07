@@ -10,23 +10,14 @@ import { CustomerDetailPage } from './features/customers/CustomerDetailPage';
 import { CustomersPage } from './features/customers/CustomersPage';
 import { ItemsPage } from './features/items/ItemsPage';
 import { ProductFormPage } from './features/items/ProductFormPage';
+import { LabelsPage } from './features/labels/LabelsPage';
+import { MorePage } from './features/more/MorePage';
 import { PublicBillPage } from './features/receipt/PublicBillPage';
+import { ReturnsPage } from './features/returns/ReturnsPage';
 import { StockPage } from './features/stock/StockPage';
 import { SyncStatusPage } from './features/sync/SyncStatusPage';
 import { HomePage } from './pages/HomePage';
 import { OfflinePage } from './pages/OfflinePage';
-
-function PlaceholderScreen({ textKey }: { textKey: string }) {
-  const { t } = useTranslation();
-  const { business } = useAuth();
-  return (
-    <section className="mx-auto max-w-[560px]">
-      <div className="rounded-md border border-border bg-surface p-4">
-        <p className="text-body text-ink">{t(textKey, { code: business?.code ?? '' })}</p>
-      </div>
-    </section>
-  );
-}
 
 function AppRoutes() {
   const { session, loading } = useAuth();
@@ -73,11 +64,19 @@ function AppRoutes() {
           path="/more"
           element={
             session && session.role !== 'cashier' ? (
-              <PlaceholderScreen textKey="placeholder.moreReady" />
+              <MorePage />
             ) : (
               <Navigate to={session ? '/bill' : '/login'} replace />
             )
           }
+        />
+        <Route
+          path="/returns"
+          element={session ? <ReturnsPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/labels"
+          element={session ? <LabelsPage /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/sync"

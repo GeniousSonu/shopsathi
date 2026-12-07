@@ -63,4 +63,3 @@ test('M7: Customer capture, coin earn, capped redemption, and public bill coin b
   await expect(page.getByLabel('Redeem coins (max 10)')).toHaveValue('10');
   await expect(page.getByText('₹1,190').first()).toBeVisible();
 });
-
