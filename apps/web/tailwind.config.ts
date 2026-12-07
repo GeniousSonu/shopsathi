@@ -5,31 +5,43 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: 'var(--color-bg)',
+        canvas: 'var(--color-canvas)',
         surface: 'var(--color-surface)',
-        'surface-muted': 'var(--color-surface-muted)',
-        text: 'var(--color-text)',
-        'text-muted': 'var(--color-text-muted)',
+        'surface-2': 'var(--color-surface-2)',
         border: 'var(--color-border)',
-        primary: {
-          DEFAULT: 'var(--color-primary)',
-          foreground: 'var(--color-primary-foreground)',
-        },
-        warning: {
-          DEFAULT: 'var(--color-warning)',
-          foreground: 'var(--color-warning-foreground)',
-        },
-        danger: {
-          DEFAULT: 'var(--color-danger)',
-          foreground: 'var(--color-danger-foreground)',
+        'border-strong': 'var(--color-border-strong)',
+        ink: 'var(--color-ink)',
+        'ink-2': 'var(--color-ink-2)',
+        'ink-3': 'var(--color-ink-3)',
+        'on-ink': 'var(--color-on-ink)',
+        accent: {
+          DEFAULT: 'var(--color-accent)',
+          soft: 'var(--color-accent-soft)',
+          foreground: 'var(--color-on-accent)',
         },
         success: {
           DEFAULT: 'var(--color-success)',
-          foreground: 'var(--color-success-foreground)',
+          soft: 'var(--color-success-soft)',
+        },
+        warning: {
+          DEFAULT: 'var(--color-warning)',
+          soft: 'var(--color-warning-soft)',
+        },
+        danger: {
+          DEFAULT: 'var(--color-danger)',
+          soft: 'var(--color-danger-soft)',
         },
       },
       fontFamily: {
         sans: ['var(--font-sans)'],
+      },
+      fontSize: {
+        display: ['var(--text-display)', { lineHeight: 'var(--lh-display)', fontWeight: '600' }],
+        title: ['var(--text-title)', { lineHeight: 'var(--lh-title)', fontWeight: '600' }],
+        heading: ['var(--text-heading)', { lineHeight: 'var(--lh-heading)', fontWeight: '600' }],
+        body: ['var(--text-body)', { lineHeight: 'var(--lh-body)', fontWeight: '400' }],
+        label: ['var(--text-label)', { lineHeight: 'var(--lh-label)', fontWeight: '500' }],
+        caption: ['var(--text-caption)', { lineHeight: 'var(--lh-caption)', fontWeight: '400' }],
       },
       borderRadius: {
         sm: 'var(--radius-sm)',
@@ -42,8 +54,10 @@ export default {
       minWidth: {
         touch: 'var(--size-touch-min)',
       },
+      boxShadow: {
+        sheet: 'var(--shadow-sheet)',
+      },
     },
   },
   plugins: [],
 } satisfies Config;
-

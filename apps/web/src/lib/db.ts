@@ -22,4 +22,3 @@ export class ShopSathiDB extends Dexie {
 }
 
 export const db = new ShopSathiDB();
-

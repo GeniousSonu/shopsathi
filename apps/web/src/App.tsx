@@ -1,6 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, WifiOff } from 'lucide-react';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { HomePage } from './pages/HomePage';
@@ -12,29 +11,23 @@ export function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-bg text-text flex flex-col">
-        <header className="sticky top-0 z-10 border-b border-border bg-surface px-4 py-2">
-          <div className="mx-auto flex max-w-md items-center justify-between gap-2">
+      <div className="min-h-screen bg-canvas text-ink flex flex-col">
+        <header className="sticky top-0 z-10 h-14 border-b border-border bg-surface px-4 flex items-center">
+          <div className="mx-auto flex w-full max-w-[560px] items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-lg font-bold text-primary">{t('app.name')}</span>
+              <span className="text-heading text-ink">{t('app.name')}</span>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
-                  isOnline ? 'bg-surface-muted text-success' : 'bg-warning text-warning-foreground'
+                className={`inline-flex h-6 items-center gap-1.5 rounded-sm px-2 text-caption font-medium ${
+                  isOnline ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'
                 }`}
                 role="status"
                 aria-live="polite"
               >
-                {isOnline ? (
-                  <>
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t('status.online')}</span>
-                  </>
-                ) : (
-                  <>
-                    <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t('status.offline')}</span>
-                  </>
-                )}
+                <span
+                  className={`h-2 w-2 rounded-full ${isOnline ? 'bg-success' : 'bg-warning'}`}
+                  aria-hidden="true"
+                />
+                <span>{isOnline ? t('status.online') : t('status.offline')}</span>
               </span>
             </div>
 
@@ -45,13 +38,13 @@ export function App() {
         {!isOnline && (
           <div
             role="alert"
-            className="border-b border-border bg-warning px-4 py-2 text-center text-xs font-medium text-warning-foreground"
+            className="border-b border-border bg-warning-soft px-4 py-2 text-center text-caption font-medium text-warning"
           >
             {t('status.offlineBanner')}
           </div>
         )}
 
-        <main className="flex-1 px-4 py-4">
+        <main className="flex-1 p-4">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/offline" element={<OfflinePage />} />

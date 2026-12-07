@@ -1,0 +1,178 @@
+# TASKS: Build Checklist
+
+Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
+Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
+
+Current milestone: **M0**
+
+---
+
+## M0 Foundation
+
+- [x] Create pnpm monorepo: `apps/web`, `packages/shared`, `supabase`, `docs`
+- [x] Vite + React 18 + TypeScript strict
+- [ ] Tailwind with CSS-variable tokens from `DESIGN.md`
+- [x] vite-plugin-pwa: manifest, icons placeholder, offline shell
+- [x] React Router with route skeleton
+- [x] i18next with `en`, `hi`, `bn`, `or`; missing-key CI check
+- [ ] Self-hosted fonts (IBM Plex Sans, Noto Bengali, Noto Oriya, Devanagari)
+- [~] Dexie setup and repository pattern example
+- [x] Supabase client and local Supabase via CLI
+- [x] `packages/shared`: money helpers, coin functions, tests
+- [x] ESLint, Prettier, Vitest, Playwright, CI pipeline
+- [~] Cloudflare Pages deploy with preview per branch
+- [x] `docs/decisions.md` created
+- DoD: installable PWA, language switch works, offline page loads, CI green, preview URL live.
+
+## M1 Auth and organization
+
+- [ ] Migrations: organizations, profiles, businesses, memberships + RLS
+- [ ] Owner sign-up (username/password, synthetic email, no confirmation)
+- [ ] Recovery codes generation and display
+- [ ] Staff creation edge function (owner only)
+- [ ] Staff login: shop code + username + PIN, lockout after 5 failures
+- [ ] Session persistence and offline session cache
+- [ ] Onboarding wizard (language, business type, UPI ID, coin defaults)
+- [ ] Preloaded categories per business type
+- [ ] RLS tests: owner vs staff vs outsider
+- DoD: PRD 8.1 and 8.2 acceptance criteria pass.
+
+## M2 Local DB and sync
+
+- [ ] Dexie schema mirroring PRD Section 7
+- [ ] Outbox table and push worker with backoff
+- [ ] Pull sync per table with `last_pulled_at`
+- [ ] Device registration and bill-number sequence
+- [ ] Sync status indicator and "needs attention" list
+- [ ] Persistent storage request and unsynced-data warning
+- [ ] Offline convergence tests (two clients)
+- DoD: two offline devices converge; no duplicates on retry.
+
+## M3 Products, variants, scanner
+
+- [ ] Categories CRUD
+- [ ] Product and variant forms with zod validation
+- [ ] Scan-first quick add and "add another size"
+- [ ] Image capture and compression (≤100 KB)
+- [ ] Offline search by name, brand, size, barcode
+- [ ] Scanner component (BarcodeDetector + ZXing fallback, torch, beep/vibrate, manual entry)
+- [ ] Permission-denied help screen
+- [ ] Duplicate barcode protection
+- DoD: PRD 8.3 and 8.4 AC pass on a real Android phone.
+
+## M4 Stock
+
+- [ ] Stock movements and derived on-hand
+- [ ] Add stock, adjust, damage flows
+- [ ] Opening stock CSV import with template
+- [ ] Low-stock alerts
+- [ ] Stock count mode
+- DoD: on-hand equals sum of movements in tests.
+
+## M5 Billing
+
+- [ ] Cart with scan-to-add and quantity edit
+- [ ] Domain `calculateBill` with tests
+- [ ] Line and bill discounts; role limits
+- [ ] Approval dialog (local PIN hash check)
+- [ ] Hold and resume bills
+- [ ] Payments: cash with change, UPI QR, credit, split
+- [ ] Quick-sell tiles
+- [ ] Atomic local save
+- [ ] Offline-safe bill numbering
+- DoD: 30-second bill test; totals reconcile; no duplicate bill numbers.
+
+## M6 Receipt, print, WhatsApp, public bill
+
+- [ ] Receipt model and renderer (text + bitmap)
+- [ ] Web Bluetooth ESC/POS printing, printer pairing, PDF fallback
+- [ ] `shareBill()` with `wa.me` message
+- [ ] `get_public_bill` RPC and `/b/:token` page
+- DoD: verified on two real 58mm printers; correct text in all four languages.
+
+## M7 Customers and coins
+
+- [ ] Customer capture with consent line and phone validation
+- [ ] Lookup by phone
+- [ ] Coin ledger, earn, redeem caps, reverse
+- [ ] Redemption UI with cap enforcement
+- [ ] Customer detail: history, coins, credit
+- [ ] Coin balance on public bill page
+- DoD: all coin tests pass, including PRD 8.9 worked example.
+
+## M8 Returns, voids, udhaar, labels
+
+- [ ] Bill lookup (scan, number, phone)
+- [ ] Returns and exchanges with stock, money, coin reversal
+- [ ] Void with reversing entries
+- [ ] Credit ledger and customer due screen
+- [ ] Label generator and print
+- DoD: nothing deleted; reversals balance.
+
+## M9 Staff and permissions
+
+- [ ] Staff list and form with permission toggles and discount limit
+- [ ] Permission keys in `packages/shared`
+- [ ] UI gating plus RLS enforcement
+- [ ] Cashier views hide cost/profit (and cache excludes them)
+- [ ] Staff activity from audit log
+- DoD: cashier cannot access restricted data through UI or API.
+
+## M10 Multi-business
+
+- [ ] Add business flow
+- [ ] Business switcher
+- [ ] Per-business settings and coin override
+- [ ] All-business owner overview
+- DoD: coins earned in one business redeem in another; data never mixes.
+
+## M11 Reports, day close, export
+
+- [ ] Dashboard
+- [ ] Sales, best sellers, slow movers, staff, discounts, payments, credit due, stock value
+- [ ] Day close
+- [ ] Excel/CSV and PDF export
+- DoD: report totals equal raw data.
+
+## M12 Full i18n pass
+
+- [ ] Complete all screens in all languages
+- [ ] Overflow checks at 360px
+- [ ] Native review log
+- DoD: 100% key coverage; screenshots reviewed.
+
+## M13 Demo, analytics, ops
+
+- [ ] Demo seed and expiry
+- [ ] PostHog events (no personal data)
+- [ ] Sentry
+- [ ] Keep-alive Worker
+- [ ] Diagnostics screen
+- DoD: demo ready in under 10 seconds; analytics contain no personal data.
+
+## M14 Visual design pass
+
+- [ ] Present 2 design directions to owner
+- [ ] Apply approved system
+- [ ] Contrast and accessibility check
+- DoD: owner approval; no functional regressions.
+
+## M15 Pilot and launch
+
+- [ ] Install on uncle's phone; load real products
+- [ ] Real printer test; two staff accounts
+- [ ] One-week live trial and bug triage
+- [ ] Backup and restore test
+- [ ] Privacy notice
+- [ ] Landing page and demo script
+- DoD: one week of real use with no data loss.
+
+---
+
+## Blocked / waiting on owner
+
+- Final name and logo (default: ShopSathi)
+- Coin expiry decision (default: none)
+- Tax lines decision (default: none, optional GSTIN print)
+- Printer model (default: generic 58mm ESC/POS)
+- Native reviewers for Hindi, Bengali, Odia (default: AI drafts marked for review)

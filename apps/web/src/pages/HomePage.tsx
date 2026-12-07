@@ -29,29 +29,29 @@ export function HomePage() {
   };
 
   return (
-    <section className="mx-auto max-w-md space-y-6 py-4">
-      <div className="rounded-lg border border-border bg-surface p-5 shadow-sm space-y-3">
-        <h1 className="text-xl font-bold text-text">{t('home.welcome')}</h1>
-        <p className="text-sm text-text-muted">{t('home.subtitle')}</p>
-        <p className="text-sm text-text-muted">{t('home.pwaReady')}</p>
+    <section className="mx-auto max-w-[560px] space-y-4">
+      <div className="rounded-md border border-border bg-surface p-4 space-y-3">
+        <h1 className="text-title text-ink">{t('home.welcome')}</h1>
+        <p className="text-body text-ink-2">{t('home.subtitle')}</p>
+        <p className="text-label text-ink-2">{t('home.pwaReady')}</p>
 
         <div className="pt-2 flex flex-col gap-3">
           {installPrompt && (
             <button
               type="button"
               onClick={() => void handleInstall()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 min-h-touch text-base font-semibold text-primary-foreground"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink px-4 min-h-[56px] text-body font-semibold text-on-ink"
             >
-              <Download className="h-5 w-5" aria-hidden="true" />
+              <Download className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               <span>{t('home.installButton')}</span>
             </button>
           )}
 
           <Link
             to="/offline"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface-muted px-4 py-3 min-h-touch text-base font-medium text-text"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 min-h-touch text-body font-medium text-ink"
           >
-            <WifiOff className="h-5 w-5 text-text-muted" aria-hidden="true" />
+            <WifiOff className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('home.viewOfflinePage')}</span>
           </Link>
         </div>
@@ -59,4 +59,3 @@ export function HomePage() {
     </section>
   );
 }
-
