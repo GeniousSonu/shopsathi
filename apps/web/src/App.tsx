@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from './components/AppShell';
@@ -21,6 +22,10 @@ import { StockPage } from './features/stock/StockPage';
 import { SyncStatusPage } from './features/sync/SyncStatusPage';
 import { HomePage } from './pages/HomePage';
 import { OfflinePage } from './pages/OfflinePage';
+
+const ReportsPage = lazy(() =>
+  import('./features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
+);
 
 function AppRoutes() {
   const { session, loading } = useAuth();
@@ -96,6 +101,20 @@ function AppRoutes() {
           element={
             session && session.role === 'owner' ? (
               <BusinessesPage />
+            ) : (
+              <Navigate to={session ? '/bill' : '/login'} replace />
+            )
+          }
+        />
+        <Route
+          path="/reports"
+          element={
+            session && session.role !== 'cashier' ? (
+              <Suspense
+                fallback={<div className="p-4 text-body text-ink-2">{t('app.loading')}</div>}
+              >
+                <ReportsPage />
+              </Suspense>
             ) : (
               <Navigate to={session ? '/bill' : '/login'} replace />
             )

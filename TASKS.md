@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M11**
+Current milestone: **M12**
 
 ---
 
@@ -128,10 +128,10 @@ Current milestone: **M11**
 
 ## M11 Reports, day close, export
 
-- [ ] Dashboard
-- [ ] Sales, best sellers, slow movers, staff, discounts, payments, credit due, stock value
-- [ ] Day close
-- [ ] Excel/CSV and PDF export
+- [x] Dashboard
+- [x] Sales, best sellers, slow movers, staff, discounts, payments, credit due, stock value
+- [x] Day close
+- [x] Excel/CSV and PDF export
 - DoD: report totals equal raw data.
 
 ## M12 Full i18n pass

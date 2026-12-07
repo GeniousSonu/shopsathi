@@ -343,5 +343,24 @@
     "saved": "ସେଭ୍ ହୋଇଛି",
     "exportBackup": "ସମ୍ପୂର୍ଣ୍ଣ JSON ବ୍ୟାକଅପ୍ ଏକ୍ସପୋର୍ଟ",
     "privacyNotice": "ଗୋପନୀୟତା: ଗ୍ରାହକଙ୍କ ଫୋନ୍ ନମ୍ବର କେବଳ ବିଲ୍ ଏବଂ ଲୟାଲଟି କଏନ୍ ପାଇଁ ସମ୍ମତି ସହିତ ରଖାଯାଏ।"
+  },
+  "reports": {
+    "days1": "ଆଜି",
+    "days7": "7 ଦିନ",
+    "days30": "30 ଦିନ",
+    "allBusinesses": "ସବୁ ଦୋକାନ",
+    "totalSales": "ମୋଟ୍ ବିକ୍ରୟ",
+    "billsCount": "{{count}} ବିଲ୍",
+    "paymentSplit": "ପେମେଣ୍ଟ୍",
+    "profit": "ଆନୁମାନିକ ଲାଭ",
+    "stockValue": "ଷ୍ଟକ୍ ମୂଲ୍ୟ",
+    "lowStockCount": "{{count}} କମ୍ ଷ୍ଟକ୍",
+    "topItems": "ସର୍ବାଧିକ ବିକ୍ରି ସାମଗ୍ରୀ",
+    "noSales": "ଏହି ସମୟରେ କୌଣସି ବିକ୍ରୟ ହୋଇନାହିଁ।",
+    "dayClose": "ଡେ କ୍ଲୋଜ୍",
+    "expectedCash": "ଆଶାକରା ନଗଦ: {{amount}}",
+    "countedCash": "ଗଣା ନଗଦ (₹)",
+    "saveDayClose": "ଦିନ ବନ୍ଦ କରନ୍ତୁ",
+    "difference": "ପାର୍ଥକ୍ୟ: {{amount}}"
   }
 }

@@ -57,4 +57,3 @@ describe('businessRepo M10 multi-business isolation', () => {
     expect(nurseryCats.some((c) => c.name === 'Seeds')).toBe(true);
   });
 });
-

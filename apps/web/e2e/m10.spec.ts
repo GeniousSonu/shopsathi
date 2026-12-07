@@ -50,4 +50,3 @@ test('M10: Multi-business isolation with shared loyalty coins', async ({ page })
   await page.getByRole('link', { name: 'Customers' }).click();
   await expect(page.getByText('10 coins')).toBeVisible();
 });
-

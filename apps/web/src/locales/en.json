@@ -343,5 +343,24 @@
     "saved": "Saved",
     "exportBackup": "Export full JSON backup",
     "privacyNotice": "Privacy: Customer phone numbers are stored only for bills and loyalty coins with consent."
+  },
+  "reports": {
+    "days1": "Today",
+    "days7": "7 days",
+    "days30": "30 days",
+    "allBusinesses": "All businesses",
+    "totalSales": "Total sales",
+    "billsCount": "{{count}} bills",
+    "paymentSplit": "Payments",
+    "profit": "Estimated profit",
+    "stockValue": "Stock value",
+    "lowStockCount": "{{count}} low stock",
+    "topItems": "Top selling items",
+    "noSales": "No sales in this period.",
+    "dayClose": "Day close",
+    "expectedCash": "Expected cash: {{amount}}",
+    "countedCash": "Counted cash (₹)",
+    "saveDayClose": "Close day",
+    "difference": "Difference: {{amount}}"
   }
 }

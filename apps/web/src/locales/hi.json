@@ -343,5 +343,24 @@
     "saved": "सेव हो गया",
     "exportBackup": "पूरा JSON बैकअप एक्सपोर्ट करें",
     "privacyNotice": "गोपनीयता: ग्राहकों के फ़ोन नंबर केवल बिल और लॉयल्टी कॉइन के लिए सहमति से सेव किए जाते हैं।"
+  },
+  "reports": {
+    "days1": "आज",
+    "days7": "7 दिन",
+    "days30": "30 दिन",
+    "allBusinesses": "सभी दुकानें",
+    "totalSales": "कुल बिक्री",
+    "billsCount": "{{count}} बिल",
+    "paymentSplit": "भुगतान",
+    "profit": "अनुमानित लाभ",
+    "stockValue": "स्टॉक मूल्य",
+    "lowStockCount": "{{count}} कम स्टॉक",
+    "topItems": "सबसे ज़्यादा बिकने वाले सामान",
+    "noSales": "इस अवधि में कोई बिक्री नहीं हुई।",
+    "dayClose": "डे क्लोज़",
+    "expectedCash": "अपेक्षित नकद: {{amount}}",
+    "countedCash": "गिना हुआ नकद (₹)",
+    "saveDayClose": "दिन बंद करें",
+    "difference": "अंतर: {{amount}}"
   }
 }

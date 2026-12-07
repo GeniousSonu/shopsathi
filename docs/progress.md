@@ -79,5 +79,12 @@ Status: Complete
 ## M10 — Multi-business
 
 Status: Complete
+
 - **Plan:** Build `businessRepo.ts` (create business with preloaded categories, switch active business, update settings); build `BusinessesPage.tsx`, `SettingsPage.tsx` (business profile + JSON backup + privacy notice), and 1-tap switcher in `AppShell.tsx`.
 - **Tests:** `businessRepo.test.ts` (catalog isolation across businesses), Playwright `m10.spec.ts` (add second business, isolated items, shared customer coins).
+
+## M11 — Reports, day close, export
+
+Status: Complete
+- **Plan:** Build `reportsRepo.ts` (offline sales, cash/UPI/credit split, profit for permitted roles, top items, stock value, low stock, day close, UTF-8 BOM CSV export); build lazy-loaded `ReportsPage.tsx` with single/all-business toggle and PDF print.
+- **Tests:** `reportsRepo.test.ts` (reconciliation & profit hiding), Playwright `m11.spec.ts` (reports + day close), initial JS `227.22 kB` gzipped.

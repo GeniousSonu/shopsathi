@@ -343,5 +343,24 @@
     "saved": "সেভ হয়েছে",
     "exportBackup": "সম্পূর্ণ JSON ব্যাকআপ এক্সপোর্ট",
     "privacyNotice": "গোপনীয়তা: গ্রাহকদের ফোন নম্বর শুধুমাত্র বিল এবং লয়্যালটি কয়েনের জন্য সম্মতিসহ সংরক্ষণ করা হয়।"
+  },
+  "reports": {
+    "days1": "আজ",
+    "days7": "৭ দিন",
+    "days30": "৩০ দিন",
+    "allBusinesses": "সব দোকান",
+    "totalSales": "মোট বিক্রি",
+    "billsCount": "{{count}}টি বিল",
+    "paymentSplit": "পেমেন্ট",
+    "profit": "আনুমানিক লাভ",
+    "stockValue": "স্টক মূল্য",
+    "lowStockCount": "{{count}}টি কম স্টক",
+    "topItems": "সর্বাধিক বিক্রিত জিনিস",
+    "noSales": "এই সময়ে কোনো বিক্রি হয়নি।",
+    "dayClose": "ডে ক্লোজ",
+    "expectedCash": "প্রত্যাশিত নগদ: {{amount}}",
+    "countedCash": "গোনা নগদ (₹)",
+    "saveDayClose": "দিন শেষ করুন",
+    "difference": "পার্থক্য: {{amount}}"
   }
 }
