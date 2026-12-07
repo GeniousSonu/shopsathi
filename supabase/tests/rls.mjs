@@ -194,7 +194,106 @@ async function main() {
     ]);
     assert.equal(badRes.rows[0].data, null);
 
-    console.log('RLS_TESTS_PASSED: all M1 + M2 + M6 policies verified against Postgres');
+    // 6. M16 WhatsApp & OTP RLS tests
+    const sessA = 'aaaa7777-1111-1111-1111-111111111111';
+    const sessB = 'bbbb7777-1111-1111-1111-111111111111';
+    await client.query(
+      `INSERT INTO public.wa_sessions (id, scope, org_id, status, pairing_code, qr_data) VALUES
+        ($1, 'org', $3, 'pairing', 'ABCD-1234', 'qr-secret-a'),
+        ($2, 'org', $4, 'pairing', 'EFGH-5678', 'qr-secret-b')`,
+      [sessA, sessB, orgA, orgB],
+    );
+    await client.query(
+      `INSERT INTO public.wa_auth_state (session_id, key, value) VALUES ($1, 'creds', 'enc-blob')`,
+      [sessA],
+    );
+    await client.query(
+      `INSERT INTO public.wa_otps (org_id, purpose, phone_hash, code_hash, expires_at)
+       VALUES ($1, 'coin_redeem', 'ph1', 'ch1', now() + interval '5 minutes')`,
+      [orgA],
+    );
+
+    const custYes = 'aaaa8888-1111-1111-1111-111111111111';
+    const custNo = 'aaaa9999-1111-1111-1111-111111111111';
+    await client.query(
+      `INSERT INTO public.customers (id, org_id, phone, name, whatsapp_ok) VALUES
+        ($1, $3, '+919876543210', 'Consented', true),
+        ($2, $3, '+919876543211', 'NoConsent', false)`,
+      [custYes, custNo, orgA],
+    );
+
+    // Clients cannot read wa_auth_state or wa_otps
+    await asUser(ownerA, async () => {
+      const authRows = await client.query('SELECT * FROM public.wa_auth_state');
+      assert.equal(authRows.rows.length, 0);
+      const otpRows = await client.query('SELECT * FROM public.wa_otps');
+      assert.equal(otpRows.rows.length, 0);
+      // Owner sees only own org's wa_sessions
+      const sessRows = await client.query('SELECT org_id, pairing_code FROM public.wa_sessions');
+      assert.equal(sessRows.rows.length, 1);
+      assert.equal(sessRows.rows[0].org_id, orgA);
+      assert.equal(sessRows.rows[0].pairing_code, 'ABCD-1234');
+    });
+
+    // Cashier cannot read wa_sessions (pairing_code/qr_data)
+    await asUser(cashierA, async () => {
+      const sessRows = await client.query('SELECT * FROM public.wa_sessions');
+      assert.equal(sessRows.rows.length, 0);
+
+      // Safe status RPC works for org member without exposing pairing_code or qr_data
+      const stRes = await client.query('SELECT public.get_wa_session_status($1) AS st', [orgA]);
+      assert.equal(stRes.rows[0].st.status, 'pairing');
+      assert.equal(stRes.rows[0].st.pairing_code, undefined);
+      assert.equal(stRes.rows[0].st.qr_data, undefined);
+    });
+
+    await asUser(cashierA, async () => {
+      await assert.rejects(
+        client.query('SELECT public.request_wa_link($1, $2)', [orgA, '+919876543210']),
+        /Forbidden/,
+      );
+    });
+
+    // Cannot insert OTP-kind outbox row
+    await asUser(cashierA, async () => {
+      await assert.rejects(
+        client.query(
+          `INSERT INTO public.wa_outbox (org_id, business_id, to_phone, kind, template_key, dedupe_key)
+           VALUES ($1, $2, '+919876543210', 'otp', 'otp', 'd-otp-hack')`,
+          [orgA, bizA1],
+        ),
+        /row-level security/,
+      );
+    });
+
+    // Cannot insert bill outbox row for customer without whatsapp_ok consent
+    await asUser(cashierA, async () => {
+      await assert.rejects(
+        client.query(
+          `INSERT INTO public.wa_outbox (org_id, business_id, to_phone, kind, template_key, dedupe_key)
+           VALUES ($1, $2, '+919876543211', 'bill', 'bill', 'd-noconsent')`,
+          [orgA, bizA1],
+        ),
+        /row-level security/,
+      );
+    });
+
+    // CAN insert bill outbox row for consented customer in own business
+    await asUser(cashierA, async () => {
+      await client.query(
+        `INSERT INTO public.wa_outbox (org_id, business_id, to_phone, kind, template_key, dedupe_key)
+         VALUES ($1, $2, '+919876543210', 'bill', 'bill', 'd-bill-ok')`,
+        [orgA, bizA1],
+      );
+    });
+
+    // Outsider cannot read orgA outbox
+    await asUser(outsiderB, async () => {
+      const ob = await client.query('SELECT * FROM public.wa_outbox');
+      assert.equal(ob.rows.length, 0);
+    });
+
+    console.log('RLS_TESTS_PASSED: all M1 + M2 + M6 + M16 policies verified against Postgres');
   } finally {
     await client.end();
   }
