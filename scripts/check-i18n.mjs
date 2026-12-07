@@ -51,3 +51,4 @@ for (const lang of LANGUAGES) {
 if (hasError) {
   process.exit(1);
 }
+

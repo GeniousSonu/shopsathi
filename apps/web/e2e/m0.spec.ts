@@ -17,3 +17,4 @@ test('M0: PWA manifest, language switcher, and offline page work', async ({ page
   await page.getByRole('link', { name: 'হোমে যান' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
 });
+

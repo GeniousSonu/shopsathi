@@ -32,3 +32,4 @@ export const CoinRulesSchema = z.object({
   maxRedeemCoins: z.number().int().nonnegative(),
   expiryMonths: z.number().int().positive().nullable().default(null),
 });
+
