@@ -1,0 +1,33 @@
+{
+  "app": {
+    "name": "ShopSathi",
+    "tagline": "Scan, bill, send. Even offline.",
+    "loading": "Loading..."
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी",
+    "bn": "বাংলা",
+    "or": "ଓଡ଼ିଆ"
+  },
+  "status": {
+    "online": "Online",
+    "offline": "Offline mode",
+    "syncReady": "Synced",
+    "offlineBanner": "You are offline. Changes are saved on this phone and will sync when internet returns."
+  },
+  "offline": {
+    "title": "You are offline",
+    "description": "ShopSathi works without internet. You can keep using saved data on this device.",
+    "retry": "Try again",
+    "goHome": "Go to home"
+  },
+  "home": {
+    "welcome": "Welcome to ShopSathi",
+    "subtitle": "Offline-first billing, stock, and loyalty coins for your shop.",
+    "pwaReady": "Install this app on your phone for one-tap access, even without internet.",
+    "installButton": "Install app",
+    "viewOfflinePage": "Preview offline screen"
+  }
+}

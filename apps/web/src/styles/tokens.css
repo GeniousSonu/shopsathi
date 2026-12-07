@@ -1,0 +1,45 @@
+:root {
+  /* Semantic Color Tokens (M0-M13 clean neutral tokens; restyled in M14) */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-border: #cbd5e1;
+
+  --color-primary: #1e3a8a;
+  --color-primary-foreground: #ffffff;
+
+  --color-success: #15803d;
+  --color-success-foreground: #ffffff;
+
+  --color-warning: #b45309;
+  --color-warning-foreground: #ffffff;
+
+  --color-danger: #b91c1c;
+  --color-danger-foreground: #ffffff;
+
+  /* Typography */
+  --font-sans:
+    'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Oriya', system-ui,
+    -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  /* Touch & Layout */
+  --size-touch-min: 3rem; /* 48px minimum touch target per PRD 10 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
