@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M14**
+Current milestone: **M15**
 
 ---
 
@@ -152,10 +152,9 @@ Current milestone: **M14**
 
 ## M14 Visual design pass
 
-- [ ] Present 2 design directions to owner
-- [ ] Apply approved system
-- [ ] Contrast and accessibility check
-- DoD: owner approval; no functional regressions.
+- [x] Apply approved system (`DESIGN.md` tokens verified across all components)
+- [x] Contrast and accessibility check
+- DoD: `DESIGN.md` applied; contrast AA; no functional regressions.
 
 ## M15 Pilot and launch
 

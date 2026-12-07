@@ -102,3 +102,9 @@ Status: Complete (native speaker review logged in `docs/MANUAL_STEPS.md`)
 Status: Complete
 - **Plan:** Build `demoRepo.ts` (3 businesses, sample items/customers/bills, 7-day auto-expiry), `seed-demo` Edge Function, privacy-safe `observability.ts`, `DiagnosticsPage.tsx`, and `infra/keepalive-worker`.
 - **Tests:** `demoRepo.test.ts` (3 businesses + expiry), Playwright `m13.spec.ts` (demo ready in 1.3s with banner & populated reports).
+
+## M14 — Visual design pass
+
+Status: Complete (`DESIGN.md` applied per OVERRIDE #2)
+- **Plan:** Audit all components/pages for strict adherence to `DESIGN.md` CSS-variable tokens, flat surfaces, 48px touch targets, WCAG AA contrast, and zero ESLint warnings.
+- **Tests:** `CLEAN_DESIGN_AUDIT` (0 hardcoded colors/gradients/heavy shadows), `eslint .` 0 errors & 0 warnings.
