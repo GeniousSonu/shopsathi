@@ -22,3 +22,14 @@
 - **Additional Gateway Dependencies:** `pino` (MIT), `@hapi/boom` (BSD-3-Clause), `libphonenumber-js` (MIT), `zod` (MIT), `@supabase/supabase-js` (MIT).
 - **Transport Abstraction:** All gateway business logic depends only on `WhatsAppTransport` (`BaileysTransport` for production, `FakeTransport` for tests), enabling future migration to the official WhatsApp Business Cloud API.
 - **M16 Templates (`en`, `hi`, `bn`, `or`):** AI-drafted WhatsApp OTP, bill, coin update, due reminder, owner alert, daily summary, campaign, and opt-out confirmation templates marked `needs native review`.
+
+
+## 2026-12-07 — Design System Specification (`DESIGN.md`)
+
+- **Two Flat Directions Defined:** Direction A ("Bazaar Teal", `#0F766E` primary — **recommended**) and Direction B ("Ink and Vermilion", `#C2410C` primary), both strictly flat with WCAG AA contrast (≥ 5.18:1 text, ≥ 4.76:1 UI boundaries).
+- **Typography Decision:** Recommended free stack **Inter** (Latin + `₹` + `tnum`/`lnum`) + **Anek Devanagari / Anek Bangla / Anek Odia** (with Noto Sans fallback), ~455 KB total WOFF2 precached payload. Paid alternative (**Suisse Int'l** / **Graphik**) documented with private-repo / build-time injection safeguard.
+- **OWNER TO CONFIRM:**
+  1. Final colour direction (Direction A "Bazaar Teal" vs Direction B "Ink and Vermilion").
+  2. Font choice (free Inter + Anek vs licensed Suisse Int'l / Graphik WOFF2 files + PWA embedding licence confirmation).
+  3. Whether a licensed Indic UI family exists or Anek + Noto is final.
+  4. Final product name/logo, native-script reviewers (`hi`/`bn`/`or`), and target 58mm/80mm printer model.
