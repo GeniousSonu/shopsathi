@@ -6,8 +6,8 @@ export interface Env {
 export default {
   async scheduled(_event: unknown, env: Env): Promise<void> {
     if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return;
-    await fetch(`${env.SUPABASE_URL}/rest/v1/`, {
-      method: 'HEAD',
+    await fetch(`${env.SUPABASE_URL}/auth/v1/health`, {
+      method: 'GET',
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
       },
