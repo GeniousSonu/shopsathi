@@ -451,6 +451,7 @@
     "recoveryGenericSent": "यदि पात्र खाता है, तो कोड भेज दिया गया है।",
     "newPassword": "नया पासवर्ड (न्यूनतम 8 अक्षर)",
     "resetPassword": "पासवर्ड बदलें",
-    "passwordResetDone": "पासवर्ड अपडेट हो गया। अब लॉगिन करें।"
+    "passwordResetDone": "पासवर्ड अपडेट हो गया। अब लॉगिन करें।",
+    "verifyPhoneOtp": "फ़ोन सत्यापित करें (OTP)"
   }
 }

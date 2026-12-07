@@ -45,7 +45,9 @@ export function ReportsPage() {
     void load();
     if (session?.role === 'owner') {
       void whatsappRepo.getSessionStatus(session.orgId, true).then(setWaView);
-      void whatsappRepo.getDashboardStats(session.orgId).then((s) => setWaFailed24h(s.failedLast24h));
+      void whatsappRepo
+        .getDashboardStats(session.orgId)
+        .then((s) => setWaFailed24h(s.failedLast24h));
     }
   }, [load, session]);
 

@@ -40,13 +40,16 @@ export function WhatsAppSettingsCard() {
       setQrDataUrl(null);
       return;
     }
-    void QRCode.toDataURL(wa.qrData, { width: 220, margin: 1 }).then(setQrDataUrl).catch(() => {});
+    void QRCode.toDataURL(wa.qrData, { width: 220, margin: 1 })
+      .then(setQrDataUrl)
+      .catch(() => {});
   }, [wa?.qrData, showQr]);
 
   if (!session || session.role !== 'owner' || !wa) return null;
 
   const statusBadge = () => {
-    if (!wa.gatewayOnline) return { label: t('wa.status.gatewayOffline'), cls: 'bg-surface-2 text-ink-2' };
+    if (!wa.gatewayOnline)
+      return { label: t('wa.status.gatewayOffline'), cls: 'bg-surface-2 text-ink-2' };
     switch (wa.status) {
       case 'connected':
         return { label: t('wa.status.connected'), cls: 'bg-success-soft text-success' };
@@ -110,7 +113,8 @@ export function WhatsAppSettingsCard() {
       return;
     }
     setError(null);
-    const lang = (['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en') as 'en' | 'hi' | 'bn' | 'or';
+    const lang = (['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en') as
+      'en' | 'hi' | 'bn' | 'or';
     const res = await whatsappRepo.queueOutboxMessage({
       orgId: session.orgId,
       businessId: business.id,
@@ -192,7 +196,10 @@ export function WhatsAppSettingsCard() {
           {wa.pairingCode ? (
             <div className="text-center space-y-1">
               <p className="text-caption text-ink-2">{t('wa.pairingCodeLabel')}</p>
-              <p className="text-display font-mono tracking-widest text-ink" data-testid="wa-pairing-code">
+              <p
+                className="text-display font-mono tracking-widest text-ink"
+                data-testid="wa-pairing-code"
+              >
                 {wa.pairingCode}
               </p>
             </div>
@@ -209,7 +216,11 @@ export function WhatsAppSettingsCard() {
             <span>{showQr ? t('wa.hideQr') : t('wa.showQr')}</span>
           </button>
           {showQr && qrDataUrl && (
-            <img src={qrDataUrl} alt="WhatsApp QR" className="mx-auto rounded-sm border border-border" />
+            <img
+              src={qrDataUrl}
+              alt="WhatsApp QR"
+              className="mx-auto rounded-sm border border-border"
+            />
           )}
         </div>
       )}
@@ -293,7 +304,10 @@ export function WhatsAppSettingsCard() {
             ['marketing', t('wa.toggleMarketing')],
           ] as const
         ).map(([key, label]) => (
-          <label key={key} className="flex items-center justify-between min-h-touch text-label text-ink">
+          <label
+            key={key}
+            className="flex items-center justify-between min-h-touch text-label text-ink"
+          >
             <span>{label}</span>
             <input
               type="checkbox"
@@ -312,7 +326,9 @@ export function WhatsAppSettingsCard() {
           </label>
           <select
             id="redeem-verify-mode"
-            value={business.redeemVerification ?? (business.requirePinForRedeem ? 'manager_pin' : 'off')}
+            value={
+              business.redeemVerification ?? (business.requirePinForRedeem ? 'manager_pin' : 'off')
+            }
             onChange={(e) =>
               void handleRedeemModeChange(e.target.value as 'off' | 'manager_pin' | 'whatsapp_otp')
             }
@@ -327,4 +343,3 @@ export function WhatsAppSettingsCard() {
     </div>
   );
 }
-

@@ -270,7 +270,8 @@ export function BillPage() {
   const startRedeemOtp = async () => {
     if (!session || !selectedCustomer) return;
     setOtpError(null);
-    const lang = (['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en') as 'en' | 'hi' | 'bn' | 'or';
+    const lang = (['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en') as
+      'en' | 'hi' | 'bn' | 'or';
     const res = await whatsappRepo.requestOtp({
       orgId: session.orgId,
       businessId: session.activeBusinessId,
@@ -569,9 +570,7 @@ export function BillPage() {
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span>
-                {waMsgStatus ? t(`wa.msgStatus.${waMsgStatus}`) : t('receipt.whatsapp')}
-              </span>
+              <span>{waMsgStatus ? t(`wa.msgStatus.${waMsgStatus}`) : t('receipt.whatsapp')}</span>
             </button>
           </div>
 
@@ -1051,7 +1050,10 @@ export function BillPage() {
             <h2 className="text-heading text-ink">{t('wa.otpTitle')}</h2>
             <p className="text-label text-ink-2">{t('wa.otpHint')}</p>
             {otpError && (
-              <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-caption text-danger">
+              <div
+                role="alert"
+                className="rounded-sm bg-danger-soft px-3 py-2 text-caption text-danger"
+              >
                 {otpError}
               </div>
             )}
@@ -1072,9 +1074,7 @@ export function BillPage() {
                 onClick={() => void startRedeemOtp()}
                 className="text-accent disabled:text-ink-2 min-h-touch"
               >
-                {otpResendSec > 0
-                  ? t('wa.resendIn', { sec: otpResendSec })
-                  : t('wa.resendOtp')}
+                {otpResendSec > 0 ? t('wa.resendIn', { sec: otpResendSec }) : t('wa.resendOtp')}
               </button>
               <button
                 type="button"

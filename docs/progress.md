@@ -131,6 +131,7 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
 - Report written to `docs/FINAL_REPORT.md`.
 
 ## Milestone M16 — WhatsApp Automation & OTP (Baileys)
+
 - **Built:**
   - Migration `20261207000004_m16_whatsapp_otp.sql` (`wa_sessions`, `wa_auth_state`, `wa_outbox`, `wa_otps`, `wa_optouts`, `wa_gateway_heartbeat`, `wa_message_log`, `wa_jid_cache`, `claim_wa_outbox`, `request_wa_link`, `unlink_wa_session`, `toggle_wa_kill_switch`, `update_wa_session_settings`, `get_wa_session_status`) applied to local Postgres and live Supabase (`lbjmacztqjsubvqxkont`).
   - `packages/shared`: `phone.ts`, `otp.ts`, `waSafety.ts`, `waTemplates.ts` (en/hi/bn/or, marked `needs native review`), 12 new unit tests.

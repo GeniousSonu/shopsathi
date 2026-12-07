@@ -12,9 +12,15 @@ Deno.serve(async (req) => {
     const platformEnabled = Deno.env.get('WA_PLATFORM_SESSION_ENABLED') === 'true';
 
     const { action, username, code, newPassword, lang = 'en' } = await req.json();
-    const cleanUser = String(username ?? '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    const cleanUser = String(username ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '');
     if (!cleanUser) {
-      return jsonResponse({ ok: true, message: 'If an eligible account exists, a code has been sent.' });
+      return jsonResponse({
+        ok: true,
+        message: 'If an eligible account exists, a code has been sent.',
+      });
     }
 
     const admin = createClient(supabaseUrl, serviceKey, {
@@ -31,25 +37,46 @@ Deno.serve(async (req) => {
     if (!profile) {
       return action === 'reset'
         ? jsonResponse({ error: 'Invalid or expired verification code' }, 400)
-        : jsonResponse({ ok: true, message: 'If an eligible account exists, a code has been sent.' });
+        : jsonResponse({
+            ok: true,
+            message: 'If an eligible account exists, a code has been sent.',
+          });
     }
 
     const [{ data: membership }, { data: biz }] = await Promise.all([
-      admin.from('memberships').select('role').eq('user_id', profile.user_id).eq('org_id', profile.org_id).eq('active', true).maybeSingle(),
-      admin.from('businesses').select('phone').eq('org_id', profile.org_id).order('created_at', { ascending: true }).limit(1).maybeSingle(),
+      admin
+        .from('memberships')
+        .select('role')
+        .eq('user_id', profile.user_id)
+        .eq('org_id', profile.org_id)
+        .eq('active', true)
+        .maybeSingle(),
+      admin
+        .from('businesses')
+        .select('phone')
+        .eq('org_id', profile.org_id)
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle(),
     ]);
 
     if (membership?.role !== 'owner' || !biz?.phone) {
       return action === 'reset'
         ? jsonResponse({ error: 'Invalid or expired verification code' }, 400)
-        : jsonResponse({ ok: true, message: 'If an eligible account exists, a code has been sent.' });
+        : jsonResponse({
+            ok: true,
+            message: 'If an eligible account exists, a code has been sent.',
+          });
     }
 
     const phoneHash = await hmacSha256Hex(hmacSecret, biz.phone);
 
     if (action === 'request') {
       if (!platformEnabled) {
-        return jsonResponse({ ok: true, message: 'If an eligible account exists, a code has been sent.' });
+        return jsonResponse({
+          ok: true,
+          message: 'If an eligible account exists, a code has been sent.',
+        });
       }
       const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
       const { count } = await admin
@@ -82,7 +109,10 @@ Deno.serve(async (req) => {
         });
       }
 
-      return jsonResponse({ ok: true, message: 'If an eligible account exists, a code has been sent.' });
+      return jsonResponse({
+        ok: true,
+        message: 'If an eligible account exists, a code has been sent.',
+      });
     }
 
     if (action === 'reset') {
@@ -106,11 +136,17 @@ Deno.serve(async (req) => {
 
       const candidateHash = await hmacSha256Hex(hmacSecret, `owner_recovery:${phoneHash}:${code}`);
       if (!constantTimeEqual(otpRow.code_hash, candidateHash)) {
-        await admin.from('wa_otps').update({ attempts: otpRow.attempts + 1 }).eq('id', otpRow.id);
+        await admin
+          .from('wa_otps')
+          .update({ attempts: otpRow.attempts + 1 })
+          .eq('id', otpRow.id);
         return jsonResponse({ error: 'Invalid or expired verification code' }, 400);
       }
 
-      await admin.from('wa_otps').update({ consumed_at: new Date().toISOString() }).eq('id', otpRow.id);
+      await admin
+        .from('wa_otps')
+        .update({ consumed_at: new Date().toISOString() })
+        .eq('id', otpRow.id);
       const { error: pwErr } = await admin.auth.admin.updateUserById(profile.user_id, {
         password: String(newPassword),
       });
@@ -123,4 +159,3 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: err instanceof Error ? err.message : 'Unexpected error' }, 500);
   }
 });
-

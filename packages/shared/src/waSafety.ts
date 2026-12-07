@@ -1,10 +1,5 @@
 export type WaSessionStatus =
-  | 'unlinked'
-  | 'pairing'
-  | 'connected'
-  | 'needs_relink'
-  | 'paused'
-  | 'suspected_banned';
+  'unlinked' | 'pairing' | 'connected' | 'needs_relink' | 'paused' | 'suspected_banned';
 
 export type WaOutboxKind =
   | 'otp'
@@ -168,4 +163,3 @@ export function nextCircuitBreakerState(
     shouldPause: next >= CIRCUIT_BREAKER_THRESHOLD,
   };
 }
-

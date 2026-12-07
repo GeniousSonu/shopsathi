@@ -4,7 +4,12 @@ import { generateNumericOtp, hmacSha256Hex } from '../_shared/crypto.ts';
 
 function normalizeIndianPhone(input: string): string | null {
   const digits = String(input).replace(/\D/g, '');
-  const ten = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
+  const ten =
+    digits.length === 12 && digits.startsWith('91')
+      ? digits.slice(2)
+      : digits.length === 11 && digits.startsWith('0')
+        ? digits.slice(1)
+        : digits;
   return /^[6-9]\d{9}$/.test(ten) ? `+91${ten}` : null;
 }
 
@@ -51,7 +56,12 @@ Deno.serve(async (req) => {
     const twoMinAgo = new Date(Date.now() - 2 * 60 * 1000).toISOString();
     const [{ data: beats }, { data: session }, { data: biz }] = await Promise.all([
       admin.from('wa_gateway_heartbeat').select('gateway_id').gte('beat_at', twoMinAgo).limit(1),
-      admin.from('wa_sessions').select('status, kill_switch').eq('scope', 'org').eq('org_id', orgId).maybeSingle(),
+      admin
+        .from('wa_sessions')
+        .select('status, kill_switch')
+        .eq('scope', 'org')
+        .eq('org_id', orgId)
+        .maybeSingle(),
       businessId
         ? admin.from('businesses').select('name').eq('id', businessId).maybeSingle()
         : Promise.resolve({ data: null }),
@@ -65,9 +75,25 @@ Deno.serve(async (req) => {
     const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
 
     const [{ count: phoneCount }, { count: orgCount }, { data: latestOtp }] = await Promise.all([
-      admin.from('wa_otps').select('id', { count: 'exact', head: true }).eq('phone_hash', phoneHash).gte('created_at', hourAgo),
-      admin.from('wa_otps').select('id', { count: 'exact', head: true }).eq('org_id', orgId).gte('created_at', hourAgo),
-      admin.from('wa_otps').select('id, created_at').eq('purpose', purpose).eq('phone_hash', phoneHash).is('consumed_at', null).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      admin
+        .from('wa_otps')
+        .select('id', { count: 'exact', head: true })
+        .eq('phone_hash', phoneHash)
+        .gte('created_at', hourAgo),
+      admin
+        .from('wa_otps')
+        .select('id', { count: 'exact', head: true })
+        .eq('org_id', orgId)
+        .gte('created_at', hourAgo),
+      admin
+        .from('wa_otps')
+        .select('id, created_at')
+        .eq('purpose', purpose)
+        .eq('phone_hash', phoneHash)
+        .is('consumed_at', null)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
     ]);
 
     if ((phoneCount ?? 0) >= 3 || (orgCount ?? 0) >= 10) {
@@ -75,8 +101,13 @@ Deno.serve(async (req) => {
     }
 
     if (latestOtp && Date.now() - Date.parse(latestOtp.created_at) < 60_000) {
-      const waitSeconds = Math.ceil((60_000 - (Date.now() - Date.parse(latestOtp.created_at))) / 1000);
-      return jsonResponse({ error: 'Please wait before requesting another code', waitSeconds }, 429);
+      const waitSeconds = Math.ceil(
+        (60_000 - (Date.now() - Date.parse(latestOtp.created_at))) / 1000,
+      );
+      return jsonResponse(
+        { error: 'Please wait before requesting another code', waitSeconds },
+        429,
+      );
     }
 
     // Invalidate previous unconsumed codes for this purpose + phone
@@ -117,4 +148,3 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: err instanceof Error ? err.message : 'Unexpected error' }, 500);
   }
 });
-

@@ -451,6 +451,7 @@
     "recoveryGenericSent": "If an eligible account exists, a code has been sent.",
     "newPassword": "New password (min 8 chars)",
     "resetPassword": "Reset password",
-    "passwordResetDone": "Password updated. You can sign in now."
+    "passwordResetDone": "Password updated. You can sign in now.",
+    "verifyPhoneOtp": "Verify phone (OTP)"
   }
 }

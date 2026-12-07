@@ -178,10 +178,10 @@ Edge function `seed_demo` creates a temporary organization with sample businesse
 | Two devices edit a price                  | Last write wins; conflict recorded in audit log                                                                      |
 | Duplicate push                            | Idempotent upsert by id, no duplicates                                                                               |
 | Supabase paused or down                   | Same as no internet                                                                                                  |
-| Coin overdraft from offline double redeem | Allowed; flagged to owner |
-| Gateway down / heartbeat stale (>2 min) | App marks gateway offline; falls back to manual `wa.me` and manager PIN |
-| WhatsApp number logged out / banned | Gateway sets `needs_relink` / `paused`, clears auth if logged out, alerts owner; manual `wa.me` remains available |
-| Customer number not on WhatsApp | Gateway marks outbox `not_on_whatsapp`; app offers manual `wa.me` or manager PIN fallback |
+| Coin overdraft from offline double redeem | Allowed; flagged to owner                                                                                            |
+| Gateway down / heartbeat stale (>2 min)   | App marks gateway offline; falls back to manual `wa.me` and manager PIN                                              |
+| WhatsApp number logged out / banned       | Gateway sets `needs_relink` / `paused`, clears auth if logged out, alerts owner; manual `wa.me` remains available    |
+| Customer number not on WhatsApp           | Gateway marks outbox `not_on_whatsapp`; app offers manual `wa.me` or manager PIN fallback                            |
 
 Storage safety: request persistent storage (`navigator.storage.persist()`) and show a prompt to sync daily if the device has unsynced data older than 24 hours.
 

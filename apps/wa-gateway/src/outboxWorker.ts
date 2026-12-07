@@ -96,7 +96,11 @@ export class OutboxWorker {
     });
 
     if (!gate.allowed) {
-      if (gate.reason === 'opted_out' || gate.reason === 'no_consent' || gate.reason === 'marketing_disabled') {
+      if (
+        gate.reason === 'opted_out' ||
+        gate.reason === 'no_consent' ||
+        gate.reason === 'marketing_disabled'
+      ) {
         await this.markPermanentFailure(job, gate.reason);
       } else {
         await this.scheduleRetryOrFail(job, gate.reason ?? 'rate_limited');
@@ -143,7 +147,10 @@ export class OutboxWorker {
       }
     } catch (err) {
       const errorCode = err instanceof Error ? err.message.slice(0, 64) : 'send_error';
-      this.logger.warn({ outboxId: job.id, maskedPhone: maskPhone(e164), errorCode }, 'WA send failed');
+      this.logger.warn(
+        { outboxId: job.id, maskedPhone: maskPhone(e164), errorCode },
+        'WA send failed',
+      );
 
       const cb = nextCircuitBreakerState(session.consecutive_failures, false);
       session.consecutive_failures = cb.consecutiveFailures;
@@ -181,7 +188,9 @@ export class OutboxWorker {
 
   private async resolveRecipient(
     e164: string,
-    transport: { checkNumber: (e164: string) => Promise<{ exists: boolean; jid?: string; lid?: string }> },
+    transport: {
+      checkNumber: (e164: string) => Promise<{ exists: boolean; jid?: string; lid?: string }>;
+    },
   ): Promise<{ exists: boolean; targetJid?: string }> {
     const cached = await this.store.getCachedJid(e164);
     if (cached && Date.now() - Date.parse(cached.checked_at) < JID_CACHE_TTL_MS) {

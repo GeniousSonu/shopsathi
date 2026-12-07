@@ -103,10 +103,7 @@ export class BaileysTransport implements WhatsAppTransport {
         const remoteJid = msg.key.remoteJid ?? '';
         if (!remoteJid || remoteJid.endsWith('@g.us') || remoteJid === 'status@broadcast') continue;
 
-        const text =
-          msg.message.conversation ??
-          msg.message.extendedTextMessage?.text ??
-          '';
+        const text = msg.message.conversation ?? msg.message.extendedTextMessage?.text ?? '';
         if (!text.trim()) continue;
 
         const altJid = (msg.key as { remoteJidAlt?: string }).remoteJidAlt;
@@ -190,4 +187,3 @@ export class BaileysTransport implements WhatsAppTransport {
     }
   }
 }
-

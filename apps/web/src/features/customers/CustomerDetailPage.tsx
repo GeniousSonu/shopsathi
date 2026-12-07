@@ -19,6 +19,9 @@ export function CustomerDetailPage() {
   const [payAmount, setPayAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [waLogs, setWaLogs] = useState<WaMessageLogItem[]>([]);
+  const [verifyOtpOpen, setVerifyOtpOpen] = useState(false);
+  const [verifyCode, setVerifyCode] = useState('');
+  const [reminderStatus, setReminderStatus] = useState<string | null>(null);
 
   const membership = session
     ? {
@@ -99,7 +102,32 @@ export function CustomerDetailPage() {
     }
   };
 
-  const handleUdhaarReminder = () => {
+  const handleUdhaarReminder = async () => {
+    if (session && business) {
+      const waView = await whatsappRepo.getSessionStatus(session.orgId);
+      if (waView.status === 'connected' && waView.gatewayOnline) {
+        const lang = (['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en') as
+          'en' | 'hi' | 'bn' | 'or';
+        const weekKey = Math.floor(Date.now() / (7 * 86_400_000));
+        const res = await whatsappRepo.queueOutboxMessage({
+          orgId: session.orgId,
+          businessId: business.id,
+          toPhone: summary.customer.phone,
+          kind: 'due_reminder',
+          templateKey: 'due_reminder',
+          params: {
+            shopName: business.name,
+            amount: formatINR(summary.creditDuePaise, { locale: lang }),
+          },
+          lang,
+          dedupeKey: `due-${summary.customer.id}-${weekKey}`,
+        });
+        if (res.ok) {
+          setReminderStatus(t('wa.msgStatus.queued'));
+          return;
+        }
+      }
+    }
     const digits = summary.customer.phone.replace(/\D/g, '');
     const msg = t('customers.udhaarReminderText', {
       shop: business?.name ?? 'ShopSathi',
@@ -133,7 +161,73 @@ export function CustomerDetailPage() {
           <span className="rounded-sm bg-surface-2 px-2 py-0.5 text-caption text-ink-2">
             {summary.customer.whatsappOk ? t('wa.consentYes') : t('wa.consentNo')}
           </span>
+          {!summary.customer.verifiedAt && summary.customer.whatsappOk && (
+            <button
+              type="button"
+              onClick={async () => {
+                if (!session) return;
+                setError(null);
+                const lang = (
+                  ['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en'
+                ) as 'en' | 'hi' | 'bn' | 'or';
+                const res = await whatsappRepo.requestOtp({
+                  orgId: session.orgId,
+                  businessId: session.activeBusinessId,
+                  purpose: 'customer_verify',
+                  phone: summary.customer.phone,
+                  lang,
+                });
+                if (res.sent) {
+                  setVerifyOtpOpen(true);
+                } else {
+                  setError(res.error ?? t('wa.otpSendFailed'));
+                }
+              }}
+              className="rounded-sm border border-border px-2 py-0.5 text-caption text-accent"
+            >
+              {t('wa.verifyPhoneOtp')}
+            </button>
+          )}
         </div>
+        {verifyOtpOpen && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!session) return;
+              const res = await whatsappRepo.verifyOtp({
+                orgId: session.orgId,
+                purpose: 'customer_verify',
+                phone: summary.customer.phone,
+                code: verifyCode,
+                customerId: summary.customer.id,
+              });
+              if (res.verified) {
+                setVerifyOtpOpen(false);
+                setVerifyCode('');
+                await load();
+              } else {
+                setError(t('wa.otpInvalid'));
+              }
+            }}
+            className="flex gap-2 pt-2"
+          >
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="123456"
+              value={verifyCode}
+              onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="flex-1 h-10 rounded-md border border-border bg-surface px-3 text-body text-ink"
+            />
+            <button
+              type="submit"
+              className="rounded-md bg-ink px-3 text-caption font-semibold text-on-ink"
+            >
+              {t('wa.verifyOtp')}
+            </button>
+          </form>
+        )}
 
         <div className="grid grid-cols-2 gap-3 pt-2">
           <div className="rounded-md bg-accent-soft p-3">
@@ -183,7 +277,7 @@ export function CustomerDetailPage() {
           {summary.customer.whatsappOk && (
             <button
               type="button"
-              onClick={handleUdhaarReminder}
+              onClick={() => void handleUdhaarReminder()}
               className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch text-label text-ink"
             >
               <MessageCircle
@@ -191,7 +285,11 @@ export function CustomerDetailPage() {
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span>{t('customers.sendReminder')}</span>
+              <span>
+                {reminderStatus
+                  ? `${t('customers.sendReminder')} (${reminderStatus})`
+                  : t('customers.sendReminder')}
+              </span>
             </button>
           )}
         </div>

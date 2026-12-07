@@ -146,10 +146,7 @@ export const whatsappRepo = {
     if (error) throw new Error(error.message);
   },
 
-  async updateSettings(
-    orgId: string,
-    settings: Partial<WaSessionView['settings']>,
-  ): Promise<void> {
+  async updateSettings(orgId: string, settings: Partial<WaSessionView['settings']>): Promise<void> {
     if (!supabase) throw new Error('Supabase not configured');
     const { error } = await supabase.rpc('update_wa_session_settings', {
       p_org_id: orgId,
@@ -170,7 +167,11 @@ export const whatsappRepo = {
   }): Promise<{ ok: boolean; outboxId?: string; reason?: string }> {
     const e164 = normalizeIndianPhone(input.toPhone);
     if (!e164) return { ok: false, reason: 'invalid_phone' };
-    if (!isSupabaseConfigured || !supabase || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+    if (
+      !isSupabaseConfigured ||
+      !supabase ||
+      (typeof navigator !== 'undefined' && !navigator.onLine)
+    ) {
       return { ok: false, reason: 'offline' };
     }
 
@@ -197,7 +198,9 @@ export const whatsappRepo = {
     return { ok: true, outboxId: data?.id as string };
   },
 
-  async getOutboxStatus(outboxId: string): Promise<{ status: string; errorCode: string | null } | null> {
+  async getOutboxStatus(
+    outboxId: string,
+  ): Promise<{ status: string; errorCode: string | null } | null> {
     if (!isSupabaseConfigured || !supabase) return null;
     const { data } = await supabase
       .from('wa_outbox')
@@ -237,7 +240,9 @@ export const whatsappRepo = {
     }
   },
 
-  async getDashboardStats(orgId: string): Promise<{ failedLast24h: number; isOptedOut: (phone: string) => Promise<boolean> }> {
+  async getDashboardStats(
+    orgId: string,
+  ): Promise<{ failedLast24h: number; isOptedOut: (phone: string) => Promise<boolean> }> {
     if (!isSupabaseConfigured || !supabase) {
       return { failedLast24h: 0, isOptedOut: async () => false };
     }
@@ -265,14 +270,30 @@ export const whatsappRepo = {
     purpose: Extract<OtpPurpose, 'coin_redeem' | 'customer_verify'>;
     phone: string;
     lang: WaLang;
-  }): Promise<{ sent: boolean; fallback?: 'manager_pin'; reason?: string; error?: string; waitSeconds?: number }> {
-    if (!isSupabaseConfigured || !supabase || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+  }): Promise<{
+    sent: boolean;
+    fallback?: 'manager_pin';
+    reason?: string;
+    error?: string;
+    waitSeconds?: number;
+  }> {
+    if (
+      !isSupabaseConfigured ||
+      !supabase ||
+      (typeof navigator !== 'undefined' && !navigator.onLine)
+    ) {
       return { sent: false, fallback: 'manager_pin', reason: 'offline' };
     }
     try {
       const { data, error } = await supabase.functions.invoke('wa-otp-request', { body: input });
       if (error) return { sent: false, error: error.message };
-      return data as { sent: boolean; fallback?: 'manager_pin'; reason?: string; error?: string; waitSeconds?: number };
+      return data as {
+        sent: boolean;
+        fallback?: 'manager_pin';
+        reason?: string;
+        error?: string;
+        waitSeconds?: number;
+      };
     } catch {
       return { sent: false, fallback: 'manager_pin', reason: 'network_error' };
     }
@@ -292,7 +313,10 @@ export const whatsappRepo = {
     return data as { verified: boolean; reason?: string; redemptionToken?: string };
   },
 
-  async requestOwnerRecoveryOtp(username: string, lang: WaLang): Promise<{ ok: boolean; message: string }> {
+  async requestOwnerRecoveryOtp(
+    username: string,
+    lang: WaLang,
+  ): Promise<{ ok: boolean; message: string }> {
     if (!supabase) throw new Error('Supabase not configured');
     const { data, error } = await supabase.functions.invoke('owner-recovery-otp', {
       body: { action: 'request', username, lang },

@@ -54,7 +54,6 @@ Scope: Milestones **M0 through M15** (v1 complete codebase)
   4. Native speaker review of `hi.json`, `bn.json`, `or.json`.
   5. GitHub push (`git push -u origin main`) with `GeniousSonu` credentials if `sahinur-islam` lacks repo write access.
 
-
 ## M16 Addendum — WhatsApp Automation & OTP (`@whiskeysockets/baileys@7.1.1`)
 
 - **Architecture:** `apps/wa-gateway` (outbound-only Node 22 ESM service behind `WhatsAppTransport`), Supabase `wa_outbox` + `wa_sessions` + encrypted `wa_auth_state` (`AES-256-GCM`), Edge Functions `wa-otp-request`, `wa-otp-verify`, `owner-recovery-otp`, and PWA UI (`Settings > WhatsApp`, Done screen status chips, OTP redemption with automatic Manager PIN fallback, Customer detail status history, Owner dashboard health card).

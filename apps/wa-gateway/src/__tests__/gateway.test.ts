@@ -14,7 +14,12 @@ class InMemoryGatewayStore implements GatewayStore {
   optOuts = new Set<string>();
   consentedPhones = new Set<string>();
   jidCache = new Map<string, CachedJid>();
-  logs: Array<{ outbox_id: string; masked_phone: string; status: string; error_code?: string | null }> = [];
+  logs: Array<{
+    outbox_id: string;
+    masked_phone: string;
+    status: string;
+    error_code?: string | null;
+  }> = [];
   ownerAlerts: Array<{ orgId: string; summary: string }> = [];
   heartbeats: Array<{ gatewayId: string; sessionCount: number }> = [];
 
@@ -329,4 +334,3 @@ describe('SessionManager & OutboxWorker integration with FakeTransport', () => {
     expect(store.authCleared).toContain('sess-2');
   });
 });
-

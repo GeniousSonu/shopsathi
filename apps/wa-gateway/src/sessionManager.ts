@@ -184,7 +184,8 @@ export class SessionManager {
         }
         const masked = ev.selfPhoneE164
           ? maskPhone(ev.selfPhoneE164)
-          : managed.row.phone_masked ?? (managed.row.pairing_phone ? maskPhone(managed.row.pairing_phone) : null);
+          : (managed.row.phone_masked ??
+            (managed.row.pairing_phone ? maskPhone(managed.row.pairing_phone) : null));
 
         const patch: Partial<WaSessionRow> = {
           status: 'connected',

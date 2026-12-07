@@ -71,7 +71,11 @@ export interface GatewayStore {
   isOptedOut(orgId: string, e164: string): Promise<boolean>;
   recordOptOut(orgId: string, e164: string): Promise<void>;
   hasCustomerConsent(orgId: string, e164: string): Promise<boolean>;
-  countSentSince(orgId: string | null, scope: 'org' | 'platform', sinceIso: string): Promise<{
+  countSentSince(
+    orgId: string | null,
+    scope: 'org' | 'platform',
+    sinceIso: string,
+  ): Promise<{
     total: number;
     campaigns: number;
   }>;
@@ -287,4 +291,3 @@ export class SupabaseGatewayStore implements GatewayStore {
     );
   }
 }
-

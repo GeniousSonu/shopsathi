@@ -4,7 +4,14 @@ export type TransportMessageStatus = 'sent' | 'delivered' | 'read';
 
 export type TransportEvent =
   | { type: 'qr'; qr: string }
-  | { type: 'connection'; state: TransportConnectionState; statusCode?: number; isLoggedOut?: boolean; isRestartRequired?: boolean; selfPhoneE164?: string }
+  | {
+      type: 'connection';
+      state: TransportConnectionState;
+      statusCode?: number;
+      isLoggedOut?: boolean;
+      isRestartRequired?: boolean;
+      selfPhoneE164?: string;
+    }
   | { type: 'message_status'; messageId: string; status: TransportMessageStatus }
   | { type: 'incoming_text'; remoteJid: string; altJid?: string; text: string };
 
@@ -27,4 +34,3 @@ export interface WhatsAppTransport {
   isConnected(): boolean;
   onEvent(handler: (event: TransportEvent) => void | Promise<void>): () => void;
 }
-

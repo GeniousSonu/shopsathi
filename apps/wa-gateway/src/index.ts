@@ -44,7 +44,10 @@ async function main(): Promise<void> {
     try {
       await store.upsertHeartbeat(config.GATEWAY_ID, VERSION, sessionManager.activeCount());
     } catch (err) {
-      logger.warn({ err: err instanceof Error ? err.message : 'heartbeat failed' }, 'Heartbeat error');
+      logger.warn(
+        { err: err instanceof Error ? err.message : 'heartbeat failed' },
+        'Heartbeat error',
+      );
     }
   };
 
@@ -67,7 +70,9 @@ async function main(): Promise<void> {
   if (config.HEALTH_PORT > 0) {
     healthServer = http.createServer((_req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: true, sessions: sessionManager.activeCount(), version: VERSION }));
+      res.end(
+        JSON.stringify({ ok: true, sessions: sessionManager.activeCount(), version: VERSION }),
+      );
     });
     healthServer.listen(config.HEALTH_PORT, '127.0.0.1');
   }
@@ -98,4 +103,3 @@ main().catch((err) => {
   console.error('wa-gateway fatal error:', err instanceof Error ? err.message : 'unknown');
   process.exit(1);
 });
-

@@ -61,7 +61,6 @@ Have native speakers review the AI-drafted translations in:
 - `apps/web/src/locales/or.json` (Odia)
   Update `docs/decisions.md` once approved.
 
-
 ---
 
 ## 9. WhatsApp Gateway (`apps/wa-gateway`) — Deployment & Linking

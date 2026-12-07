@@ -4,7 +4,12 @@ import { constantTimeEqual, hmacSha256Hex } from '../_shared/crypto.ts';
 
 function normalizeIndianPhone(input: string): string | null {
   const digits = String(input).replace(/\D/g, '');
-  const ten = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
+  const ten =
+    digits.length === 12 && digits.startsWith('91')
+      ? digits.slice(2)
+      : digits.length === 11 && digits.startsWith('0')
+        ? digits.slice(1)
+        : digits;
   return /^[6-9]\d{9}$/.test(ten) ? `+91${ten}` : null;
 }
 
@@ -27,7 +32,11 @@ Deno.serve(async (req) => {
     if (!callerData.user) return jsonResponse({ error: 'Unauthorized' }, 401);
 
     const { orgId, purpose, phone, code, customerId, billDraftId } = await req.json();
-    if (!orgId || !['coin_redeem', 'customer_verify'].includes(String(purpose)) || !/^\d{6}$/.test(String(code))) {
+    if (
+      !orgId ||
+      !['coin_redeem', 'customer_verify'].includes(String(purpose)) ||
+      !/^\d{6}$/.test(String(code))
+    ) {
       return jsonResponse({ error: 'Invalid verification payload' }, 400);
     }
 
@@ -97,4 +106,3 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: err instanceof Error ? err.message : 'Unexpected error' }, 500);
   }
 });
-

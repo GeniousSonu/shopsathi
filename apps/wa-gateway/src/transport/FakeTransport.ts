@@ -75,7 +75,9 @@ export class FakeTransport implements WhatsAppTransport {
     await this.emit({ type: 'qr', qr });
   }
 
-  async simulateClose(opts: { isLoggedOut?: boolean; isRestartRequired?: boolean } = {}): Promise<void> {
+  async simulateClose(
+    opts: { isLoggedOut?: boolean; isRestartRequired?: boolean } = {},
+  ): Promise<void> {
     this.connected = false;
     await this.emit({
       type: 'connection',
@@ -85,7 +87,10 @@ export class FakeTransport implements WhatsAppTransport {
     });
   }
 
-  async simulateMessageStatus(messageId: string, status: 'sent' | 'delivered' | 'read'): Promise<void> {
+  async simulateMessageStatus(
+    messageId: string,
+    status: 'sent' | 'delivered' | 'read',
+  ): Promise<void> {
     await this.emit({ type: 'message_status', messageId, status });
   }
 

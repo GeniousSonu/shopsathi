@@ -265,7 +265,9 @@ export function LoginPage() {
           <button
             type="button"
             onClick={async () => {
-              const lang = (['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en') as 'en' | 'hi' | 'bn' | 'or';
+              const lang = (
+                ['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en'
+              ) as 'en' | 'hi' | 'bn' | 'or';
               try {
                 const res = await whatsappRepo.requestOwnerRecoveryOtp(recUsername, lang);
                 setRecMessage(res.message);
@@ -296,7 +298,11 @@ export function LoginPage() {
           <button
             type="button"
             onClick={async () => {
-              const res = await whatsappRepo.resetOwnerPasswordWithOtp(recUsername, recCode, recPassword);
+              const res = await whatsappRepo.resetOwnerPasswordWithOtp(
+                recUsername,
+                recCode,
+                recPassword,
+              );
               setRecMessage(res.ok ? t('wa.passwordResetDone') : (res.error ?? t('wa.otpInvalid')));
             }}
             className="inline-flex w-full items-center justify-center rounded-md bg-ink min-h-touch text-label font-semibold text-on-ink"

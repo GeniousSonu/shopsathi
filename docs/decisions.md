@@ -15,7 +15,6 @@
 - **Barcode Scanning:** `@zxing/browser` (Apache-2.0 license, lazy-loaded via dynamic `import()` only when native `BarcodeDetector` is unavailable) so initial billing bundle stays under 250 KB gzipped.
 - **Fonts:** `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-sans-devanagari`, `@fontsource/noto-sans-bengali`, `@fontsource/noto-sans-oriya` (SIL Open Font License 1.1, self-hosted, precached for offline).
 
-
 ## 2026-12-07 — M16 WhatsApp Automation & OTP (Baileys)
 
 - **Baileys Package & Version:** Pinned exact version `@whiskeysockets/baileys@7.1.1` (no `^` or `~`) in `apps/wa-gateway`. Uses v7 ESM-only API (`makeWASocket`, `makeCacheableSignalKeyStore`, `requestPairingCode`, `lidMapping`, `BufferJSON`).
