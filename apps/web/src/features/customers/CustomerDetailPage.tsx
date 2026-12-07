@@ -1,0 +1,254 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Coins, MessageCircle, Trash2 } from 'lucide-react';
+import { formatINR, hasPermission, rupeesToPaise } from '@shopsathi/shared';
+import { useAuth } from '../auth/AuthContext';
+import { customerRepo, type CustomerSummary } from '../../data/repos/customerRepo';
+
+export function CustomerDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const { session, business } = useAuth();
+
+  const [summary, setSummary] = useState<CustomerSummary | null>(null);
+  const [coinDelta, setCoinDelta] = useState('');
+  const [coinNote, setCoinNote] = useState('');
+  const [payAmount, setPayAmount] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const membership = session
+    ? {
+        role: session.role,
+        active: true,
+        permissions: session.permissions,
+        maxDiscountPercent: session.maxDiscountPercent,
+      }
+    : null;
+  const canAdjustCoins = hasPermission(membership, 'can_adjust_coins');
+  const isOwner = session?.role === 'owner';
+
+  const load = useCallback(async () => {
+    if (!session || !id) return;
+    const data = await customerRepo.getCustomerSummary(session.orgId, id);
+    setSummary(data);
+  }, [session, id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (!summary) {
+    return (
+      <section className="mx-auto max-w-[560px]">
+        <div className="rounded-md border border-border bg-surface p-4 text-body text-ink-2">
+          {t('customers.empty')}
+        </div>
+      </section>
+    );
+  }
+
+  const handleAdjustCoins = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!session || !id) return;
+    setError(null);
+    const coins = Number.parseInt(coinDelta, 10);
+    if (!Number.isSafeInteger(coins) || coins === 0 || !coinNote.trim()) {
+      setError(t('customers.errors.reasonRequired'));
+      return;
+    }
+    await customerRepo.adjustCoins({
+      orgId: session.orgId,
+      customerId: id,
+      businessId: session.activeBusinessId,
+      coins,
+      note: coinNote,
+      userId: session.userId,
+    });
+    setCoinDelta('');
+    setCoinNote('');
+    await load();
+  };
+
+  const handleCreditPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!session || !id) return;
+    setError(null);
+    try {
+      const paise = rupeesToPaise(payAmount);
+      if (paise <= 0) return;
+      await customerRepo.recordCreditPayment({
+        orgId: session.orgId,
+        customerId: id,
+        businessId: session.activeBusinessId,
+        amountPaise: paise,
+        note: 'Udhaar payment',
+        userId: session.userId,
+      });
+      setPayAmount('');
+      await load();
+    } catch {
+      setError(t('items.errors.invalidAmount'));
+    }
+  };
+
+  const handleUdhaarReminder = () => {
+    const digits = summary.customer.phone.replace(/\D/g, '');
+    const msg = t('customers.udhaarReminderText', {
+      shop: business?.name ?? 'ShopSathi',
+      amount: formatINR(summary.creditDuePaise, { locale: i18n.language }),
+    });
+    window.open(
+      `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`,
+      '_blank',
+      'noopener,noreferrer',
+    );
+  };
+
+  const handleAnonymize = async () => {
+    if (!session || !id) return;
+    if (!window.confirm(t('customers.confirmDelete'))) return;
+    await customerRepo.anonymizeCustomer(session.orgId, id, session.userId);
+    navigate('/customers');
+  };
+
+  return (
+    <section className="mx-auto max-w-[560px] space-y-4">
+      <div className="rounded-md border border-border bg-surface p-4 space-y-2">
+        <h1 className="text-title text-ink">{summary.customer.name || summary.customer.phone}</h1>
+        <p className="text-label text-ink-2 tabular-nums">{summary.customer.phone}</p>
+
+        <div className="grid grid-cols-2 gap-3 pt-2">
+          <div className="rounded-md bg-accent-soft p-3">
+            <p className="text-caption text-accent">{t('customers.coinBalance')}</p>
+            <p className="text-heading text-accent tabular-nums">{summary.coinSummary.balance}</p>
+            {summary.coinSummary.isOverdraft && (
+              <p className="text-caption text-danger">{t('customers.overdraft')}</p>
+            )}
+          </div>
+
+          <div className="rounded-md bg-surface-2 p-3">
+            <p className="text-caption text-ink-2">{t('customers.creditDue')}</p>
+            <p className="text-heading text-ink tabular-nums">
+              {formatINR(summary.creditDuePaise, { locale: i18n.language })}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-label text-danger">
+          {error}
+        </div>
+      )}
+
+      {summary.creditDuePaise > 0 && (
+        <div className="rounded-md border border-border bg-surface p-4 space-y-3">
+          <h2 className="text-heading text-ink">{t('customers.udhaarSection')}</h2>
+          <form onSubmit={(e) => void handleCreditPayment(e)} className="flex gap-2">
+            <input
+              type="text"
+              inputMode="decimal"
+              aria-label={t('customers.payDuePlaceholder')}
+              placeholder={t('customers.payDuePlaceholder')}
+              value={payAmount}
+              onChange={(e) => setPayAmount(e.target.value)}
+              className="flex-1 h-12 rounded-md border border-border bg-surface px-3 text-right text-body text-ink tabular-nums"
+            />
+            <button
+              type="submit"
+              className="rounded-md bg-ink px-4 min-h-touch text-label font-semibold text-on-ink"
+            >
+              {t('customers.recordPayment')}
+            </button>
+          </form>
+
+          {summary.customer.whatsappOk && (
+            <button
+              type="button"
+              onClick={handleUdhaarReminder}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch text-label text-ink"
+            >
+              <MessageCircle
+                className="h-5 w-5 text-success"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{t('customers.sendReminder')}</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {canAdjustCoins && (
+        <form
+          onSubmit={(e) => void handleAdjustCoins(e)}
+          className="rounded-md border border-border bg-surface p-4 space-y-3"
+        >
+          <div className="flex items-center gap-2">
+            <Coins className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+            <h2 className="text-heading text-ink">{t('customers.adjustCoins')}</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="number"
+              aria-label={t('customers.coinsDelta')}
+              placeholder={t('customers.coinsDelta')}
+              value={coinDelta}
+              onChange={(e) => setCoinDelta(e.target.value)}
+              className="h-12 rounded-md border border-border bg-surface px-3 text-right text-body text-ink tabular-nums"
+            />
+            <input
+              type="text"
+              aria-label={t('stock.note')}
+              placeholder={t('stock.note')}
+              value={coinNote}
+              onChange={(e) => setCoinNote(e.target.value)}
+              className="h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+            />
+          </div>
+          <button
+            type="submit"
+            className="w-full rounded-md border border-border bg-surface min-h-touch text-label font-medium text-ink"
+          >
+            {t('stock.apply')}
+          </button>
+        </form>
+      )}
+
+      {summary.coinHistory.length > 0 && (
+        <div className="rounded-md border border-border bg-surface p-4 space-y-2">
+          <h2 className="text-heading text-ink">{t('customers.coinActivity')}</h2>
+          <ul className="divide-y divide-border">
+            {summary.coinHistory.slice(0, 10).map((entry) => (
+              <li key={entry.id} className="py-2 flex items-center justify-between text-label">
+                <span className="text-ink-2">
+                  {entry.type} {entry.note ? `· ${entry.note}` : ''}
+                </span>
+                <span
+                  className={`font-semibold tabular-nums ${
+                    entry.coins >= 0 ? 'text-success' : 'text-danger'
+                  }`}
+                >
+                  {entry.coins >= 0 ? `+${entry.coins}` : entry.coins}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {isOwner && (
+        <button
+          type="button"
+          onClick={() => void handleAnonymize()}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-danger bg-surface min-h-touch text-label font-medium text-danger"
+        >
+          <Trash2 className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          <span>{t('customers.deleteData')}</span>
+        </button>
+      )}
+    </section>
+  );
+}

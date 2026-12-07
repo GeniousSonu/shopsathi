@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M7**
+Current milestone: **M8**
 
 ---
 
@@ -92,12 +92,12 @@ Current milestone: **M7**
 
 ## M7 Customers and coins
 
-- [ ] Customer capture with consent line and phone validation
-- [ ] Lookup by phone
-- [ ] Coin ledger, earn, redeem caps, reverse
-- [ ] Redemption UI with cap enforcement
-- [ ] Customer detail: history, coins, credit
-- [ ] Coin balance on public bill page
+- [x] Customer capture with consent line and phone validation
+- [x] Lookup by phone
+- [x] Coin ledger, earn, redeem caps, reverse
+- [x] Redemption UI with cap enforcement
+- [x] Customer detail: history, coins, credit
+- [x] Coin balance on public bill page
 - DoD: all coin tests pass, including PRD 8.9 worked example.
 
 ## M8 Returns, voids, udhaar, labels

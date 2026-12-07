@@ -51,5 +51,12 @@ Status: Complete
 ## M6 — Receipt, print, WhatsApp, public bill
 
 Status: Complete (real 58mm printer test in `docs/MANUAL_STEPS.md`)
+
 - **Plan:** Add pure `formatReceiptTextLines` & `buildWhatsAppBillText` in `packages/shared`; add `get_public_bill` RPC migration; build `printer.ts` (ESC/POS text + `GS v 0` bitmap fallback + PDF fallback) and `whatsapp.ts` (`shareBill()`); build `PublicBillPage` (`/b/:token`) and wire Print/WhatsApp on Done screen.
 - **Tests:** `receipt.test.ts` (all 4 languages), `printer.test.ts` (ESC/POS & raster bytes), Postgres `get_public_bill` RPC test, Playwright `m5.spec.ts` public bill verification.
+
+## M7 — Customers and coins
+
+Status: Complete
+- **Plan:** Build `customerRepo.ts` (`+91` phone normalization, WhatsApp consent timestamp, coin balance/overdraft, credit due, DPDP anonymization); build `CustomersPage.tsx` and `CustomerDetailPage.tsx`; wire customer lookup, capped coin redemption, and credit payment into `BillPage.tsx`.
+- **Tests:** `customerRepo.test.ts` (cross-shop earn/redeem + anonymize), Playwright `m7.spec.ts` (invalid phone guard, earn 10 coins, 51->10 cap clamp, public bill coin balance).

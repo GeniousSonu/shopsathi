@@ -30,10 +30,11 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import { billRepo, type CompletedBillBundle } from '../../data/repos/billRepo';
+import { customerRepo } from '../../data/repos/customerRepo';
 import { printReceipt } from '../../device/printer';
 import { shareBill } from '../../device/whatsapp';
 import { BarcodeScannerModal } from '../items/BarcodeScannerModal';
-import type { LocalHeldBill } from '../../lib/db';
+import type { LocalCustomer, LocalHeldBill } from '../../lib/db';
 
 interface CartRow extends CartLineInput {
   onHand: number;
@@ -57,8 +58,19 @@ export function BillPage() {
   const [approvedBy, setApprovedBy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Customer & Coins
+  const [customerQuery, setCustomerQuery] = useState('');
+  const [customerResults, setCustomerResults] = useState<
+    Array<{ customer: LocalCustomer; coinBalance: number }>
+  >([]);
+  const [selectedCustomer, setSelectedCustomer] = useState<{
+    customer: LocalCustomer;
+    coinBalance: number;
+  } | null>(null);
+  const [redeemCoins, setRedeemCoins] = useState(0);
+
   // Payment state
-  const [payMethod, setPayMethod] = useState<'cash' | 'upi' | 'split'>('cash');
+  const [payMethod, setPayMethod] = useState<'cash' | 'upi' | 'credit' | 'split'>('cash');
   const [cashReceived, setCashReceived] = useState('');
   const [splitCash, setSplitCash] = useState('');
   const [upiQrDataUrl, setUpiQrDataUrl] = useState<string | null>(null);
@@ -111,12 +123,24 @@ export function BillPage() {
       calculateBill({
         lines: cart,
         billDiscountPaise,
+        customerCoinBalance: selectedCustomer?.coinBalance ?? 0,
+        requestedRedeemCoins: selectedCustomer ? redeemCoins : 0,
         coinRules: organization?.coinRules ?? DEFAULT_COIN_RULES,
         roundOffEnabled: business?.roundOffEnabled ?? true,
         membership,
       }),
-    [cart, billDiscountPaise, organization, business, membership],
+    [cart, billDiscountPaise, selectedCustomer, redeemCoins, organization, business, membership],
   );
+
+  useEffect(() => {
+    if (!session || !customerQuery.trim() || selectedCustomer) {
+      setCustomerResults([]);
+      return;
+    }
+    void customerRepo
+      .searchCustomers(session.orgId, customerQuery)
+      .then((res) => setCustomerResults(res.slice(0, 5)));
+  }, [session, customerQuery, selectedCustomer]);
 
   useEffect(() => {
     if (step !== 'payment' || !business?.upiId || billCalc.totals.totalPaise <= 0) {
@@ -299,6 +323,8 @@ export function BillPage() {
       payments = [{ method: 'cash', amountPaise: total }];
     } else if (payMethod === 'upi') {
       payments = [{ method: 'upi', amountPaise: total }];
+    } else if (payMethod === 'credit') {
+      payments = [{ method: 'credit', amountPaise: total }];
     } else {
       const cashPart = Math.min(total, Math.max(0, safePaise(splitCash)));
       const upiPart = total - cashPart;
@@ -314,7 +340,7 @@ export function BillPage() {
         businessId: session.activeBusinessId,
         businessCode: business.code,
         userId: session.userId,
-        customerId: null,
+        customerId: selectedCustomer?.customer.id ?? null,
         billCalc,
         payments,
         approvedBy,
@@ -322,6 +348,7 @@ export function BillPage() {
       setCompletedBundle(bundle);
       setCart([]);
       setBillDiscountRupees('');
+      setRedeemCoins(0);
       setApprovedBy(null);
       setStep('done');
       await loadData();
@@ -455,13 +482,14 @@ export function BillPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-2">
-            {(['cash', 'upi', 'split'] as const).map((m) => (
+          <div className="grid grid-cols-4 gap-2">
+            {(['cash', 'upi', 'credit', 'split'] as const).map((m) => (
               <button
                 key={m}
                 type="button"
+                disabled={m === 'credit' && !selectedCustomer}
                 onClick={() => setPayMethod(m)}
-                className={`rounded-md border min-h-touch px-2 text-label ${
+                className={`rounded-md border min-h-touch px-2 text-caption font-medium disabled:opacity-40 ${
                   payMethod === m
                     ? 'border-accent bg-accent-soft text-accent'
                     : 'border-border bg-surface text-ink'
@@ -714,6 +742,86 @@ export function BillPage() {
               }}
               className="w-28 h-12 rounded-md border border-border bg-surface px-3 text-right text-body text-ink tabular-nums"
             />
+          </div>
+
+          <div className="p-3 space-y-2">
+            {selectedCustomer ? (
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-label text-ink">
+                    {selectedCustomer.customer.name || selectedCustomer.customer.phone}
+                  </p>
+                  <p className="text-caption text-accent tabular-nums">
+                    {t('customers.coinsCount', { count: selectedCustomer.coinBalance })}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCustomer(null);
+                    setRedeemCoins(0);
+                  }}
+                  className="rounded-sm border border-border px-2 h-8 text-caption text-ink-2"
+                >
+                  {t('bill.clearCustomer')}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-1">
+                <label htmlFor="bill-customer-lookup" className="block text-label text-ink">
+                  {t('bill.customerLookup')}
+                </label>
+                <input
+                  id="bill-customer-lookup"
+                  type="text"
+                  value={customerQuery}
+                  onChange={(e) => setCustomerQuery(e.target.value)}
+                  className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+                />
+                {customerResults.length > 0 && (
+                  <ul className="rounded-md border border-border bg-surface-2 divide-y divide-border">
+                    {customerResults.map((res) => (
+                      <li key={res.customer.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedCustomer(res);
+                            setCustomerQuery('');
+                            setCustomerResults([]);
+                          }}
+                          className="w-full text-left px-3 py-2 text-label text-ink flex justify-between"
+                        >
+                          <span>{res.customer.name || res.customer.phone}</span>
+                          <span className="text-accent tabular-nums">
+                            {t('customers.coinsCount', { count: res.coinBalance })}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {selectedCustomer && billCalc.redeemableMaxCoins > 0 && (
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <label htmlFor="bill-redeem-coins" className="text-label text-ink">
+                  {t('bill.redeemCoins', { max: billCalc.redeemableMaxCoins })}
+                </label>
+                <input
+                  id="bill-redeem-coins"
+                  type="number"
+                  min={0}
+                  max={billCalc.redeemableMaxCoins}
+                  value={redeemCoins}
+                  onChange={(e) => {
+                    const raw = Number.parseInt(e.target.value || '0', 10) || 0;
+                    setRedeemCoins(Math.max(0, Math.min(billCalc.redeemableMaxCoins, raw)));
+                  }}
+                  className="w-24 h-12 rounded-md border border-border bg-surface px-3 text-right text-body text-ink tabular-nums"
+                />
+              </div>
+            )}
           </div>
         </div>
       )}

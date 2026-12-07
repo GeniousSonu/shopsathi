@@ -6,6 +6,8 @@ import { LoginPage } from './features/auth/LoginPage';
 import { SignupPage } from './features/auth/SignupPage';
 import { OnboardingPage } from './features/auth/OnboardingPage';
 import { BillPage } from './features/billing/BillPage';
+import { CustomerDetailPage } from './features/customers/CustomerDetailPage';
+import { CustomersPage } from './features/customers/CustomersPage';
 import { ItemsPage } from './features/items/ItemsPage';
 import { ProductFormPage } from './features/items/ProductFormPage';
 import { PublicBillPage } from './features/receipt/PublicBillPage';
@@ -61,13 +63,11 @@ function AppRoutes() {
         <Route path="/stock" element={session ? <StockPage /> : <Navigate to="/login" replace />} />
         <Route
           path="/customers"
-          element={
-            session ? (
-              <PlaceholderScreen textKey="placeholder.customersReady" />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
+          element={session ? <CustomersPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/customers/:id"
+          element={session ? <CustomerDetailPage /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/more"

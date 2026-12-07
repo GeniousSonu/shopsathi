@@ -206,8 +206,12 @@
     "methods": {
       "cash": "নগদ",
       "upi": "UPI",
+      "credit": "বাকি",
       "split": "নগদ + UPI"
     },
+    "customerLookup": "গ্রাহক (ঐচ্ছিক, ফোন বা নাম)",
+    "clearCustomer": "সরান",
+    "redeemCoins": "কয়েন ব্যবহার (সর্বোচ্চ {{max}})",
     "cashReceived": "নগদ প্রাপ্ত (₹)",
     "changeToReturn": "ফেরত দিন: {{amount}}",
     "splitCash": "নগদ অংশ (₹)",
@@ -239,5 +243,34 @@
     "notFoundDesc": "এই বিল লিঙ্কটি সঠিক নয় অথবা এখনো সিঙ্ক হয়নি।",
     "coinsUsed": "কয়েন ব্যবহার ({{count}})",
     "coinBalance": "আপনার কয়েন ব্যালেন্স: {{balance}}"
+  },
+  "customers": {
+    "title": "গ্রাহক",
+    "add": "গ্রাহক যোগ করুন",
+    "phone": "মোবাইল নম্বর (১০ সংখ্যা)",
+    "nameOptional": "নাম (ঐচ্ছিক)",
+    "whatsappConsent": "WhatsApp-এ বিল ও অফার পাঠাব?",
+    "save": "গ্রাহক সেভ করুন",
+    "searchPlaceholder": "ফোন বা নাম খুঁজুন...",
+    "empty": "এখনো কোনো গ্রাহক নেই।",
+    "coinsCount": "{{count}} কয়েন",
+    "dueShort": "বাকি: {{amount}}",
+    "coinBalance": "কয়েন ব্যালেন্স",
+    "overdraft": "কয়েন ওভারড্রাফ্ট",
+    "creditDue": "বাকি টাকা (ধার)",
+    "udhaarSection": "বাকি টাকা জমা নিন",
+    "payDuePlaceholder": "জমা পরিমাণ (₹)",
+    "recordPayment": "জমা করুন",
+    "sendReminder": "WhatsApp রিমাইন্ডার পাঠান",
+    "udhaarReminderText": "{{shop}} থেকে নমস্কার। আপনার বাকি {{amount}}। ধন্যবাদ!",
+    "adjustCoins": "কয়েন সমন্বয় (মালিক)",
+    "coinsDelta": "কয়েন (+/-)",
+    "coinActivity": "সাম্প্রতিক কয়েন লেনদেন",
+    "deleteData": "গ্রাহকের ব্যক্তিগত তথ্য মুছুন",
+    "confirmDelete": "এই গ্রাহকের নাম ও ফোন নম্বর মুছে ফেলবেন? বিলের হিসাব অক্ষুণ্ণ থাকবে।",
+    "errors": {
+      "invalidPhone": "সঠিক ১০-সংখ্যার ভারতীয় মোবাইল নম্বর দিন",
+      "reasonRequired": "কয়েন সংখ্যা এবং কারণ লিখুন"
+    }
   }
 }

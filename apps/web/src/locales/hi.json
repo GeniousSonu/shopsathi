@@ -206,8 +206,12 @@
     "methods": {
       "cash": "नकद",
       "upi": "UPI",
+      "credit": "उधार",
       "split": "नकद + UPI"
     },
+    "customerLookup": "ग्राहक (वैकल्पिक, फ़ोन या नाम)",
+    "clearCustomer": "हटाएं",
+    "redeemCoins": "कॉइन उपयोग (अधिकतम {{max}})",
     "cashReceived": "नकद प्राप्त (₹)",
     "changeToReturn": "वापस करने योग्य: {{amount}}",
     "splitCash": "नकद हिस्सा (₹)",
@@ -239,5 +243,34 @@
     "notFoundDesc": "यह बिल लिंक गलत है या अभी सिंक नहीं हुआ है।",
     "coinsUsed": "कॉइन उपयोग ({{count}})",
     "coinBalance": "आपका कॉइन बैलेंस: {{balance}}"
+  },
+  "customers": {
+    "title": "ग्राहक",
+    "add": "ग्राहक जोड़ें",
+    "phone": "मोबाइल नंबर (10 अंक)",
+    "nameOptional": "नाम (वैकल्पिक)",
+    "whatsappConsent": "WhatsApp पर बिल और ऑफ़र भेजें?",
+    "save": "ग्राहक सेव करें",
+    "searchPlaceholder": "फ़ोन या नाम खोजें...",
+    "empty": "अभी कोई ग्राहक नहीं है।",
+    "coinsCount": "{{count}} कॉइन",
+    "dueShort": "बकाया: {{amount}}",
+    "coinBalance": "कॉइन बैलेंस",
+    "overdraft": "कॉइन ओवरड्राफ्ट",
+    "creditDue": "बकाया (उधार)",
+    "udhaarSection": "उधार भुगतान दर्ज करें",
+    "payDuePlaceholder": "भुगतान राशि (₹)",
+    "recordPayment": "दर्ज करें",
+    "sendReminder": "WhatsApp रिमाइंडर भेजें",
+    "udhaarReminderText": "{{shop}} की ओर से नमस्ते। आपका बकाया {{amount}} है। धन्यवाद!",
+    "adjustCoins": "कॉइन सुधार (मालिक)",
+    "coinsDelta": "कॉइन (+/-)",
+    "coinActivity": "हाल की कॉइन गतिविधि",
+    "deleteData": "ग्राहक का निजी डेटा हटाएं",
+    "confirmDelete": "क्या इस ग्राहक का नाम और फ़ोन हटाकर गुमनाम कर दें? बिल रिकॉर्ड सुरक्षित रहेंगे।",
+    "errors": {
+      "invalidPhone": "सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें",
+      "reasonRequired": "कॉइन संख्या और कारण दर्ज करें"
+    }
   }
 }

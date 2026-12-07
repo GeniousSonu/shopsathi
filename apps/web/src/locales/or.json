@@ -206,8 +206,12 @@
     "methods": {
       "cash": "ନଗଦ",
       "upi": "UPI",
+      "credit": "ବାକି",
       "split": "ନଗଦ + UPI"
     },
+    "customerLookup": "ଗ୍ରାହକ (ବୈକଳ୍ପିକ, ଫୋନ୍ କିମ୍ବା ନାମ)",
+    "clearCustomer": "ହଟାନ୍ତୁ",
+    "redeemCoins": "କଏନ୍ ବ୍ୟବହାର (ସର୍ବାଧିକ {{max}})",
     "cashReceived": "ନଗଦ ମିଳିଲା (₹)",
     "changeToReturn": "ଫେରସ୍ତ ଦିଅନ୍ତୁ: {{amount}}",
     "splitCash": "ନଗଦ ଅଂଶ (₹)",
@@ -239,5 +243,34 @@
     "notFoundDesc": "ଏହି ବିଲ୍ ଲିଙ୍କ୍ ଭୁଲ୍ ଅଛି କିମ୍ବା ଏପର୍ଯ୍ୟନ୍ତ ସିଙ୍କ୍ ହୋଇନାହିଁ।",
     "coinsUsed": "କଏନ୍ ବ୍ୟବହାର ({{count}})",
     "coinBalance": "ଆପଣଙ୍କ କଏନ୍ ବାଲାନ୍ସ: {{balance}}"
+  },
+  "customers": {
+    "title": "ଗ୍ରାହକ",
+    "add": "ଗ୍ରାହକ ଯୋଡ଼ନ୍ତୁ",
+    "phone": "ମୋବାଇଲ୍ ନମ୍ବର (10 ଅଙ୍କ)",
+    "nameOptional": "ନାମ (ବୈକଳ୍ପିକ)",
+    "whatsappConsent": "WhatsApp ରେ ବିଲ୍ ଓ ଅଫର୍ ପଠାଇବୁ କି?",
+    "save": "ଗ୍ରାହକ ସେଭ୍ କରନ୍ତୁ",
+    "searchPlaceholder": "ଫୋନ୍ କିମ୍ବା ନାମ ଖୋଜନ୍ତୁ...",
+    "empty": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଗ୍ରାହକ ନାହାନ୍ତି।",
+    "coinsCount": "{{count}} କଏନ୍",
+    "dueShort": "ବାକି: {{amount}}",
+    "coinBalance": "କଏନ୍ ବାଲାନ୍ସ",
+    "overdraft": "କଏନ୍ ଓଭରଡ୍ରାଫ୍ଟ",
+    "creditDue": "ବାକି ଟଙ୍କା (ଉଧାର)",
+    "udhaarSection": "ଉଧାର ପେମେଣ୍ଟ୍ ଲେଖନ୍ତୁ",
+    "payDuePlaceholder": "ମିଳିଥିବା ଟଙ୍କା (₹)",
+    "recordPayment": "ଲେଖନ୍ତୁ",
+    "sendReminder": "WhatsApp ରିମାଇଣ୍ଡର୍ ପଠାନ୍ତୁ",
+    "udhaarReminderText": "{{shop}} ତରଫରୁ ନମସ୍କାର। ଆପଣଙ୍କ ବାକି {{amount}} ଅଛି। ଧନ୍ୟବାଦ!",
+    "adjustCoins": "କଏନ୍ ସଂଶୋଧନ (ମାଲିକ)",
+    "coinsDelta": "କଏନ୍ (+/-)",
+    "coinActivity": "ସାମ୍ପ୍ରତିକ କଏନ୍ ଗତିବିଧି",
+    "deleteData": "ଗ୍ରାହକଙ୍କ ବ୍ୟକ୍ତିଗତ ତଥ୍ୟ ହଟାନ୍ତୁ",
+    "confirmDelete": "ଏହି ଗ୍ରାହକଙ୍କ ନାମ ଓ ଫୋନ୍ ନମ୍ବର ହଟାଇବେ କି? ବିଲ୍ ତଥ୍ୟ ସୁରକ୍ଷିତ ରହିବ।",
+    "errors": {
+      "invalidPhone": "ସଠିକ୍ 10-ଅଙ୍କ ବିଶିଷ୍ଟ ଭାରତୀୟ ମୋବାଇଲ୍ ନମ୍ବର ଦିଅନ୍ତୁ",
+      "reasonRequired": "କଏନ୍ ସଂଖ୍ୟା ଓ କାରଣ ଲେଖନ୍ତୁ"
+    }
   }
 }

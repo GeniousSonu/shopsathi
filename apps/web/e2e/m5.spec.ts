@@ -63,4 +63,3 @@ test('M5: Offline 30-second POS bill with qty, hold/resume, and split payment', 
   await expect(page.getByText('M5 Shoes')).toBeVisible();
   await expect(page.getByText('₹1,200')).toBeVisible();
 });
-

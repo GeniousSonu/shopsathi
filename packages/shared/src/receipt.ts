@@ -121,4 +121,3 @@ export function buildWhatsAppBillText(model: ReceiptModel): string {
   parts.push(labels.thanks);
   return parts.join('\n');
 }
-

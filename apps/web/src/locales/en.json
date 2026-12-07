@@ -206,8 +206,12 @@
     "methods": {
       "cash": "Cash",
       "upi": "UPI",
+      "credit": "Credit",
       "split": "Cash + UPI"
     },
+    "customerLookup": "Customer (optional, phone or name)",
+    "clearCustomer": "Clear",
+    "redeemCoins": "Redeem coins (max {{max}})",
     "cashReceived": "Cash received (₹)",
     "changeToReturn": "Change to return: {{amount}}",
     "splitCash": "Cash part (₹)",
@@ -239,5 +243,34 @@
     "notFoundDesc": "This bill link is invalid or has not synced yet.",
     "coinsUsed": "Coins redeemed ({{count}})",
     "coinBalance": "Your coin balance: {{balance}}"
+  },
+  "customers": {
+    "title": "Customers",
+    "add": "Add customer",
+    "phone": "Mobile number (10 digits)",
+    "nameOptional": "Name (optional)",
+    "whatsappConsent": "Send bills and offers on WhatsApp?",
+    "save": "Save customer",
+    "searchPlaceholder": "Search phone or name...",
+    "empty": "No customers yet.",
+    "coinsCount": "{{count}} coins",
+    "dueShort": "Due: {{amount}}",
+    "coinBalance": "Coin balance",
+    "overdraft": "Coin overdraft",
+    "creditDue": "Credit due (udhaar)",
+    "udhaarSection": "Record udhaar payment",
+    "payDuePlaceholder": "Amount paid (₹)",
+    "recordPayment": "Record",
+    "sendReminder": "Send WhatsApp reminder",
+    "udhaarReminderText": "Hello from {{shop}}. Your pending credit balance is {{amount}}. Thank you!",
+    "adjustCoins": "Adjust coins (Owner)",
+    "coinsDelta": "Coins (+/-)",
+    "coinActivity": "Recent coin activity",
+    "deleteData": "Delete customer personal data",
+    "confirmDelete": "Anonymize this customer's name and phone number? Financial records stay intact.",
+    "errors": {
+      "invalidPhone": "Enter a valid 10-digit Indian mobile number",
+      "reasonRequired": "Enter non-zero coins and a reason"
+    }
   }
 }

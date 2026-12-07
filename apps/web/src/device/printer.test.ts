@@ -56,4 +56,3 @@ describe('printer ESC/POS & bitmap encoding', () => {
     expect(cmd[4]).toBe(0x30); // 0
   });
 });
-

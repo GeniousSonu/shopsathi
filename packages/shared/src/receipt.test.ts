@@ -35,4 +35,3 @@ describe('receipt & WhatsApp formatting', () => {
     }
   });
 });
-
