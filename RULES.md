@@ -45,6 +45,12 @@ Every agent MUST follow these rules in every session. If a rule blocks the task,
 - Permissions are enforced in RLS and in the UI. UI hiding alone is never enough.
 - Cashiers MUST NOT receive cost price or profit data, even in network responses or local cache.
 - Analytics, Sentry and logs MUST NOT contain phone numbers, names, bill amounts or item names.
+- **WhatsApp gateway rules:**
+  - Install and use ONLY the official `@whiskeysockets/baileys` package (pinned exact version). No forks or `@adiwajshing/baileys`.
+  - Never log OTP codes, auth keys, full phone numbers, or message bodies. Mask phones as `+91XXXXXX1234`.
+  - Never bypass `WhatsAppTransport`, rate limits, warm-up caps, consent checks, opt-out checks, or the circuit breaker.
+  - Never expose a public inbound port on `apps/wa-gateway`.
+  - Never block a sale because WhatsApp or OTP is unavailable; always degrade to `wa.me` / manager PIN.
 - Customer phone capture requires the consent line (PRD 8.6).
 - Use only MIT, Apache-2.0, BSD or ISC dependencies. Ask before adding anything else.
 - Keep dependencies few. Prefer small, maintained libraries. Record each new dependency and its license in `docs/decisions.md`.

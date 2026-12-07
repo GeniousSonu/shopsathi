@@ -65,9 +65,9 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 
 ## 6. Current status
 
-- Phase: Autonomous build M0 -> M15
-- Last completed milestone: M15 + Final Verification (all M0–M15 complete)
-- Current milestone: Complete (ready for GitHub push & manual Supabase/Cloudflare/hardware steps in `docs/MANUAL_STEPS.md`)
+- Phase: M16 — WhatsApp Automation & OTP (Baileys)
+- Last completed milestone: M15 + Live Supabase & Cloudflare Pages/Worker setup
+- Current milestone: M16 (WhatsApp Automation & OTP)
 - Blockers: `git push` to `origin main` failed with HTTP 403 (`sahinur-islam` lacks permission on `GeniousSonu/shopsathi.git`); will retry or document at FINAL STEP.
 - Preview URL: pending manual Cloudflare Pages setup
 
@@ -78,6 +78,9 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 - Supabase free projects pause when idle; keep-alive Worker required.
 - Offline double redemption of coins can cause overdraft (accepted, flagged).
 - AI-written Hindi/Bengali/Odia text needs native-speaker review.
+- WhatsApp automation uses `@whiskeysockets/baileys@7.1.1` (unofficial, reverse-engineered; ban risk; LID/PN JID handling in v7).
+- License exception: `@whiskeysockets/baileys` is MIT, but its Signal dependency (`libsignal`) has a GPLv3 license; kept strictly in server-side `apps/wa-gateway` (never bundled in `apps/web`).
+- New env vars for `apps/wa-gateway` & Edge Functions: `WA_AUTH_ENC_KEY`, `OTP_HMAC_SECRET`, `GATEWAY_ID`, `MAX_SESSIONS`, `LOG_LEVEL`, `WA_PLATFORM_SESSION_ENABLED`, `WA_KILL_SWITCH`.
 - Git push to `https://github.com/GeniousSonu/shopsathi.git` returned 403 for local credential `sahinur-islam`.
 
 ## 8. Session log (newest first)

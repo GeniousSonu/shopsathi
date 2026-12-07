@@ -52,7 +52,7 @@ First customer: the product owner's uncle, who runs a shoe store at a rural rail
 - Online store, delivery, or customer-facing shopping app.
 - Payment gateway integration or automatic UPI confirmation.
 - GST filing, e-invoicing, or e-way bills. (Optional GSTIN and tax fields may be stored; no compliance features.)
-- Email system, SMS OTP, or paid WhatsApp Business API.
+- Email system, SMS OTP, or paid official WhatsApp Business API. (Unofficial WhatsApp automation and WhatsApp OTP via a self-hosted `@whiskeysockets/baileys` gateway are in scope as an optional, gracefully degrading layer.)
 - Native iOS or Android apps (a TWA wrapper may come later).
 - Multi-owner shared coin network across different owners.
 - Supplier purchase orders, accounting, payroll.
@@ -261,6 +261,7 @@ Screen flow: **Bill screen** (cart, big Scan button, total always visible) → *
 - Ask for phone/WhatsApp number once, at first purchase. Lookup by last 4+ digits. Name optional.
 - Validate Indian mobile (10 digits, starts 6-9). Normalize to +91.
 - Show a consent line on first capture: "Send bills and offers on WhatsApp?" with Yes/No, stored with timestamp. Without consent, never send offers.
+- Optional business setting: verify customer phone once via WhatsApp OTP (`verified_at` badge). Customer detail shows consent state, verified badge, opt-out state, and message delivery status history.
 - Customer screen: purchase history, coin balance, credit due.
 - AC: Existing customer found in under 3 taps; shop boy can skip phone for walk-in without blocking the bill.
 
@@ -276,7 +277,7 @@ Screen flow: **Bill screen** (cart, big Scan button, total always visible) → *
 
 - Receipt contents: business name, address, phone, bill no, date/time, items (name, size, qty, price), discounts, coins used/earned, total, payment method, footer, QR to public bill (when synced).
 - Print via Web Bluetooth ESC/POS to a 58/80mm printer. Printer is paired once per device and remembered. Fallback: share as PDF.
-- WhatsApp: open `https://wa.me/91XXXXXXXXXX?text=...` with prefilled bill summary and link. Staff taps send in WhatsApp. (Automatic sending is a paid feature for later.)
+- WhatsApp: when an organization's WhatsApp session is connected and the gateway heartbeat is fresh, "Send on WhatsApp" queues a `wa_outbox` job and shows delivery status chips (`Queued`, `Sent`, `Delivered`, `Failed`). Whenever offline, paused, unlinked, gateway-offline, or the number is not on WhatsApp, fall back seamlessly to `https://wa.me/91XXXXXXXXXX?text=...` with prefilled bill summary and link.
 - Receipt text must be tested in all four languages (printer font support for Bengali/Odia is limited, so render the receipt as a bitmap image for printing if the printer lacks fonts).
 - AC: Print and WhatsApp work from the Done screen in one tap each; failure of either never loses the bill.
 
@@ -291,7 +292,7 @@ Defaults (all configurable by owner, per organization with optional per-business
 - Optional expiry (`expiry_months`, default none until the owner sets it). Expiry creates `expire` ledger entries.
 - Ledger is append-only. Return of a bill creates `reverse` entries (remove earned coins, give back redeemed coins).
 - Manual adjustment: owner only, reason required, audited.
-- Redemption safety: customer must be identified by phone number; owner may enable "ask manager PIN for redemption". OTP is out of scope (no SMS).
+- Redemption safety: customer must be identified by phone number; business setting `redeem_verification` (`off` | `manager_pin` | `whatsapp_otp`, default `manager_pin`). With `whatsapp_otp`, the billing screen requests and verifies a 6-digit WhatsApp OTP; if offline, gateway down, or number not on WhatsApp, it automatically falls back to manager PIN approval so a sale is never blocked. SMS OTP remains out of scope.
 - Customer-facing: the public bill page shows balance and recent coin activity.
 - Worked example: shoe ₹600, no discount, customer redeems 0 → pays ₹600 → earns 10 coins. Next bill ₹800, redeems 50 coins → coin discount ₹50 → pays ₹750 → earns floor(750/60)=12 coins.
 - AC: Unit tests cover earn, redeem caps, rounding, returns, expiry and negative-balance flag. UI never lets a user type a coin number above the cap.
@@ -356,6 +357,13 @@ Language (instant switch, per user), business profile, UPI ID, printer setup, co
 
 ### 8.19 Demo mode
 
+### 8.20 WhatsApp automation (unofficial Baileys gateway)
+
+- **Two session scopes:** `org` (one per organization, owner links their shop's WhatsApp number via pairing code or QR) and optional `platform` (single feature-flagged session for owner password recovery OTP).
+- **Important notice:** Uses `@whiskeysockets/baileys` (unofficial, reverse-engineered). Never described to users as official. Owners are advised to use a separate shop number.
+- **Safety & rate limits:** 2–6s random delay between sends, 60/hr and 300/day per org session (first 7 days warm-up cap 50/day), campaign cap 50/day (OFF by default, max 1/customer/week), due reminders max 1/customer/week, circuit breaker on 5 consecutive failures, instant kill switch, and automatic opt-out handling (`STOP`, `BAND`, `बंद`, `থামুন`, `ବନ୍ଦ`).
+- **Graceful degradation:** If the gateway heartbeat is stale (>2 min), session is paused/needs relink, or the device is offline, the app falls back to manual `wa.me` links and manager PIN approval.
+
 - One-tap "Try demo" creates a throwaway demo organization with sample shoe, nursery and jewellery data, sample customers and 30 days of bills.
 - Banner "Demo data" shown. Demo orgs auto-expire after 7 days. Demo mode never sends real WhatsApp messages.
 - AC: A stranger can see a full-looking dashboard within 10 seconds.
@@ -390,7 +398,8 @@ Navigation: bottom bar with 4 items max: Bill, Items, Customers, More (Reports/S
 - No service-role key in client code. Staff creation, PIN verification, lockouts and recovery codes run in Edge Functions.
 - Passwords/PINs hashed server-side; locally cached approver PIN hashes use salted slow hashing and are scoped to the business.
 - Customer data: phone number and name only. Record WhatsApp consent. Provide "delete customer data" (anonymize) for owners. Include a short privacy notice in the app. Confirm current DPDP Act obligations before public launch.
-- Analytics and error reports MUST NOT contain phone numbers, names, bill amounts or item names.
+- Analytics, error reports, and gateway logs MUST NOT contain OTP codes, auth keys, full phone numbers, names, bill amounts, message bodies, or item names. Phones in logs are masked as `+91XXXXXX1234`.
+- Baileys auth state is encrypted at rest (`AES-256-GCM`); OTPs are stored only as `HMAC-SHA256` hashes and compared in constant time.
 - Public bill token: at least 128 bits random. Rate-limit the RPC.
 - Audit log is append-only.
 - Secrets live only in Cloudflare/Supabase environment settings, never in the repo.

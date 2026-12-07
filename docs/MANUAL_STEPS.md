@@ -60,3 +60,34 @@ Have native speakers review the AI-drafted translations in:
 - `apps/web/src/locales/bn.json` (Bengali)
 - `apps/web/src/locales/or.json` (Odia)
   Update `docs/decisions.md` once approved.
+
+
+---
+
+## 9. WhatsApp Gateway (`apps/wa-gateway`) — Deployment & Linking
+
+> **License review notice:** `@whiskeysockets/baileys` is MIT, but its Signal protocol dependency (`libsignal`) is GPLv3. It is isolated in `apps/wa-gateway` (never bundled in `apps/web`). Review before commercial distribution.
+
+1. **Generate secrets** (never commit them):
+   ```bash
+   # 32-byte base64 key for AES-256-GCM auth state encryption
+   openssl rand -base64 32
+   # 32-byte hex secret for OTP HMAC-SHA256
+   openssl rand -hex 32
+   ```
+2. **Set Supabase Edge Function Secrets** (Supabase Dashboard → Edge Functions → Secrets):
+   - `OTP_HMAC_SECRET` = `<your-hmac-secret>`
+   - `WA_PLATFORM_SESSION_ENABLED` = `false` (set `true` only if you link a dedicated platform WhatsApp number for owner password recovery)
+3. **Run the gateway** on an always-on machine (Oracle Cloud Always Free ARM VM, a spare PC/laptop, or an old Android phone with Termux):
+   - Copy `apps/wa-gateway/.env.example` to `apps/wa-gateway/.env` and fill `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `WA_AUTH_ENC_KEY`, `OTP_HMAC_SECRET`, `GATEWAY_ID`.
+   - Start with Docker (`docker compose up -d` in `apps/wa-gateway`) or systemd (`apps/wa-gateway/shopsathi-wa-gateway.service`). No inbound firewall ports are needed.
+4. **Link your shop's WhatsApp number** (use a **separate shop number**, not your personal primary number):
+   - In the app: **Settings → WhatsApp → Link WhatsApp**.
+   - Enter the 10-digit shop number and tap **Get Pairing Code**.
+   - On the shop phone: **WhatsApp → Linked devices → Link a device → Link with phone number instead** and enter the 8-character code.
+5. **Warm-up & safety**:
+   - New sessions are automatically capped at **50 messages/day for the first 7 days**, then **60/hour and 300/day**.
+   - If the number is logged out or banned: the app shows **Needs relink** or **Paused**, and billing/receipts automatically fall back to manual `wa.me` links and manager PIN approval.
+   - To recover from a ban: unlink in Settings, appeal or switch to a fresh shop SIM, and link again.
+6. **Switching to Official WhatsApp Business Cloud API later**:
+   - Implement `WhatsAppTransport` in `apps/wa-gateway/src/transport/CloudApiTransport.ts` using Meta's Graph API, swap it in `apps/wa-gateway/src/index.ts`, and keep all Supabase tables, Edge Functions, templates, and PWA UI unchanged.

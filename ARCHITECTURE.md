@@ -114,9 +114,13 @@ Dependencies point downward only: UI → Repository → Domain/Local DB. Domain 
 3. Web Bluetooth sends chunks to the paired printer (chunk size and delay per printer profile).
 4. If Bluetooth is unavailable: PDF share sheet.
 
-### 3.7 WhatsApp
+### 3.7 WhatsApp & OTP Gateway
 
-Build `https://wa.me/91<phone>?text=<encoded summary + link>`. Open it. The staff member taps Send. No API, no cost. Automatic sending is a later paid upgrade behind the same `shareBill()` function.
+- **Transport abstraction:** Business logic depends only on `WhatsAppTransport` (`connect`, `disconnect`, `requestPairingCode`, `checkNumber`, `sendText`, events). `BaileysTransport` wraps `@whiskeysockets/baileys` v7; `FakeTransport` powers automated tests. This allows swapping to the official WhatsApp Business Cloud API later without changing app/queue logic.
+- **Gateway (`apps/wa-gateway`):** Persistent Node 20+ ESM service making **outbound-only** connections to Supabase and WhatsApp (no public inbound port; optional `127.0.0.1` health endpoint).
+- **Queue & Auth State:** App/Edge Functions enqueue into `wa_outbox`; the gateway claims jobs via `claim_wa_outbox` (`FOR UPDATE SKIP LOCKED`) ordered by priority (`otp=0`, `bill=1`, `others=2`, `campaign=3`). Baileys creds and Signal keys are stored encrypted (`AES-256-GCM`) in `wa_auth_state` via `makeCacheableSignalKeyStore`.
+- **OTP flows:** `wa-otp-request` / `wa-otp-verify` / `owner-recovery-otp` Edge Functions generate 6-digit CSPRNG codes, store `HMAC-SHA256` hashes in `wa_otps` (5-min expiry, max 3 attempts, 60s resend), and enqueue priority-0 `wa_outbox` jobs.
+- **Fallback:** Whenever offline, gateway heartbeat is stale (>2 min), session is unlinked/paused, or `not_on_whatsapp`, `shareBill()` falls back to `https://wa.me/91<phone>?text=...` and coin redemption falls back to manager PIN.
 
 ### 3.8 Demo mode
 
@@ -174,7 +178,10 @@ Edge function `seed_demo` creates a temporary organization with sample businesse
 | Two devices edit a price                  | Last write wins; conflict recorded in audit log                                                                      |
 | Duplicate push                            | Idempotent upsert by id, no duplicates                                                                               |
 | Supabase paused or down                   | Same as no internet                                                                                                  |
-| Coin overdraft from offline double redeem | Allowed; flagged to owner                                                                                            |
+| Coin overdraft from offline double redeem | Allowed; flagged to owner |
+| Gateway down / heartbeat stale (>2 min) | App marks gateway offline; falls back to manual `wa.me` and manager PIN |
+| WhatsApp number logged out / banned | Gateway sets `needs_relink` / `paused`, clears auth if logged out, alerts owner; manual `wa.me` remains available |
+| Customer number not on WhatsApp | Gateway marks outbox `not_on_whatsapp`; app offers manual `wa.me` or manager PIN fallback |
 
 Storage safety: request persistent storage (`navigator.storage.persist()`) and show a prompt to sync daily if the device has unsynced data older than 24 hours.
 

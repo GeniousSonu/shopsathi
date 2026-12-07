@@ -168,6 +168,24 @@ Current milestone: **Complete (M0-M15)**
 
 ---
 
+## M16: WhatsApp Automation & OTP (Baileys)
+
+- [x] Docs updated (`PRD.md`, `ARCHITECTURE.md`, `RULES.md`, `TASKS.md`, `MEMORY.md`, `docs/decisions.md`, `docs/MANUAL_STEPS.md`)
+- [ ] Migration, RPCs, RLS, RLS tests (`wa_sessions`, `wa_auth_state`, `wa_outbox`, `wa_otps`, `wa_optouts`, `wa_gateway_heartbeat`, `wa_message_log`, `claim_wa_outbox`)
+- [ ] `packages/shared`: phone normalization, OTP rules, rate limiter, templates in 4 languages, tests
+- [ ] `WhatsAppTransport` interface + `FakeTransport` + `BaileysTransport` (`@whiskeysockets/baileys@7.1.1`)
+- [ ] Encrypted Postgres auth state (`AES-256-GCM`)
+- [ ] Session manager: pairing code, QR, reconnect, logged-out handling
+- [ ] Outbox claim/send worker with caps, jitter, retries, status updates, opt-out handling
+- [ ] Heartbeat + circuit breaker + kill switch
+- [ ] Edge Functions: request/verify OTP, owner recovery, link/unlink RPCs
+- [ ] App: Settings > WhatsApp, Done screen statuses, OTP redemption UI, customer detail, dashboard card
+- [ ] Offline behavior and fallbacks verified
+- [ ] Docker/compose/systemd + README + `.env.example`
+- [ ] Full verification and push
+
+---
+
 ## Blocked / waiting on owner
 
 - Final name and logo (default: ShopSathi)

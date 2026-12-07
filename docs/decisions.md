@@ -14,3 +14,12 @@
 
 - **Barcode Scanning:** `@zxing/browser` (Apache-2.0 license, lazy-loaded via dynamic `import()` only when native `BarcodeDetector` is unavailable) so initial billing bundle stays under 250 KB gzipped.
 - **Fonts:** `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-sans-devanagari`, `@fontsource/noto-sans-bengali`, `@fontsource/noto-sans-oriya` (SIL Open Font License 1.1, self-hosted, precached for offline).
+
+
+## 2026-12-07 — M16 WhatsApp Automation & OTP (Baileys)
+
+- **Baileys Package & Version:** Pinned exact version `@whiskeysockets/baileys@7.1.1` (no `^` or `~`) in `apps/wa-gateway`. Uses v7 ESM-only API (`makeWASocket`, `makeCacheableSignalKeyStore`, `requestPairingCode`, `lidMapping`, `BufferJSON`).
+- **License exception: Baileys:** `@whiskeysockets/baileys` is MIT, while its Signal protocol dependency (`libsignal`) is GPLv3. Approved as a one-time exception for the server-side `apps/wa-gateway` service only; never bundled into `apps/web`. Flagged in `docs/MANUAL_STEPS.md` for owner review.
+- **Additional Gateway Dependencies:** `pino` (MIT), `@hapi/boom` (BSD-3-Clause), `libphonenumber-js` (MIT), `zod` (MIT), `@supabase/supabase-js` (MIT).
+- **Transport Abstraction:** All gateway business logic depends only on `WhatsAppTransport` (`BaileysTransport` for production, `FakeTransport` for tests), enabling future migration to the official WhatsApp Business Cloud API.
+- **M16 Templates (`en`, `hi`, `bn`, `or`):** AI-drafted WhatsApp OTP, bill, coin update, due reminder, owner alert, daily summary, campaign, and opt-out confirmation templates marked `needs native review`.
