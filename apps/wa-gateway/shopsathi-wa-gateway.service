@@ -1,0 +1,18 @@
+[Unit]
+Description=ShopSathi WhatsApp Gateway (Baileys)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shopsathi
+WorkingDirectory=/opt/shopsathi/apps/wa-gateway
+EnvironmentFile=/opt/shopsathi/apps/wa-gateway/.env
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

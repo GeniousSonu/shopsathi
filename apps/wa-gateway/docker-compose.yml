@@ -1,0 +1,9 @@
+services:
+  wa-gateway:
+    build:
+      context: ../..
+      dockerfile: apps/wa-gateway/Dockerfile
+    env_file:
+      - .env
+    restart: unless-stopped
+    # Outbound connections only — no public ports exposed

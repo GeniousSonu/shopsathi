@@ -1,0 +1,29 @@
+{
+  "name": "@shopsathi/wa-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hapi/boom": "10.0.1",
+    "@shopsathi/shared": "workspace:*",
+    "@supabase/supabase-js": "2.49.1",
+    "@whiskeysockets/baileys": "7.1.1",
+    "pino": "9.6.0",
+    "zod": "3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.13.4",
+    "typescript": "5.7.3",
+    "vitest": "3.0.7"
+  }
+}
