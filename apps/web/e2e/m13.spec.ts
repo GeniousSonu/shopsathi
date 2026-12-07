@@ -15,4 +15,3 @@ test('M13: One-tap Try Demo seeds 3 businesses and sample data in under 10 secon
   await page.getByRole('link', { name: 'Reports & Day Close' }).click();
   await expect(page.getByText('₹600').first()).toBeVisible();
 });
-

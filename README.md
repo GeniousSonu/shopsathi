@@ -3,6 +3,7 @@
 Offline-first PWA for small Indian shops: barcode billing, inventory, cross-shop loyalty coins, Bluetooth ESC/POS printing, and WhatsApp bills.
 
 ## Architecture & Docs
+
 - [PRD.md](PRD.md) — Product requirements & milestones (M0–M15)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Offline-first Dexie + Outbox sync + Supabase RLS architecture
 - [DESIGN.md](DESIGN.md) — CSS-variable design tokens and layout rules
@@ -10,6 +11,7 @@ Offline-first PWA for small Indian shops: barcode billing, inventory, cross-shop
 - [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) — Verification results & release summary
 
 ## Monorepo Layout
+
 - `apps/web` — React 18 + Vite + TypeScript strict PWA (`@shopsathi/web`)
 - `packages/shared` — Pure money (integer paise), loyalty coin, permission, and billing domain logic (`@shopsathi/shared`)
 - `supabase/migrations` — Postgres schema + Row-Level Security (RLS) + `get_public_bill` RPC
@@ -17,6 +19,7 @@ Offline-first PWA for small Indian shops: barcode billing, inventory, cross-shop
 - `infra/keepalive-worker` — Cloudflare Worker cron to keep Supabase free tier awake
 
 ## Quick Start
+
 ```bash
 pnpm install
 cp .env.example apps/web/.env.local
@@ -24,6 +27,7 @@ pnpm dev
 ```
 
 ## Scripts
+
 - `pnpm dev` — Start Vite dev server
 - `pnpm build` — Typecheck and build production PWA (`apps/web/dist`)
 - `pnpm test` — Run all Vitest unit tests (`@shopsathi/shared` + `@shopsathi/web`)

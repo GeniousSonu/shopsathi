@@ -100,17 +100,32 @@ Status: Complete (native speaker review logged in `docs/MANUAL_STEPS.md`)
 ## M13 — Demo, analytics, ops
 
 Status: Complete
+
 - **Plan:** Build `demoRepo.ts` (3 businesses, sample items/customers/bills, 7-day auto-expiry), `seed-demo` Edge Function, privacy-safe `observability.ts`, `DiagnosticsPage.tsx`, and `infra/keepalive-worker`.
 - **Tests:** `demoRepo.test.ts` (3 businesses + expiry), Playwright `m13.spec.ts` (demo ready in 1.3s with banner & populated reports).
 
 ## M14 — Visual design pass
 
 Status: Complete (`DESIGN.md` applied per OVERRIDE #2)
+
 - **Plan:** Audit all components/pages for strict adherence to `DESIGN.md` CSS-variable tokens, flat surfaces, 48px touch targets, WCAG AA contrast, and zero ESLint warnings.
 - **Tests:** `CLEAN_DESIGN_AUDIT` (0 hardcoded colors/gradients/heavy shadows), `eslint .` 0 errors & 0 warnings.
 
 ## M15 — Pilot and launch
 
 Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`)
+
 - **Plan:** Add `docs/DEMO_SCRIPT.md`, `README.md`, and mark real-phone/real-printer pilot tasks with exact manual verification steps.
 - **Built:** `docs/DEMO_SCRIPT.md`, `README.md`, `docs/MANUAL_STEPS.md`, `TASKS.md` updated.
+
+## Verification
+
+- Clean install (`rm -rf node_modules && pnpm install --frozen-lockfile`): PASS
+- `pnpm check:i18n` (306/306 keys across `hi`, `bn`, `or`): PASS
+- `pnpm lint` & `pnpm format:check` & `pnpm typecheck`: PASS (0 errors, 0 warnings)
+- `pnpm test`: 21 `@shopsathi/shared` + 10 `@shopsathi/web` unit tests PASS
+- `pnpm test:rls`: Postgres 16 RLS & `get_public_bill` RPC tests PASS
+- `pnpm build`: Initial JS `229.97 kB` gzipped (< 250 KB), PWA `sw.js` generated PASS
+- `pnpm test:e2e`: 11/11 Playwright E2E specs PASS
+- Audits (`console.log`, `.env`, licenses, `DESIGN.md` tokens): PASS
+- Report written to `docs/FINAL_REPORT.md`.

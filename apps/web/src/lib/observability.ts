@@ -51,4 +51,3 @@ export function trackEvent(event: AllowedEventName, props: SafeEventProps = {}):
     }),
   }).catch(() => undefined);
 }
-
