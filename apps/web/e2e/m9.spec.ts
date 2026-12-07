@@ -52,4 +52,3 @@ test('M9: Owner creates cashier, cashier restricted from More/Staff/Cost, and 5-
   }
   await expect(page.getByRole('alert')).toContainText('10 minutes');
 });
-

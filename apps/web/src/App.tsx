@@ -6,6 +6,7 @@ import { LoginPage } from './features/auth/LoginPage';
 import { SignupPage } from './features/auth/SignupPage';
 import { OnboardingPage } from './features/auth/OnboardingPage';
 import { BillPage } from './features/billing/BillPage';
+import { BusinessesPage } from './features/businesses/BusinessesPage';
 import { CustomerDetailPage } from './features/customers/CustomerDetailPage';
 import { CustomersPage } from './features/customers/CustomersPage';
 import { ItemsPage } from './features/items/ItemsPage';
@@ -14,6 +15,7 @@ import { LabelsPage } from './features/labels/LabelsPage';
 import { MorePage } from './features/more/MorePage';
 import { PublicBillPage } from './features/receipt/PublicBillPage';
 import { ReturnsPage } from './features/returns/ReturnsPage';
+import { SettingsPage } from './features/settings/SettingsPage';
 import { StaffPage } from './features/staff/StaffPage';
 import { StockPage } from './features/stock/StockPage';
 import { SyncStatusPage } from './features/sync/SyncStatusPage';
@@ -84,6 +86,26 @@ function AppRoutes() {
           element={
             session && session.role === 'owner' ? (
               <StaffPage />
+            ) : (
+              <Navigate to={session ? '/bill' : '/login'} replace />
+            )
+          }
+        />
+        <Route
+          path="/businesses"
+          element={
+            session && session.role === 'owner' ? (
+              <BusinessesPage />
+            ) : (
+              <Navigate to={session ? '/bill' : '/login'} replace />
+            )
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            session && session.role === 'owner' ? (
+              <SettingsPage />
             ) : (
               <Navigate to={session ? '/bill' : '/login'} replace />
             )

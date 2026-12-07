@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M10**
+Current milestone: **M11**
 
 ---
 
@@ -120,10 +120,10 @@ Current milestone: **M10**
 
 ## M10 Multi-business
 
-- [ ] Add business flow
-- [ ] Business switcher
-- [ ] Per-business settings and coin override
-- [ ] All-business owner overview
+- [x] Add business flow
+- [x] Business switcher
+- [x] Per-business settings and coin override
+- [x] All-business owner overview
 - DoD: coins earned in one business redeem in another; data never mixes.
 
 ## M11 Reports, day close, export

@@ -325,5 +325,23 @@
     "errors": {
       "invalidInput": "Enter name, username, and a 6-digit PIN"
     }
+  },
+  "businesses": {
+    "add": "Add business",
+    "type": "Business type",
+    "save": "Create business",
+    "active": "Active",
+    "switch": "Switch"
+  },
+  "settings": {
+    "address": "Shop address",
+    "phone": "Shop phone",
+    "gstin": "GSTIN (optional)",
+    "printerPaper": "Printer paper",
+    "receiptFooter": "Receipt footer",
+    "save": "Save settings",
+    "saved": "Saved",
+    "exportBackup": "Export full JSON backup",
+    "privacyNotice": "Privacy: Customer phone numbers are stored only for bills and loyalty coins with consent."
   }
 }

@@ -6,6 +6,7 @@ import { LogOut, MoreHorizontal, Package, ReceiptText, Users } from 'lucide-reac
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useAuth } from '../features/auth/AuthContext';
+import { businessRepo } from '../data/repos/businessRepo';
 import { db } from '../lib/db';
 import { requestPersistentStorage } from '../data/sync/syncEngine';
 
@@ -13,9 +14,14 @@ export function AppShell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isOnline = useOnlineStatus();
-  const { session, business, logout } = useAuth();
+  const { session, business, logout, refreshSession } = useAuth();
   const pendingCount =
     useLiveQuery(() => db.outbox.where('status').equals('pending').count(), []) ?? 0;
+  const orgBusinesses =
+    useLiveQuery(
+      () => (session ? db.businesses.where('orgId').equals(session.orgId).toArray() : []),
+      [session?.orgId],
+    ) ?? [];
 
   useEffect(() => {
     void requestPersistentStorage();
@@ -43,9 +49,28 @@ export function AppShell() {
       <header className="sticky top-0 z-10 h-14 border-b border-border bg-surface px-4 flex items-center">
         <div className="mx-auto flex w-full max-w-[560px] items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-heading text-ink truncate">
-              {business?.name ?? t('app.name')}
-            </span>
+            {session?.role === 'owner' && orgBusinesses.length > 1 ? (
+              <select
+                aria-label={t('more.businesses')}
+                value={session.activeBusinessId}
+                onChange={(e) => {
+                  void businessRepo
+                    .switchActiveBusiness(e.target.value)
+                    .then(() => refreshSession());
+                }}
+                className="max-w-[140px] truncate bg-transparent text-heading text-ink cursor-pointer"
+              >
+                {orgBusinesses.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className="text-heading text-ink truncate">
+                {business?.name ?? t('app.name')}
+              </span>
+            )}
             <Link
               to={session ? '/sync' : '/offline'}
               className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-sm px-2 text-caption font-medium ${

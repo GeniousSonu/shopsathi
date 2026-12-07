@@ -72,5 +72,12 @@ Status: Complete
 ## M9 — Staff and permissions
 
 Status: Complete
+
 - **Plan:** Build `staffRepo.ts` (list, create, enable/disable, permissions update, PIN reset, audit log); build `StaffPage.tsx`; gate `/staff` and `/more` in `App.tsx` & `AppShell.tsx`.
 - **Tests:** Playwright `m9.spec.ts` (owner creates cashier, cashier login via PIN, More/Staff blocked, 5-PIN lockout), Postgres RLS tests.
+
+## M10 — Multi-business
+
+Status: Complete
+- **Plan:** Build `businessRepo.ts` (create business with preloaded categories, switch active business, update settings); build `BusinessesPage.tsx`, `SettingsPage.tsx` (business profile + JSON backup + privacy notice), and 1-tap switcher in `AppShell.tsx`.
+- **Tests:** `businessRepo.test.ts` (catalog isolation across businesses), Playwright `m10.spec.ts` (add second business, isolated items, shared customer coins).
