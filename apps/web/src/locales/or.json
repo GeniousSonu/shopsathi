@@ -230,5 +230,14 @@
       "customerRequiredForCredit": "ବାକି ବିକ୍ରୟ ପାଇଁ ଗ୍ରାହକ ବାଛନ୍ତୁ",
       "saveFailed": "ବିଲ୍ ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ"
     }
+  },
+  "receipt": {
+    "print": "ପ୍ରିଣ୍ଟ୍",
+    "whatsapp": "WhatsApp",
+    "viewPublic": "ଗ୍ରାହକ ବିଲ୍ ପେଜ୍ ଦେଖନ୍ତୁ",
+    "notFoundTitle": "ବିଲ୍ ମିଳିଲା ନାହିଁ",
+    "notFoundDesc": "ଏହି ବିଲ୍ ଲିଙ୍କ୍ ଭୁଲ୍ ଅଛି କିମ୍ବା ଏପର୍ଯ୍ୟନ୍ତ ସିଙ୍କ୍ ହୋଇନାହିଁ।",
+    "coinsUsed": "କଏନ୍ ବ୍ୟବହାର ({{count}})",
+    "coinBalance": "ଆପଣଙ୍କ କଏନ୍ ବାଲାନ୍ସ: {{balance}}"
   }
 }

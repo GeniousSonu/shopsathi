@@ -230,5 +230,14 @@
       "customerRequiredForCredit": "उधार बिक्री के लिए ग्राहक चुनें",
       "saveFailed": "बिल सेव नहीं हो सका"
     }
+  },
+  "receipt": {
+    "print": "प्रिंट करें",
+    "whatsapp": "WhatsApp",
+    "viewPublic": "ग्राहक बिल पेज देखें",
+    "notFoundTitle": "बिल नहीं मिला",
+    "notFoundDesc": "यह बिल लिंक गलत है या अभी सिंक नहीं हुआ है।",
+    "coinsUsed": "कॉइन उपयोग ({{count}})",
+    "coinBalance": "आपका कॉइन बैलेंस: {{balance}}"
   }
 }

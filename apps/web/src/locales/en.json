@@ -230,5 +230,14 @@
       "customerRequiredForCredit": "Select a customer for credit sale",
       "saveFailed": "Could not save bill"
     }
+  },
+  "receipt": {
+    "print": "Print",
+    "whatsapp": "WhatsApp",
+    "viewPublic": "View customer bill page",
+    "notFoundTitle": "Bill not found",
+    "notFoundDesc": "This bill link is invalid or has not synced yet.",
+    "coinsUsed": "Coins redeemed ({{count}})",
+    "coinBalance": "Your coin balance: {{balance}}"
   }
 }

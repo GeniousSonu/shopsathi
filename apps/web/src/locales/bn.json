@@ -230,5 +230,14 @@
       "customerRequiredForCredit": "বাকিতে বিক্রির জন্য গ্রাহক বাছুন",
       "saveFailed": "বিল সেভ করা যায়নি"
     }
+  },
+  "receipt": {
+    "print": "প্রিন্ট",
+    "whatsapp": "WhatsApp",
+    "viewPublic": "গ্রাহকের বিল পেজ দেখুন",
+    "notFoundTitle": "বিল পাওয়া যায়নি",
+    "notFoundDesc": "এই বিল লিঙ্কটি সঠিক নয় অথবা এখনো সিঙ্ক হয়নি।",
+    "coinsUsed": "কয়েন ব্যবহার ({{count}})",
+    "coinBalance": "আপনার কয়েন ব্যালেন্স: {{balance}}"
   }
 }

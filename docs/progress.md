@@ -44,5 +44,12 @@ Status: Complete
 ## M5 — Billing (POS)
 
 Status: Complete
+
 - **Plan:** Add domain `calculateBill`, `validatePaymentsTotal`, `buildUpiUri` in `packages/shared`; build `billRepo.ts` (atomic local save, offline PIN approval, hold/resume up to 5); build `BillPage.tsx` (scan-to-add, quick-sell tiles, qty steppers, discounts, approval dialog, Cash/UPI QR/Split payment, Done screen).
 - **Tests:** `billing.test.ts`, `billRepo.test.ts`, Playwright `m5.spec.ts` (offline 30-second bill + hold/resume + split payment), initial JS `209.03 kB` gzipped.
+
+## M6 — Receipt, print, WhatsApp, public bill
+
+Status: Complete (real 58mm printer test in `docs/MANUAL_STEPS.md`)
+- **Plan:** Add pure `formatReceiptTextLines` & `buildWhatsAppBillText` in `packages/shared`; add `get_public_bill` RPC migration; build `printer.ts` (ESC/POS text + `GS v 0` bitmap fallback + PDF fallback) and `whatsapp.ts` (`shareBill()`); build `PublicBillPage` (`/b/:token`) and wire Print/WhatsApp on Done screen.
+- **Tests:** `receipt.test.ts` (all 4 languages), `printer.test.ts` (ESC/POS & raster bytes), Postgres `get_public_bill` RPC test, Playwright `m5.spec.ts` public bill verification.

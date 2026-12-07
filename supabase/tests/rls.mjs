@@ -179,7 +179,22 @@ async function main() {
       assert.equal(delRes.rowCount, 0);
     });
 
-    console.log('RLS_TESTS_PASSED: all M1 + M2 policies verified against Postgres');
+    // 5. M6 Public Bill RPC: returns only matching bill by token, null for unknown
+    const billId = 'aaaa6666-1111-1111-1111-111111111111';
+    const tok = '0123456789abcdef0123456789abcdef';
+    await client.query(
+      `INSERT INTO public.bills (id, business_id, bill_no, subtotal_paise, total_paise, public_token, created_by)
+       VALUES ($1, $2, 'SHOE1-D1-000001', 60000, 60000, $3, $4)`,
+      [billId, bizA1, tok, ownerA],
+    );
+    const pubRes = await client.query('SELECT public.get_public_bill($1) AS data', [tok]);
+    assert.equal(pubRes.rows[0].data.bill_no, 'SHOE1-D1-000001');
+    const badRes = await client.query('SELECT public.get_public_bill($1) AS data', [
+      'invalid_token_123456',
+    ]);
+    assert.equal(badRes.rows[0].data, null);
+
+    console.log('RLS_TESTS_PASSED: all M1 + M2 + M6 policies verified against Postgres');
   } finally {
     await client.end();
   }

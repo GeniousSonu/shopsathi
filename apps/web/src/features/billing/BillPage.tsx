@@ -1,9 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
-import { Check, Minus, PauseCircle, PlayCircle, Plus, ScanBarcode, Trash2 } from 'lucide-react';
+import {
+  Check,
+  ExternalLink,
+  MessageCircle,
+  Minus,
+  PauseCircle,
+  PlayCircle,
+  Plus,
+  Printer,
+  ScanBarcode,
+  Trash2,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   DEFAULT_COIN_RULES,
+  SUPPORTED_LANGUAGES,
   buildUpiUri,
   calculateBill,
   formatINR,
@@ -11,10 +24,14 @@ import {
   rupeesToPaise,
   type CartLineInput,
   type PaymentEntryInput,
+  type ReceiptModel,
+  type SupportedLanguage,
 } from '@shopsathi/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import { billRepo, type CompletedBillBundle } from '../../data/repos/billRepo';
+import { printReceipt } from '../../device/printer';
+import { shareBill } from '../../device/whatsapp';
 import { BarcodeScannerModal } from '../items/BarcodeScannerModal';
 import type { LocalHeldBill } from '../../lib/db';
 
@@ -317,6 +334,41 @@ export function BillPage() {
   const cashChangePaise = Math.max(0, safePaise(cashReceived) - billCalc.totals.totalPaise);
 
   if (step === 'done' && completedBundle) {
+    const lang: SupportedLanguage = (SUPPORTED_LANGUAGES as readonly string[]).includes(i18n.language)
+      ? (i18n.language as SupportedLanguage)
+      : 'en';
+    const receiptModel: ReceiptModel = {
+      businessName: business?.name ?? 'ShopSathi',
+      businessAddress: business?.address ?? '',
+      businessPhone: business?.phone ?? '',
+      gstin: business?.gstin ?? null,
+      billNo: completedBundle.bill.billNo,
+      createdAtIso: completedBundle.bill.createdAt,
+      items: completedBundle.items.map((i) => ({
+        name: i.nameSnapshot,
+        size: i.attributesSnapshot.size,
+        qty: i.qty,
+        mrpPaise: i.mrpPaise,
+        lineTotalPaise: i.lineTotalPaise,
+      })),
+      subtotalPaise: completedBundle.bill.subtotalPaise,
+      discountPaise:
+        completedBundle.bill.itemDiscountPaise + completedBundle.bill.billDiscountPaise,
+      coinDiscountPaise: completedBundle.bill.coinDiscountPaise,
+      coinsRedeemed: completedBundle.bill.coinRedeemed,
+      coinsEarned: completedBundle.earnedCoins,
+      totalPaise: completedBundle.bill.totalPaise,
+      paymentSummary: completedBundle.payments
+        .map((p) => `${p.method.toUpperCase()}: ${formatINR(p.amountPaise, { locale: lang })}`)
+        .join(' + '),
+      footer: business?.receiptFooter ?? '',
+      publicUrl:
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/b/${completedBundle.bill.publicToken}`
+          : null,
+      language: lang,
+    };
+
     return (
       <section className="mx-auto max-w-[560px] space-y-4">
         <div className="rounded-md border border-border bg-surface p-5 text-center space-y-4">
@@ -328,6 +380,45 @@ export function BillPage() {
           <p className="text-display text-ink tabular-nums">
             {formatINR(completedBundle.bill.totalPaise, { locale: i18n.language })}
           </p>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                void printReceipt(receiptModel, { paperWidth: business?.printerPaper ?? 58 })
+              }
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch px-3 text-label text-ink"
+            >
+              <Printer className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t('receipt.print')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                shareBill({
+                  model: receiptModel,
+                  isDemo: organization?.isDemo ?? false,
+                })
+              }
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch px-3 text-label text-ink"
+            >
+              <MessageCircle
+                className="h-5 w-5 text-success"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{t('receipt.whatsapp')}</span>
+            </button>
+          </div>
+
+          <Link
+            to={`/b/${completedBundle.bill.publicToken}`}
+            className="inline-flex w-full items-center justify-center gap-1.5 min-h-touch text-label text-accent"
+          >
+            <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>{t('receipt.viewPublic')}</span>
+          </Link>
 
           <button
             type="button"

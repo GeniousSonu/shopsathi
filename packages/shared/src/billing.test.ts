@@ -82,4 +82,3 @@ describe('billing domain', () => {
     expect(uri).toContain('am=750.00');
   });
 });
-

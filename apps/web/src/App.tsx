@@ -8,6 +8,7 @@ import { OnboardingPage } from './features/auth/OnboardingPage';
 import { BillPage } from './features/billing/BillPage';
 import { ItemsPage } from './features/items/ItemsPage';
 import { ProductFormPage } from './features/items/ProductFormPage';
+import { PublicBillPage } from './features/receipt/PublicBillPage';
 import { StockPage } from './features/stock/StockPage';
 import { SyncStatusPage } from './features/sync/SyncStatusPage';
 import { HomePage } from './pages/HomePage';
@@ -39,6 +40,7 @@ function AppRoutes() {
 
   return (
     <Routes>
+      <Route path="/b/:token" element={<PublicBillPage />} />
       <Route element={<AppShell />}>
         <Route path="/offline" element={<OfflinePage />} />
         <Route path="/login" element={session ? <Navigate to="/bill" replace /> : <LoginPage />} />

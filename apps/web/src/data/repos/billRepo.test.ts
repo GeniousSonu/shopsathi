@@ -124,4 +124,3 @@ describe('billRepo M5 atomic save & hold/resume', () => {
     ).rejects.toThrow('bill.errors.paymentMismatch');
   });
 });
-

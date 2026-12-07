@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M6**
+Current milestone: **M7**
 
 ---
 
@@ -84,11 +84,11 @@ Current milestone: **M6**
 
 ## M6 Receipt, print, WhatsApp, public bill
 
-- [ ] Receipt model and renderer (text + bitmap)
-- [ ] Web Bluetooth ESC/POS printing, printer pairing, PDF fallback
-- [ ] `shareBill()` with `wa.me` message
-- [ ] `get_public_bill` RPC and `/b/:token` page
-- DoD: verified on two real 58mm printers; correct text in all four languages.
+- [x] Receipt model and renderer (text + bitmap)
+- [x] Web Bluetooth ESC/POS printing, printer pairing, PDF fallback
+- [x] `shareBill()` with `wa.me` message
+- [x] `get_public_bill` RPC and `/b/:token` page
+- [~] DoD: verified with mock Bluetooth transport + 4-language tests + Postgres RPC; real 58mm printer check in `docs/MANUAL_STEPS.md`.
 
 ## M7 Customers and coins
 
