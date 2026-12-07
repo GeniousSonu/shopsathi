@@ -32,7 +32,7 @@ test('M1: Owner signup, recovery codes, onboarding, logout, and login failure/su
   await page.getByRole('button', { name: 'Start billing' }).click();
 
   // Lands on Bill screen with bottom nav
-  await expect(page.getByText(/Billing screen ready/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Scan barcode' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
 
   // Logout
@@ -48,5 +48,5 @@ test('M1: Owner signup, recovery codes, onboarding, logout, and login failure/su
   // Happy path: correct password
   await page.getByLabel('Password (min 8 characters)').fill('secret1234');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByText(/Billing screen ready/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Scan barcode' })).toBeVisible();
 });

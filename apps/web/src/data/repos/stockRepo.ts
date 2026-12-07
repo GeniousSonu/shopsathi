@@ -155,4 +155,3 @@ export const stockRepo = {
     return { applied, skipped, errors };
   },
 };
-

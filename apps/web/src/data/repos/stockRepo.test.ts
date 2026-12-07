@@ -72,4 +72,3 @@ describe('stockRepo M4', () => {
     expect(await stockRepo.getVariantOnHand(variant.id)).toBe(15);
   });
 });
-

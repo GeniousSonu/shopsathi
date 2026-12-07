@@ -185,5 +185,50 @@
       "adjust": "Adjustment",
       "damage": "Mark damaged"
     }
+  },
+  "bill": {
+    "scanItem": "Scan barcode",
+    "barcodeInputLabel": "Type barcode or SKU",
+    "addCode": "Add",
+    "emptyCart": "Scan an item or tap a quick-sell tile to start billing.",
+    "lowStockWarning": "Low or out of stock",
+    "decreaseQty": "Decrease quantity",
+    "increaseQty": "Increase quantity",
+    "removeLine": "Remove item",
+    "billDiscount": "Bill discount (₹)",
+    "total": "Total",
+    "roundOff": "Round off: {{amount}}",
+    "hold": "Hold",
+    "heldCount": "Held ({{count}})",
+    "heldBillsTitle": "Resume held bill",
+    "proceedPayment": "Payment",
+    "paymentTitle": "Collect payment",
+    "methods": {
+      "cash": "Cash",
+      "upi": "UPI",
+      "split": "Cash + UPI"
+    },
+    "cashReceived": "Cash received (₹)",
+    "changeToReturn": "Change to return: {{amount}}",
+    "splitCash": "Cash part (₹)",
+    "splitUpi": "UPI part: {{amount}}",
+    "noUpiId": "No UPI ID configured in Settings.",
+    "upiManualNote": "Check your UPI app before tapping confirm. No automatic verification.",
+    "confirmPayment": "Payment received",
+    "doneTitle": "Bill saved",
+    "newBill": "New bill",
+    "approvalTitle": "Manager approval required",
+    "approvalHint": "Discount exceeds your limit or price is below minimum.",
+    "approverPin": "Manager / Owner PIN or password",
+    "approve": "Approve",
+    "errors": {
+      "itemNotFound": "Item not found for code {{code}}",
+      "invalidApproverPin": "Wrong manager/owner PIN",
+      "maxHeldReached": "Maximum 5 held bills reached",
+      "emptyCart": "Cart is empty",
+      "paymentMismatch": "Payment total must match bill total",
+      "customerRequiredForCredit": "Select a customer for credit sale",
+      "saveFailed": "Could not save bill"
+    }
   }
 }

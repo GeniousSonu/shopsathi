@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M5**
+Current milestone: **M6**
 
 ---
 
@@ -71,15 +71,15 @@ Current milestone: **M5**
 
 ## M5 Billing
 
-- [ ] Cart with scan-to-add and quantity edit
-- [ ] Domain `calculateBill` with tests
-- [ ] Line and bill discounts; role limits
-- [ ] Approval dialog (local PIN hash check)
-- [ ] Hold and resume bills
-- [ ] Payments: cash with change, UPI QR, credit, split
-- [ ] Quick-sell tiles
-- [ ] Atomic local save
-- [ ] Offline-safe bill numbering
+- [x] Cart with scan-to-add and quantity edit
+- [x] Domain `calculateBill` with tests
+- [x] Line and bill discounts; role limits
+- [x] Approval dialog (local PIN hash check)
+- [x] Hold and resume bills
+- [x] Payments: cash with change, UPI QR, credit, split
+- [x] Quick-sell tiles
+- [x] Atomic local save
+- [x] Offline-safe bill numbering
 - DoD: 30-second bill test; totals reconcile; no duplicate bill numbers.
 
 ## M6 Receipt, print, WhatsApp, public bill

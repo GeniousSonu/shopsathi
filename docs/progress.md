@@ -37,5 +37,12 @@ Status: Complete (real-phone camera check in `docs/MANUAL_STEPS.md`)
 ## M4 — Stock
 
 Status: Complete
+
 - **Plan:** Build `stockRepo.ts` (append-only `stock_movements`, derived on-hand, stock count adjustments, CSV import with template); build `StockPage.tsx` (low-stock filter, purchase/damage flows, CSV import/template, stock count mode) with 4-language i18n.
 - **Tests:** `stockRepo.test.ts` (sum of movements across opening, purchase, damage, stock count, CSV import), full quality gate + E2E passed.
+
+## M5 — Billing (POS)
+
+Status: Complete
+- **Plan:** Add domain `calculateBill`, `validatePaymentsTotal`, `buildUpiUri` in `packages/shared`; build `billRepo.ts` (atomic local save, offline PIN approval, hold/resume up to 5); build `BillPage.tsx` (scan-to-add, quick-sell tiles, qty steppers, discounts, approval dialog, Cash/UPI QR/Split payment, Done screen).
+- **Tests:** `billing.test.ts`, `billRepo.test.ts`, Playwright `m5.spec.ts` (offline 30-second bill + hold/resume + split payment), initial JS `209.03 kB` gzipped.

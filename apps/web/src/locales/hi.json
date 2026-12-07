@@ -185,5 +185,50 @@
       "adjust": "सुधार",
       "damage": "खराब / क्षतिग्रस्त"
     }
+  },
+  "bill": {
+    "scanItem": "बारकोड स्कैन करें",
+    "barcodeInputLabel": "बारकोड या SKU लिखें",
+    "addCode": "जोड़ें",
+    "emptyCart": "बिल शुरू करने के लिए आइटम स्कैन करें या क्विक-सेल पर टैप करें।",
+    "lowStockWarning": "स्टॉक कम या खत्म है",
+    "decreaseQty": "मात्रा घटाएं",
+    "increaseQty": "मात्रा बढ़ाएं",
+    "removeLine": "आइटम हटाएं",
+    "billDiscount": "बिल छूट (₹)",
+    "total": "कुल राशि",
+    "roundOff": "राउंड ऑफ़: {{amount}}",
+    "hold": "रोकें",
+    "heldCount": "रुके बिल ({{count}})",
+    "heldBillsTitle": "रुका हुआ बिल खोलें",
+    "proceedPayment": "भुगतान",
+    "paymentTitle": "भुगतान लें",
+    "methods": {
+      "cash": "नकद",
+      "upi": "UPI",
+      "split": "नकद + UPI"
+    },
+    "cashReceived": "नकद प्राप्त (₹)",
+    "changeToReturn": "वापस करने योग्य: {{amount}}",
+    "splitCash": "नकद हिस्सा (₹)",
+    "splitUpi": "UPI हिस्सा: {{amount}}",
+    "noUpiId": "सेटिंग्स में UPI ID नहीं जोड़ी गई है।",
+    "upiManualNote": "पुष्टि करने से पहले अपने UPI ऐप में भुगतान जांच लें।",
+    "confirmPayment": "भुगतान प्राप्त हुआ",
+    "doneTitle": "बिल सेव हो गया",
+    "newBill": "नया बिल",
+    "approvalTitle": "मैनेजर की अनुमति ज़रूरी",
+    "approvalHint": "छूट आपकी सीमा से अधिक है या मूल्य न्यूनतम से कम है।",
+    "approverPin": "मैनेजर / मालिक का पिन या पासवर्ड",
+    "approve": "मंज़ूर करें",
+    "errors": {
+      "itemNotFound": "कोड {{code}} के लिए कोई सामान नहीं मिला",
+      "invalidApproverPin": "गलत मैनेजर/मालिक पिन",
+      "maxHeldReached": "अधिकतम 5 बिल रोके जा सकते हैं",
+      "emptyCart": "कार्ट खाली है",
+      "paymentMismatch": "भुगतान राशि कुल बिल के बराबर होनी चाहिए",
+      "customerRequiredForCredit": "उधार बिक्री के लिए ग्राहक चुनें",
+      "saveFailed": "बिल सेव नहीं हो सका"
+    }
   }
 }

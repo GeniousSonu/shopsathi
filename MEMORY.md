@@ -66,8 +66,8 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 ## 6. Current status
 
 - Phase: Autonomous build M0 -> M15
-- Last completed milestone: M4 (Stock)
-- Current milestone: M5 (Billing)
+- Last completed milestone: M5 (Billing)
+- Current milestone: M6 (Receipt, print, WhatsApp, public bill)
 - Blockers: `git push` to `origin main` failed with HTTP 403 (`sahinur-islam` lacks permission on `GeniousSonu/shopsathi.git`); will retry or document at FINAL STEP.
 - Preview URL: pending manual Cloudflare Pages setup
 

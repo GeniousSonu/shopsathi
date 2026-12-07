@@ -185,5 +185,50 @@
       "adjust": "সমন্বয়",
       "damage": "নষ্ট / ক্ষতি"
     }
+  },
+  "bill": {
+    "scanItem": "বারকোড স্ক্যান করুন",
+    "barcodeInputLabel": "বারকোড বা SKU লিখুন",
+    "addCode": "যোগ করুন",
+    "emptyCart": "বিল শুরু করতে আইটেম স্ক্যান করুন বা কুইক-সেলে ট্যাপ করুন।",
+    "lowStockWarning": "স্টক কম বা শেষ",
+    "decreaseQty": "পরিমাণ কমান",
+    "increaseQty": "পরিমাণ বাড়ান",
+    "removeLine": "আইটেম সরান",
+    "billDiscount": "বিল ছাড় (₹)",
+    "total": "মোট",
+    "roundOff": "রাউন্ড অফ: {{amount}}",
+    "hold": "ধরে রাখুন",
+    "heldCount": "ধরা বিল ({{count}})",
+    "heldBillsTitle": "আগের বিল পুনরায় চালু করুন",
+    "proceedPayment": "পেমেন্ট",
+    "paymentTitle": "পেমেন্ট নিন",
+    "methods": {
+      "cash": "নগদ",
+      "upi": "UPI",
+      "split": "নগদ + UPI"
+    },
+    "cashReceived": "নগদ প্রাপ্ত (₹)",
+    "changeToReturn": "ফেরত দিন: {{amount}}",
+    "splitCash": "নগদ অংশ (₹)",
+    "splitUpi": "UPI অংশ: {{amount}}",
+    "noUpiId": "সেটিংসে কোনো UPI ID দেওয়া নেই।",
+    "upiManualNote": "নিশ্চিত করার আগে আপনার UPI অ্যাপে টাকা এসেছে কিনা দেখে নিন।",
+    "confirmPayment": "পেমেন্ট পাওয়া গেছে",
+    "doneTitle": "বিল সেভ হয়েছে",
+    "newBill": "নতুন বিল",
+    "approvalTitle": "ম্যানেজারের অনুমোদন প্রয়োজন",
+    "approvalHint": "ছাড় সীমার বেশি অথবা দাম সর্বনিম্ন দামের নিচে।",
+    "approverPin": "ম্যানেজার / মালিকের পিন বা পাসওয়ার্ড",
+    "approve": "অনুমোদন করুন",
+    "errors": {
+      "itemNotFound": "{{code}} কোডের কোনো জিনিস পাওয়া যায়নি",
+      "invalidApproverPin": "ভুল ম্যানেজার/মালিকের পিন",
+      "maxHeldReached": "সর্বোচ্চ ৫টি বিল ধরে রাখা যায়",
+      "emptyCart": "কার্ট খালি",
+      "paymentMismatch": "পেমেন্টের যোগফল বিলের সমান হতে হবে",
+      "customerRequiredForCredit": "বাকিতে বিক্রির জন্য গ্রাহক বাছুন",
+      "saveFailed": "বিল সেভ করা যায়নি"
+    }
   }
 }

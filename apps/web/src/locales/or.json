@@ -185,5 +185,50 @@
       "adjust": "ସଂଶୋଧନ",
       "damage": "ନଷ୍ଟ"
     }
+  },
+  "bill": {
+    "scanItem": "ବାରକୋଡ୍ ସ୍କାନ୍ କରନ୍ତୁ",
+    "barcodeInputLabel": "ବାରକୋଡ୍ କିମ୍ବା SKU ଲେଖନ୍ତୁ",
+    "addCode": "ଯୋଡ଼ନ୍ତୁ",
+    "emptyCart": "ବିଲ୍ ଆରମ୍ଭ କରିବାକୁ ଆଇଟମ୍ ସ୍କାନ୍ କରନ୍ତୁ କିମ୍ବା କ୍ୱିକ୍-ସେଲ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।",
+    "lowStockWarning": "ଷ୍ଟକ୍ କମ୍ କିମ୍ବା ଶେଷ",
+    "decreaseQty": "ପରିମାଣ କମାନ୍ତୁ",
+    "increaseQty": "ପରିମାଣ ବଢ଼ାନ୍ତୁ",
+    "removeLine": "ଆଇଟମ୍ ହଟାନ୍ତୁ",
+    "billDiscount": "ବିଲ୍ ରିହାତି (₹)",
+    "total": "ମୋଟ୍",
+    "roundOff": "ରାଉଣ୍ଡ ଅଫ୍: {{amount}}",
+    "hold": "ରଖନ୍ତୁ",
+    "heldCount": "ରଖା ବିଲ୍ ({{count}})",
+    "heldBillsTitle": "ରଖା ବିଲ୍ ଖୋଲନ୍ତୁ",
+    "proceedPayment": "ପେମେଣ୍ଟ୍",
+    "paymentTitle": "ପେମେଣ୍ଟ୍ ନିଅନ୍ତୁ",
+    "methods": {
+      "cash": "ନଗଦ",
+      "upi": "UPI",
+      "split": "ନଗଦ + UPI"
+    },
+    "cashReceived": "ନଗଦ ମିଳିଲା (₹)",
+    "changeToReturn": "ଫେରସ୍ତ ଦିଅନ୍ତୁ: {{amount}}",
+    "splitCash": "ନଗଦ ଅଂଶ (₹)",
+    "splitUpi": "UPI ଅଂଶ: {{amount}}",
+    "noUpiId": "ସେଟିଂସରେ UPI ID ଦିଆଯାଇନାହିଁ।",
+    "upiManualNote": "ନିଶ୍ଚିତ କରିବା ପୂର୍ବରୁ ନିଜ UPI ଆପ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
+    "confirmPayment": "ପେମେଣ୍ଟ୍ ମିଳିଲା",
+    "doneTitle": "ବିଲ୍ ସେଭ୍ ହୋଇଛି",
+    "newBill": "ନୂଆ ବିଲ୍",
+    "approvalTitle": "ମ୍ୟାନେଜର୍ ଅନୁମୋଦନ ଦରକାର",
+    "approvalHint": "ରିହାତି ସୀମାରୁ ଅଧିକ କିମ୍ବା ମୂଲ୍ୟ ସର୍ବନିମ୍ନରୁ କମ୍।",
+    "approverPin": "ମ୍ୟାନେଜର୍ / ମାଲିକ ପିନ୍ କିମ୍ବା ପାସୱାର୍ଡ",
+    "approve": "ଅନୁମୋଦନ କରନ୍ତୁ",
+    "errors": {
+      "itemNotFound": "କୋଡ୍ {{code}} ପାଇଁ କୌଣସି ସାମଗ୍ରୀ ମିଳିଲା ନାହିଁ",
+      "invalidApproverPin": "ଭୁଲ୍ ମ୍ୟାନେଜର୍/ମାଲିକ ପିନ୍",
+      "maxHeldReached": "ସର୍ବାଧିକ 5ଟି ବିଲ୍ ରଖିପାରିବେ",
+      "emptyCart": "କାର୍ଟ ଖାଲି ଅଛି",
+      "paymentMismatch": "ପେମେଣ୍ଟ୍ ମୋଟ୍ ବିଲ୍ ସହ ସମାନ ହେବା ଉଚିତ୍",
+      "customerRequiredForCredit": "ବାକି ବିକ୍ରୟ ପାଇଁ ଗ୍ରାହକ ବାଛନ୍ତୁ",
+      "saveFailed": "ବିଲ୍ ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ"
+    }
   }
 }

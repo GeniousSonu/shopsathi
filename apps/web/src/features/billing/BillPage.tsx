@@ -1,0 +1,719 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import QRCode from 'qrcode';
+import { Check, Minus, PauseCircle, PlayCircle, Plus, ScanBarcode, Trash2 } from 'lucide-react';
+import {
+  DEFAULT_COIN_RULES,
+  buildUpiUri,
+  calculateBill,
+  formatINR,
+  hasPermission,
+  rupeesToPaise,
+  type CartLineInput,
+  type PaymentEntryInput,
+} from '@shopsathi/shared';
+import { useAuth } from '../auth/AuthContext';
+import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
+import { billRepo, type CompletedBillBundle } from '../../data/repos/billRepo';
+import { BarcodeScannerModal } from '../items/BarcodeScannerModal';
+import type { LocalHeldBill } from '../../lib/db';
+
+interface CartRow extends CartLineInput {
+  onHand: number;
+}
+
+export function BillPage() {
+  const { t, i18n } = useTranslation();
+  const { session, organization, business } = useAuth();
+
+  const [catalog, setCatalog] = useState<VariantWithProduct[]>([]);
+  const [heldBills, setHeldBills] = useState<LocalHeldBill[]>([]);
+  const [cart, setCart] = useState<CartRow[]>([]);
+  const [billDiscountRupees, setBillDiscountRupees] = useState('');
+  const [quickCode, setQuickCode] = useState('');
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [showHeld, setShowHeld] = useState(false);
+
+  const [step, setStep] = useState<'cart' | 'payment' | 'done'>('cart');
+  const [approvalOpen, setApprovalOpen] = useState(false);
+  const [approverPin, setApproverPin] = useState('');
+  const [approvedBy, setApprovedBy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Payment state
+  const [payMethod, setPayMethod] = useState<'cash' | 'upi' | 'split'>('cash');
+  const [cashReceived, setCashReceived] = useState('');
+  const [splitCash, setSplitCash] = useState('');
+  const [upiQrDataUrl, setUpiQrDataUrl] = useState<string | null>(null);
+  const [completedBundle, setCompletedBundle] = useState<CompletedBillBundle | null>(null);
+
+  const membership = useMemo(
+    () =>
+      session
+        ? {
+            role: session.role,
+            active: true,
+            permissions: session.permissions,
+            maxDiscountPercent: session.maxDiscountPercent,
+          }
+        : {
+            role: 'cashier' as const,
+            active: false,
+            permissions: {},
+            maxDiscountPercent: 0,
+          },
+    [session],
+  );
+
+  const canViewCost = hasPermission(membership, 'can_view_cost_profit');
+
+  const loadData = useCallback(async () => {
+    if (!session) return;
+    const [list, held] = await Promise.all([
+      catalogRepo.listVariantsWithProducts(session.activeBusinessId, canViewCost),
+      billRepo.listHeldBills(session.activeBusinessId),
+    ]);
+    setCatalog(list);
+    setHeldBills(held);
+  }, [session, canViewCost]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const billDiscountPaise = useMemo(() => {
+    try {
+      return billDiscountRupees.trim() ? rupeesToPaise(billDiscountRupees) : 0;
+    } catch {
+      return 0;
+    }
+  }, [billDiscountRupees]);
+
+  const billCalc = useMemo(
+    () =>
+      calculateBill({
+        lines: cart,
+        billDiscountPaise,
+        coinRules: organization?.coinRules ?? DEFAULT_COIN_RULES,
+        roundOffEnabled: business?.roundOffEnabled ?? true,
+        membership,
+      }),
+    [cart, billDiscountPaise, organization, business, membership],
+  );
+
+  useEffect(() => {
+    if (step !== 'payment' || !business?.upiId || billCalc.totals.totalPaise <= 0) {
+      setUpiQrDataUrl(null);
+      return;
+    }
+    const amountPaise =
+      payMethod === 'upi'
+        ? billCalc.totals.totalPaise
+        : payMethod === 'split'
+          ? Math.max(0, billCalc.totals.totalPaise - (safePaise(splitCash) || 0))
+          : 0;
+    if (amountPaise <= 0) {
+      setUpiQrDataUrl(null);
+      return;
+    }
+    const uri = buildUpiUri({
+      upiId: business.upiId,
+      shopName: business.name,
+      amountPaise,
+      billNo: 'BILL',
+    });
+    void QRCode.toDataURL(uri, { width: 200, margin: 1 }).then(setUpiQrDataUrl);
+  }, [step, payMethod, splitCash, business, billCalc.totals.totalPaise]);
+
+  function safePaise(val: string): number {
+    try {
+      return val.trim() ? rupeesToPaise(val) : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  const addVariantToCart = (item: VariantWithProduct) => {
+    setError(null);
+    setApprovedBy(null);
+    setCart((prev) => {
+      const idx = prev.findIndex((c) => c.variantId === item.variant.id);
+      if (idx >= 0) {
+        const next = [...prev];
+        const current = next[idx]!;
+        next[idx] = { ...current, qty: current.qty + 1 };
+        return next;
+      }
+      return [
+        ...prev,
+        {
+          variantId: item.variant.id,
+          name: item.product.name,
+          barcode: item.variant.barcode,
+          size: item.variant.attributes.size,
+          color: item.variant.attributes.color,
+          mrpPaise: item.variant.mrpPaise,
+          unitPricePaise: item.variant.pricePaise,
+          minPricePaise: item.variant.minPricePaise,
+          costPaise: item.variant.costPaise,
+          qty: 1,
+          discountPaise: 0,
+          onHand: item.onHand,
+        },
+      ];
+    });
+  };
+
+  const handleBarcodeAdd = async (code: string) => {
+    if (!session) return;
+    const found = await catalogRepo.findVariantByBarcode(
+      session.activeBusinessId,
+      code,
+      canViewCost,
+    );
+    if (!found) {
+      setError(t('bill.errors.itemNotFound', { code }));
+      return;
+    }
+    addVariantToCart(found);
+  };
+
+  const handleQuickCodeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = quickCode.trim();
+    if (!code) return;
+    setQuickCode('');
+    void handleBarcodeAdd(code);
+  };
+
+  const updateQty = (variantId: string, delta: number) => {
+    setApprovedBy(null);
+    setCart((prev) =>
+      prev
+        .map((row) => (row.variantId === variantId ? { ...row, qty: row.qty + delta } : row))
+        .filter((row) => row.qty > 0),
+    );
+  };
+
+  const handleProceedToPayment = () => {
+    setError(null);
+    if (cart.length === 0) return;
+    if (billCalc.needsApproval && !approvedBy) {
+      setApprovalOpen(true);
+      return;
+    }
+    setCashReceived(String(billCalc.totals.totalPaise / 100));
+    setStep('payment');
+  };
+
+  const handleVerifyApproval = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!session) return;
+    const approverId = await billRepo.verifyApproverPin(session.orgId, approverPin);
+    if (!approverId) {
+      setError(t('bill.errors.invalidApproverPin'));
+      return;
+    }
+    setApprovedBy(approverId);
+    setApprovalOpen(false);
+    setApproverPin('');
+    setCashReceived(String(billCalc.totals.totalPaise / 100));
+    setStep('payment');
+  };
+
+  const handleHoldBill = async () => {
+    if (!session || cart.length === 0) return;
+    try {
+      await billRepo.holdBill({
+        businessId: session.activeBusinessId,
+        label: `${cart[0]?.name ?? 'Bill'} (${cart.length})`,
+        customerId: null,
+        items: cart.map((c) => ({
+          variantId: c.variantId,
+          qty: c.qty,
+          discountPaise: c.discountPaise,
+        })),
+        billDiscountPaise,
+      });
+      setCart([]);
+      setBillDiscountRupees('');
+      await loadData();
+    } catch (err) {
+      setError(t(err instanceof Error ? err.message : 'bill.errors.maxHeldReached'));
+    }
+  };
+
+  const handleResumeHeld = async (held: LocalHeldBill) => {
+    const restored: CartRow[] = [];
+    for (const item of held.items) {
+      const match = catalog.find((c) => c.variant.id === item.variantId);
+      if (match) {
+        restored.push({
+          variantId: match.variant.id,
+          name: match.product.name,
+          barcode: match.variant.barcode,
+          size: match.variant.attributes.size,
+          color: match.variant.attributes.color,
+          mrpPaise: match.variant.mrpPaise,
+          unitPricePaise: match.variant.pricePaise,
+          minPricePaise: match.variant.minPricePaise,
+          costPaise: match.variant.costPaise,
+          qty: item.qty,
+          discountPaise: item.discountPaise,
+          onHand: match.onHand,
+        });
+      }
+    }
+    setCart(restored);
+    setBillDiscountRupees(held.billDiscountPaise > 0 ? String(held.billDiscountPaise / 100) : '');
+    await billRepo.removeHeldBill(held.id);
+    setShowHeld(false);
+    await loadData();
+  };
+
+  const handleCompleteSale = async () => {
+    if (!session || !business) return;
+    setError(null);
+
+    const total = billCalc.totals.totalPaise;
+    let payments: PaymentEntryInput[] = [];
+
+    if (payMethod === 'cash') {
+      payments = [{ method: 'cash', amountPaise: total }];
+    } else if (payMethod === 'upi') {
+      payments = [{ method: 'upi', amountPaise: total }];
+    } else {
+      const cashPart = Math.min(total, Math.max(0, safePaise(splitCash)));
+      const upiPart = total - cashPart;
+      payments = [
+        { method: 'cash', amountPaise: cashPart },
+        { method: 'upi', amountPaise: upiPart },
+      ];
+    }
+
+    try {
+      const bundle = await billRepo.completeBillAtomic({
+        orgId: session.orgId,
+        businessId: session.activeBusinessId,
+        businessCode: business.code,
+        userId: session.userId,
+        customerId: null,
+        billCalc,
+        payments,
+        approvedBy,
+      });
+      setCompletedBundle(bundle);
+      setCart([]);
+      setBillDiscountRupees('');
+      setApprovedBy(null);
+      setStep('done');
+      await loadData();
+    } catch (err) {
+      setError(t(err instanceof Error ? err.message : 'bill.errors.saveFailed'));
+    }
+  };
+
+  const quickSellItems = catalog.filter((c) => c.product.quickSell);
+  const cashChangePaise = Math.max(0, safePaise(cashReceived) - billCalc.totals.totalPaise);
+
+  if (step === 'done' && completedBundle) {
+    return (
+      <section className="mx-auto max-w-[560px] space-y-4">
+        <div className="rounded-md border border-border bg-surface p-5 text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-success-soft text-success">
+            <Check className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+          </div>
+          <h1 className="text-title text-ink">{t('bill.doneTitle')}</h1>
+          <p className="text-label text-ink-2 tabular-nums">{completedBundle.bill.billNo}</p>
+          <p className="text-display text-ink tabular-nums">
+            {formatINR(completedBundle.bill.totalPaise, { locale: i18n.language })}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => {
+              setCompletedBundle(null);
+              setStep('cart');
+            }}
+            className="inline-flex w-full items-center justify-center rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+          >
+            {t('bill.newBill')}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (step === 'payment') {
+    return (
+      <section className="mx-auto max-w-[560px] space-y-4">
+        <div className="rounded-md border border-border bg-surface p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h1 className="text-title text-ink">{t('bill.paymentTitle')}</h1>
+            <span className="text-display text-ink tabular-nums">
+              {formatINR(billCalc.totals.totalPaise, { locale: i18n.language })}
+            </span>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-sm bg-danger-soft px-3 py-2 text-label text-danger"
+            >
+              {error}
+            </div>
+          )}
+
+          <div className="grid grid-cols-3 gap-2">
+            {(['cash', 'upi', 'split'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setPayMethod(m)}
+                className={`rounded-md border min-h-touch px-2 text-label ${
+                  payMethod === m
+                    ? 'border-accent bg-accent-soft text-accent'
+                    : 'border-border bg-surface text-ink'
+                }`}
+              >
+                {t(`bill.methods.${m}`)}
+              </button>
+            ))}
+          </div>
+
+          {payMethod === 'cash' && (
+            <div className="space-y-2">
+              <label htmlFor="cash-received" className="block text-label text-ink">
+                {t('bill.cashReceived')}
+              </label>
+              <input
+                id="cash-received"
+                type="text"
+                inputMode="decimal"
+                value={cashReceived}
+                onChange={(e) => setCashReceived(e.target.value)}
+                className="w-full h-12 rounded-md border border-border bg-surface px-3 text-right text-body text-ink tabular-nums"
+              />
+              <p className="text-label text-ink-2 tabular-nums">
+                {t('bill.changeToReturn', {
+                  amount: formatINR(cashChangePaise, { locale: i18n.language }),
+                })}
+              </p>
+            </div>
+          )}
+
+          {payMethod === 'split' && (
+            <div className="space-y-2">
+              <label htmlFor="split-cash" className="block text-label text-ink">
+                {t('bill.splitCash')}
+              </label>
+              <input
+                id="split-cash"
+                type="text"
+                inputMode="decimal"
+                value={splitCash}
+                onChange={(e) => setSplitCash(e.target.value)}
+                className="w-full h-12 rounded-md border border-border bg-surface px-3 text-right text-body text-ink tabular-nums"
+              />
+              <p className="text-label text-ink-2 tabular-nums">
+                {t('bill.splitUpi', {
+                  amount: formatINR(
+                    Math.max(0, billCalc.totals.totalPaise - safePaise(splitCash)),
+                    { locale: i18n.language },
+                  ),
+                })}
+              </p>
+            </div>
+          )}
+
+          {(payMethod === 'upi' || payMethod === 'split') && (
+            <div className="rounded-md border border-border bg-surface-2 p-3 text-center space-y-2">
+              {upiQrDataUrl ? (
+                <img src={upiQrDataUrl} alt="UPI QR" className="mx-auto h-40 w-40" />
+              ) : (
+                <p className="text-label text-ink-2">{t('bill.noUpiId')}</p>
+              )}
+              <p className="text-caption text-ink-2">{t('bill.upiManualNote')}</p>
+            </div>
+          )}
+
+          <div className="flex gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setStep('cart')}
+              className="rounded-md border border-border bg-surface min-h-[56px] px-4 text-body text-ink"
+            >
+              {t('onboarding.back')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCompleteSale()}
+              className="flex-1 rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+            >
+              {t('bill.confirmPayment')}
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mx-auto max-w-[560px] space-y-3 pb-24">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setScannerOpen(true)}
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+        >
+          <ScanBarcode className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+          <span>{t('bill.scanItem')}</span>
+        </button>
+
+        {heldBills.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowHeld((s) => !s)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 min-h-[56px] text-label text-ink"
+          >
+            <PlayCircle className="h-5 w-5 text-accent" strokeWidth={1.75} aria-hidden="true" />
+            <span>{t('bill.heldCount', { count: heldBills.length })}</span>
+          </button>
+        )}
+      </div>
+
+      <form onSubmit={handleQuickCodeSubmit} className="flex gap-2">
+        <input
+          type="text"
+          aria-label={t('bill.barcodeInputLabel')}
+          placeholder={t('bill.barcodeInputLabel')}
+          value={quickCode}
+          onChange={(e) => setQuickCode(e.target.value)}
+          className="flex-1 h-12 rounded-md border border-border bg-surface px-3 text-body text-ink tabular-nums"
+        />
+        <button
+          type="submit"
+          className="rounded-md border border-border bg-surface px-4 min-h-touch text-label font-medium text-ink"
+        >
+          {t('bill.addCode')}
+        </button>
+      </form>
+
+      {error && (
+        <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-label text-danger">
+          {error}
+        </div>
+      )}
+
+      {showHeld && heldBills.length > 0 && (
+        <div className="rounded-md border border-border bg-surface p-3 space-y-2">
+          <p className="text-label text-ink">{t('bill.heldBillsTitle')}</p>
+          {heldBills.map((h) => (
+            <button
+              key={h.id}
+              type="button"
+              onClick={() => void handleResumeHeld(h)}
+              className="w-full text-left rounded-sm border border-border bg-surface-2 px-3 min-h-touch text-label text-ink"
+            >
+              {h.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {quickSellItems.length > 0 && (
+        <div className="grid grid-cols-2 gap-2">
+          {quickSellItems.map((item) => (
+            <button
+              key={item.variant.id}
+              type="button"
+              onClick={() => addVariantToCart(item)}
+              className="rounded-md border border-border bg-surface p-3 text-left min-h-[56px]"
+            >
+              <p className="text-label text-ink truncate">{item.product.name}</p>
+              <p className="text-caption text-ink-2 tabular-nums">
+                {formatINR(item.variant.pricePaise, { locale: i18n.language })}
+              </p>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {cart.length === 0 ? (
+        <div className="rounded-md border border-border bg-surface p-6 text-center text-body text-ink-2">
+          {t('bill.emptyCart')}
+        </div>
+      ) : (
+        <div className="rounded-md border border-border bg-surface divide-y divide-border">
+          {billCalc.lines.map((line, idx) => {
+            const raw = cart[idx];
+            const outOfStock = (raw?.onHand ?? 0) < line.qty;
+            return (
+              <div key={line.variantId} className="p-3 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-body font-medium text-ink truncate">{line.name}</p>
+                    <p className="text-caption text-ink-2">
+                      {[line.size, line.color, line.barcode].filter(Boolean).join(' · ')}
+                    </p>
+                    {outOfStock && (
+                      <p className="text-caption text-warning">{t('bill.lowStockWarning')}</p>
+                    )}
+                  </div>
+                  <div className="text-right shrink-0">
+                    {line.mrpPaise > line.unitPricePaise && (
+                      <p className="text-caption text-ink-3 line-through tabular-nums">
+                        {formatINR(line.mrpPaise * line.qty, { locale: i18n.language })}
+                      </p>
+                    )}
+                    <p className="text-body font-semibold text-ink tabular-nums">
+                      {formatINR(line.calc.lineTotalPaise, { locale: i18n.language })}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label={t('bill.decreaseQty')}
+                      onClick={() => updateQty(line.variantId, -1)}
+                      className="inline-flex items-center justify-center rounded-md border border-border bg-surface min-h-touch min-w-touch text-ink"
+                    >
+                      <Minus className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <span className="w-10 text-center text-body font-medium tabular-nums">
+                      {line.qty}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={t('bill.increaseQty')}
+                      onClick={() => updateQty(line.variantId, 1)}
+                      className="inline-flex items-center justify-center rounded-md border border-border bg-surface min-h-touch min-w-touch text-ink"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label={t('bill.removeLine')}
+                    onClick={() => updateQty(line.variantId, -line.qty)}
+                    className="inline-flex items-center justify-center rounded-md border border-border bg-surface min-h-touch min-w-touch text-danger"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="p-3 flex items-center justify-between gap-3">
+            <label htmlFor="bill-discount" className="text-label text-ink">
+              {t('bill.billDiscount')}
+            </label>
+            <input
+              id="bill-discount"
+              type="text"
+              inputMode="decimal"
+              value={billDiscountRupees}
+              onChange={(e) => {
+                setBillDiscountRupees(e.target.value);
+                setApprovedBy(null);
+              }}
+              className="w-28 h-12 rounded-md border border-border bg-surface px-3 text-right text-body text-ink tabular-nums"
+            />
+          </div>
+        </div>
+      )}
+
+      {cart.length > 0 && (
+        <div className="rounded-md border border-border bg-surface p-3 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-caption text-ink-2">{t('bill.total')}</p>
+              {billCalc.totals.roundOffPaise !== 0 && (
+                <p className="text-caption text-ink-3 tabular-nums">
+                  {t('bill.roundOff', {
+                    amount: formatINR(billCalc.totals.roundOffPaise, { locale: i18n.language }),
+                  })}
+                </p>
+              )}
+            </div>
+            <p className="text-display text-ink tabular-nums">
+              {formatINR(billCalc.totals.totalPaise, { locale: i18n.language })}
+            </p>
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void handleHoldBill()}
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 min-h-[56px] text-label text-ink"
+            >
+              <PauseCircle className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t('bill.hold')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleProceedToPayment}
+              className="flex-1 rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+            >
+              {t('bill.proceedPayment')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {approvalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-ink/40 flex items-end sm:items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <form
+            onSubmit={(e) => void handleVerifyApproval(e)}
+            className="w-full max-w-sm rounded-lg bg-surface p-4 space-y-3 shadow-sheet"
+          >
+            <h2 className="text-heading text-ink">{t('bill.approvalTitle')}</h2>
+            <p className="text-label text-ink-2">{t('bill.approvalHint')}</p>
+            <label htmlFor="approver-pin" className="block text-label text-ink">
+              {t('bill.approverPin')}
+            </label>
+            <input
+              id="approver-pin"
+              type="password"
+              inputMode="numeric"
+              value={approverPin}
+              onChange={(e) => setApproverPin(e.target.value)}
+              className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setApprovalOpen(false)}
+                className="flex-1 rounded-md border border-border bg-surface min-h-touch text-label text-ink"
+              >
+                {t('stock.cancel')}
+              </button>
+              <button
+                type="submit"
+                className="flex-1 rounded-md bg-ink min-h-touch text-label font-semibold text-on-ink"
+              >
+                {t('bill.approve')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <BarcodeScannerModal
+        open={scannerOpen}
+        continuous
+        onScan={(code) => void handleBarcodeAdd(code)}
+        onClose={() => setScannerOpen(false)}
+      />
+    </section>
+  );
+}

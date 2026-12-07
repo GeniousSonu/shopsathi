@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
 import { SignupPage } from './features/auth/SignupPage';
 import { OnboardingPage } from './features/auth/OnboardingPage';
+import { BillPage } from './features/billing/BillPage';
 import { ItemsPage } from './features/items/ItemsPage';
 import { ProductFormPage } from './features/items/ProductFormPage';
 import { StockPage } from './features/stock/StockPage';
@@ -49,16 +50,7 @@ function AppRoutes() {
           path="/onboarding"
           element={session ? <OnboardingPage /> : <Navigate to="/login" replace />}
         />
-        <Route
-          path="/bill"
-          element={
-            session ? (
-              <PlaceholderScreen textKey="placeholder.billReady" />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
+        <Route path="/bill" element={session ? <BillPage /> : <Navigate to="/login" replace />} />
         <Route path="/items" element={session ? <ItemsPage /> : <Navigate to="/login" replace />} />
         <Route
           path="/items/new"
