@@ -36,4 +36,3 @@ test('M11: Offline reports reconcile sales and record day close', async ({ page 
   await page.getByRole('button', { name: 'Close day' }).click();
   await expect(page.getByText('Difference: -₹20')).toBeVisible();
 });
-

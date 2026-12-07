@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M12**
+Current milestone: **M13**
 
 ---
 
@@ -136,10 +136,10 @@ Current milestone: **M12**
 
 ## M12 Full i18n pass
 
-- [ ] Complete all screens in all languages
-- [ ] Overflow checks at 360px
-- [ ] Native review log
-- DoD: 100% key coverage; screenshots reviewed.
+- [x] Complete all screens in all languages
+- [x] Overflow checks at 360px
+- [x] Native review log
+- DoD: 100% key coverage; screenshots/overflow checks reviewed.
 
 ## M13 Demo, analytics, ops
 

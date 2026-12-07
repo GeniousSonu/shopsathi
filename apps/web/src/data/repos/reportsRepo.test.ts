@@ -103,4 +103,3 @@ describe('reportsRepo M11', () => {
     expect(csv).toContain('1200.00');
   });
 });
-

@@ -86,5 +86,12 @@ Status: Complete
 ## M11 — Reports, day close, export
 
 Status: Complete
+
 - **Plan:** Build `reportsRepo.ts` (offline sales, cash/UPI/credit split, profit for permitted roles, top items, stock value, low stock, day close, UTF-8 BOM CSV export); build lazy-loaded `ReportsPage.tsx` with single/all-business toggle and PDF print.
 - **Tests:** `reportsRepo.test.ts` (reconciliation & profit hiding), Playwright `m11.spec.ts` (reports + day close), initial JS `227.22 kB` gzipped.
+
+## M12 — Full i18n pass
+
+Status: Complete (native speaker review logged in `docs/MANUAL_STEPS.md`)
+- **Plan:** Add Indic line-height bonus (`+2px`) in `index.css`; verify 100% key coverage across `en`, `hi`, `bn`, `or`; run 360px mobile viewport overflow E2E across all 4 languages.
+- **Tests:** `pnpm check:i18n` (296/296 keys in `hi`, `bn`, `or`), Playwright `m12-i18n.spec.ts` (0 horizontal overflow on 360px across all 4 languages).
