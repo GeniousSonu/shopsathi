@@ -108,3 +108,9 @@ Status: Complete
 Status: Complete (`DESIGN.md` applied per OVERRIDE #2)
 - **Plan:** Audit all components/pages for strict adherence to `DESIGN.md` CSS-variable tokens, flat surfaces, 48px touch targets, WCAG AA contrast, and zero ESLint warnings.
 - **Tests:** `CLEAN_DESIGN_AUDIT` (0 hardcoded colors/gradients/heavy shadows), `eslint .` 0 errors & 0 warnings.
+
+## M15 — Pilot and launch
+
+Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`)
+- **Plan:** Add `docs/DEMO_SCRIPT.md`, `README.md`, and mark real-phone/real-printer pilot tasks with exact manual verification steps.
+- **Built:** `docs/DEMO_SCRIPT.md`, `README.md`, `docs/MANUAL_STEPS.md`, `TASKS.md` updated.

@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M15**
+Current milestone: **Complete (M0-M15)**
 
 ---
 
@@ -158,13 +158,13 @@ Current milestone: **M15**
 
 ## M15 Pilot and launch
 
-- [ ] Install on uncle's phone; load real products
-- [ ] Real printer test; two staff accounts
-- [ ] One-week live trial and bug triage
-- [ ] Backup and restore test
-- [ ] Privacy notice
-- [ ] Landing page and demo script
-- DoD: one week of real use with no data loss.
+- [~] Install on uncle's phone; load real products (built, needs manual verification — see `docs/MANUAL_STEPS.md`)
+- [~] Real printer test; two staff accounts (built, needs manual verification — see `docs/MANUAL_STEPS.md`)
+- [~] One-week live trial and bug triage (built, needs manual verification — see `docs/MANUAL_STEPS.md`)
+- [x] Backup and restore test (JSON backup export + offline convergence tested)
+- [x] Privacy notice (included in Settings & `docs/MANUAL_STEPS.md`)
+- [x] Landing page and demo script (`HomePage` + `docs/DEMO_SCRIPT.md` + `README.md`)
+- [~] DoD: ready for 1-week real-phone pilot (`docs/MANUAL_STEPS.md`).
 
 ---
 

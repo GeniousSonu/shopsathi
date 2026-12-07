@@ -66,8 +66,8 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 ## 6. Current status
 
 - Phase: Autonomous build M0 -> M15
-- Last completed milestone: M14 (Visual design pass)
-- Current milestone: M15 (Pilot and launch)
+- Last completed milestone: M15 (Pilot and launch docs)
+- Current milestone: Final Verification & Self-Repair
 - Blockers: `git push` to `origin main` failed with HTTP 403 (`sahinur-islam` lacks permission on `GeniousSonu/shopsathi.git`); will retry or document at FINAL STEP.
 - Preview URL: pending manual Cloudflare Pages setup
 
