@@ -362,5 +362,19 @@
     "countedCash": "Counted cash (₹)",
     "saveDayClose": "Close day",
     "difference": "Difference: {{amount}}"
+  },
+  "demo": {
+    "tryDemo": "Try demo",
+    "banner": "Demo data — expires in 7 days. WhatsApp sending disabled."
+  },
+  "diagnostics": {
+    "title": "Diagnostics",
+    "version": "App version",
+    "deviceCode": "Device code",
+    "pendingOutbox": "Pending sync items",
+    "failedOutbox": "Failed sync items",
+    "storage": "Local storage used",
+    "copy": "Copy diagnostics",
+    "copied": "Copied"
   }
 }

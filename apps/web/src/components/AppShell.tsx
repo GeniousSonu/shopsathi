@@ -14,7 +14,7 @@ export function AppShell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isOnline = useOnlineStatus();
-  const { session, business, logout, refreshSession } = useAuth();
+  const { session, organization, business, logout, refreshSession } = useAuth();
   const pendingCount =
     useLiveQuery(() => db.outbox.where('status').equals('pending').count(), []) ?? 0;
   const orgBusinesses =
@@ -114,6 +114,15 @@ export function AppShell() {
           </div>
         </div>
       </header>
+
+      {organization?.isDemo && (
+        <div
+          role="status"
+          className="border-b border-border bg-accent-soft px-4 py-1.5 text-center text-caption font-medium text-accent"
+        >
+          {t('demo.banner')}
+        </div>
+      )}
 
       {!isOnline && (
         <div

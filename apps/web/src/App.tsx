@@ -19,6 +19,7 @@ import { ReturnsPage } from './features/returns/ReturnsPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { StaffPage } from './features/staff/StaffPage';
 import { StockPage } from './features/stock/StockPage';
+import { DiagnosticsPage } from './features/sync/DiagnosticsPage';
 import { SyncStatusPage } from './features/sync/SyncStatusPage';
 import { HomePage } from './pages/HomePage';
 import { OfflinePage } from './pages/OfflinePage';
@@ -133,6 +134,16 @@ function AppRoutes() {
         <Route
           path="/sync"
           element={session ? <SyncStatusPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/diagnostics"
+          element={
+            session && session.role === 'owner' ? (
+              <DiagnosticsPage />
+            ) : (
+              <Navigate to={session ? '/bill' : '/login'} replace />
+            )
+          }
         />
         <Route path="/" element={<HomePage />} />
         <Route path="*" element={<Navigate to={session ? '/bill' : '/'} replace />} />

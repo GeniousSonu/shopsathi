@@ -1,0 +1,7 @@
+name = "shopsathi-keepalive"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["0 4 * * *"]
+

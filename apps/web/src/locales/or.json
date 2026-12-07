@@ -362,5 +362,19 @@
     "countedCash": "ଗଣା ନଗଦ (₹)",
     "saveDayClose": "ଦିନ ବନ୍ଦ କରନ୍ତୁ",
     "difference": "ପାର୍ଥକ୍ୟ: {{amount}}"
+  },
+  "demo": {
+    "tryDemo": "ଡେମୋ ଦେଖନ୍ତୁ",
+    "banner": "ଡେମୋ ଡାଟା — 7 ଦିନରେ ସମାପ୍ତ। WhatsApp ପଠାଇବା ବନ୍ଦ ଅଛି।"
+  },
+  "diagnostics": {
+    "title": "ଡାଏଗ୍ନୋଷ୍ଟିକ୍ସ",
+    "version": "ଆପ୍ ଭର୍ସନ୍",
+    "deviceCode": "ଡିଭାଇସ୍ କୋଡ୍",
+    "pendingOutbox": "ବାକି ସିଙ୍କ୍ ଆଇଟମ୍",
+    "failedOutbox": "ବିଫଳ ସିଙ୍କ୍ ଆଇଟମ୍",
+    "storage": "ଲୋକାଲ୍ ଷ୍ଟୋରେଜ୍ ବ୍ୟବହାର",
+    "copy": "ଡାଏଗ୍ନୋଷ୍ଟିକ୍ସ କପି କରନ୍ତୁ",
+    "copied": "କପି ହୋଇଛି"
   }
 }

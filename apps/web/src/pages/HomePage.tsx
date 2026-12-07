@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Download, WifiOff } from 'lucide-react';
+import { Download, Play, WifiOff } from 'lucide-react';
+import { demoRepo } from '../data/repos/demoRepo';
+import { useAuth } from '../features/auth/AuthContext';
+import { trackEvent } from '../lib/observability';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -10,6 +13,8 @@ interface BeforeInstallPromptEvent extends Event {
 
 export function HomePage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { refreshSession } = useAuth();
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
@@ -28,6 +33,13 @@ export function HomePage() {
     setInstallPrompt(null);
   };
 
+  const handleTryDemo = async () => {
+    await demoRepo.startDemo();
+    trackEvent('demo_started');
+    await refreshSession();
+    navigate('/bill');
+  };
+
   return (
     <section className="mx-auto max-w-[560px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-3">
@@ -42,6 +54,15 @@ export function HomePage() {
           >
             <span>{t('auth.signIn')}</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={() => void handleTryDemo()}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-accent bg-accent-soft px-4 min-h-touch text-body font-medium text-accent"
+          >
+            <Play className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span>{t('demo.tryDemo')}</span>
+          </button>
 
           {installPrompt && (
             <button

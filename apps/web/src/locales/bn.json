@@ -362,5 +362,19 @@
     "countedCash": "গোনা নগদ (₹)",
     "saveDayClose": "দিন শেষ করুন",
     "difference": "পার্থক্য: {{amount}}"
+  },
+  "demo": {
+    "tryDemo": "ডেমো দেখুন",
+    "banner": "ডেমো ডেটা — ৭ দিনে মেয়াদ শেষ। WhatsApp পাঠানো বন্ধ।"
+  },
+  "diagnostics": {
+    "title": "ডায়াগনস্টিক্স",
+    "version": "অ্যাপ ভার্সন",
+    "deviceCode": "ডিভাইস কোড",
+    "pendingOutbox": "বাকি সিঙ্ক আইটেম",
+    "failedOutbox": "ব্যর্থ সিঙ্ক আইটেম",
+    "storage": "লোকাল স্টোরেজ ব্যবহার",
+    "copy": "ডায়াগনস্টিক্স কপি করুন",
+    "copied": "কপি হয়েছে"
   }
 }

@@ -75,6 +75,11 @@ export const authRepo = {
       await db.sessions.delete('current');
       return null;
     }
+    const org = await db.organizations.get(session.orgId);
+    if (org?.isDemo && org.demoExpiresAt && new Date(org.demoExpiresAt).getTime() <= Date.now()) {
+      await db.sessions.delete('current');
+      return null;
+    }
     return session;
   },
 

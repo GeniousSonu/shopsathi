@@ -93,5 +93,12 @@ Status: Complete
 ## M12 — Full i18n pass
 
 Status: Complete (native speaker review logged in `docs/MANUAL_STEPS.md`)
+
 - **Plan:** Add Indic line-height bonus (`+2px`) in `index.css`; verify 100% key coverage across `en`, `hi`, `bn`, `or`; run 360px mobile viewport overflow E2E across all 4 languages.
 - **Tests:** `pnpm check:i18n` (296/296 keys in `hi`, `bn`, `or`), Playwright `m12-i18n.spec.ts` (0 horizontal overflow on 360px across all 4 languages).
+
+## M13 — Demo, analytics, ops
+
+Status: Complete
+- **Plan:** Build `demoRepo.ts` (3 businesses, sample items/customers/bills, 7-day auto-expiry), `seed-demo` Edge Function, privacy-safe `observability.ts`, `DiagnosticsPage.tsx`, and `infra/keepalive-worker`.
+- **Tests:** `demoRepo.test.ts` (3 businesses + expiry), Playwright `m13.spec.ts` (demo ready in 1.3s with banner & populated reports).

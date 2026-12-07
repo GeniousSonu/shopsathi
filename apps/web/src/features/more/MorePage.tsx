@@ -25,6 +25,7 @@ export function MorePage() {
     { to: '/staff', label: t('more.staff'), icon: UserCog, show: isOwner },
     { to: '/businesses', label: t('more.businesses'), icon: Building2, show: isOwner },
     { to: '/settings', label: t('more.settings'), icon: Settings, show: isOwner },
+    { to: '/diagnostics', label: t('diagnostics.title'), icon: RefreshCw, show: isOwner },
     { to: '/sync', label: t('sync.title'), icon: RefreshCw, show: true },
   ].filter((l) => l.show);
 

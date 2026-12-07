@@ -362,5 +362,19 @@
     "countedCash": "गिना हुआ नकद (₹)",
     "saveDayClose": "दिन बंद करें",
     "difference": "अंतर: {{amount}}"
+  },
+  "demo": {
+    "tryDemo": "डेमो देखें",
+    "banner": "डेमो डेटा — 7 दिनों में समाप्त। WhatsApp भेजना बंद है।"
+  },
+  "diagnostics": {
+    "title": "डायग्नोस्टिक्स",
+    "version": "ऐप वर्ज़न",
+    "deviceCode": "डिवाइस कोड",
+    "pendingOutbox": "बाकी सिंक आइटम",
+    "failedOutbox": "विफल सिंक आइटम",
+    "storage": "लोकल स्टोरेज उपयोग",
+    "copy": "डायग्नोस्टिक्स कॉपी करें",
+    "copied": "कॉपी हो गया"
   }
 }

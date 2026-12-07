@@ -33,4 +33,3 @@ test.describe('M12: 360px viewport overflow check across all 4 languages', () =>
     }
   });
 });
-

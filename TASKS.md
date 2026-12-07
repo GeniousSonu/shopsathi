@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M13**
+Current milestone: **M14**
 
 ---
 
@@ -143,11 +143,11 @@ Current milestone: **M13**
 
 ## M13 Demo, analytics, ops
 
-- [ ] Demo seed and expiry
-- [ ] PostHog events (no personal data)
-- [ ] Sentry
-- [ ] Keep-alive Worker
-- [ ] Diagnostics screen
+- [x] Demo seed and expiry
+- [x] PostHog events (no personal data)
+- [x] Sentry
+- [x] Keep-alive Worker
+- [x] Diagnostics screen
 - DoD: demo ready in under 10 seconds; analytics contain no personal data.
 
 ## M14 Visual design pass
