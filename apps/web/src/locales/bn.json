@@ -113,5 +113,53 @@
     "needsAttention": "মনোযোগ প্রয়োজন",
     "allClear": "কোনো সিঙ্ক ত্রুটি নেই।",
     "retry": "আবার চেষ্টা করুন"
+  },
+  "items": {
+    "title": "জিনিসপত্র",
+    "scan": "স্ক্যান",
+    "add": "যোগ করুন",
+    "addFirst": "প্রথম জিনিস যোগ করুন",
+    "searchPlaceholder": "নাম, ব্র্যান্ড, সাইজ, বারকোড খুঁজুন...",
+    "allCategories": "সব",
+    "empty": "কোনো জিনিস পাওয়া যায়নি।",
+    "stockQty": "স্টক: {{qty}}",
+    "newTitle": "নতুন জিনিস যোগ করুন",
+    "barcode": "বারকোড",
+    "generateBarcode": "তৈরি করুন",
+    "name": "জিনিসের নাম",
+    "brand": "ব্র্যান্ড",
+    "category": "ক্যাটাগরি",
+    "noCategory": "ক্যাটাগরি নেই",
+    "size": "সাইজ",
+    "color": "রঙ",
+    "mrp": "MRP (₹)",
+    "sellingPrice": "বিক্রয় মূল্য (₹)",
+    "minPrice": "সর্বনিম্ন মূল্য (₹)",
+    "costPrice": "ক্রয় মূল্য (₹)",
+    "openingStock": "প্রারম্ভিক স্টক",
+    "reorderLevel": "কম স্টক সতর্কতা",
+    "quickSellPin": "কুইক-সেল টাইলে পিন করুন",
+    "addPhoto": "ছবি যোগ করুন (ঐচ্ছিক)",
+    "save": "সেভ করুন",
+    "saveAndAddSize": "সেভ করে আরেকটি সাইজ যোগ করুন",
+    "errors": {
+      "duplicateBarcode": "এই বারকোডটি এই দোকানে আগেই আছে।",
+      "categoryRequired": "ক্যাটাগরির নাম লিখুন",
+      "invalidAmount": "সঠিক টাকা লিখুন",
+      "imageFailed": "ছবি প্রসেস করা যায়নি",
+      "saveFailed": "জিনিস সেভ করা যায়নি"
+    }
+  },
+  "scanner": {
+    "title": "বারকোড স্ক্যান করুন",
+    "close": "স্ক্যানার বন্ধ করুন",
+    "manualLabel": "অথবা বারকোড / কোড লিখুন",
+    "addCode": "কোড ব্যবহার করুন",
+    "torchOn": "টর্চ চালু করুন",
+    "torchOff": "টর্চ বন্ধ করুন",
+    "permissionTitle": "ক্যামেরার অনুমতি প্রয়োজন",
+    "permissionHelp": "বারকোড স্ক্যান করতে Chrome সেটিংস থেকে ক্যামেরার অনুমতি দিন, অথবা নিচে কোড লিখুন।",
+    "unavailableTitle": "ক্যামেরা পাওয়া যাচ্ছে না",
+    "unavailableHelp": "চালিয়ে যেতে নিচে বারকোড লিখুন।"
   }
 }

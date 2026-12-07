@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M3**
+Current milestone: **M4**
 
 ---
 
@@ -50,15 +50,15 @@ Current milestone: **M3**
 
 ## M3 Products, variants, scanner
 
-- [ ] Categories CRUD
-- [ ] Product and variant forms with zod validation
-- [ ] Scan-first quick add and "add another size"
-- [ ] Image capture and compression (≤100 KB)
-- [ ] Offline search by name, brand, size, barcode
-- [ ] Scanner component (BarcodeDetector + ZXing fallback, torch, beep/vibrate, manual entry)
-- [ ] Permission-denied help screen
-- [ ] Duplicate barcode protection
-- DoD: PRD 8.3 and 8.4 AC pass on a real Android phone.
+- [x] Categories CRUD
+- [x] Product and variant forms with zod validation
+- [x] Scan-first quick add and "add another size"
+- [x] Image capture and compression (≤100 KB)
+- [x] Offline search by name, brand, size, barcode
+- [x] Scanner component (BarcodeDetector + ZXing fallback, torch, beep/vibrate, manual entry)
+- [x] Permission-denied help screen
+- [x] Duplicate barcode protection
+- [~] DoD: PRD 8.3 and 8.4 AC pass locally; real Android phone camera test documented in `docs/MANUAL_STEPS.md`.
 
 ## M4 Stock
 

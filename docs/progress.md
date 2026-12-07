@@ -22,6 +22,13 @@ Status: Complete
 ## M2 — Local DB and sync
 
 Status: Complete
+
 - **Plan:** Expand SQL schema (`20261207000002_m2_full_schema.sql`) and Dexie schema to full PRD 7; build UUIDv7 & offline bill-number generator; implement outbox, push/pull sync engine with backoff and needs-attention handling, persistent storage request, and two-client convergence tests.
 - **Built:** `20261207000002_m2_full_schema.sql` (all 12 domain tables + `variants_cashier` view + RLS), `packages/shared/src/ids.ts`, `apps/web/src/lib/db.ts` v3, `syncEngine.ts`, `supabaseTransport.ts`, `SyncStatusPage.tsx`, `AppShell.tsx` live sync badge.
 - **Tests:** 18 shared unit tests, 4 web unit tests (including 2-client offline convergence & retry/error handling), Postgres RLS (`pnpm test:rls`), Playwright `m0` + `m1` passed.
+
+## M3 — Products, variants, scanner
+
+Status: Complete (real-phone camera check in `docs/MANUAL_STEPS.md`)
+- **Plan:** Build `catalogRepo.ts` with categories CRUD, duplicate barcode protection, cashier `costPaise` stripping, and opening stock movements; build lazy-loaded `scanner.ts` (`BarcodeDetector` + `@zxing/browser`) and `imageCompress.ts` (<=100 KB); build `ItemsPage`, `ProductFormPage` (bulk-add sizes), and `BarcodeScannerModal` with 4-language i18n.
+- **Tests:** `catalogRepo.test.ts` (duplicate barcode guard + cashier cost omission), Playwright `m3.spec.ts`, `pnpm check:i18n`, `pnpm build` (initial JS `187.46 kB` gzipped).

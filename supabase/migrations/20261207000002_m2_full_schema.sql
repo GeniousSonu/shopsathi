@@ -394,3 +394,4 @@ create policy "audit_log_select" on public.audit_log
 drop policy if exists "audit_log_insert" on public.audit_log;
 create policy "audit_log_insert" on public.audit_log
   for insert with check (public.is_org_member(org_id));
+

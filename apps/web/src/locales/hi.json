@@ -113,5 +113,53 @@
     "needsAttention": "ध्यान देने योग्य",
     "allClear": "कोई सिंक त्रुटि नहीं है।",
     "retry": "पुनः प्रयास"
+  },
+  "items": {
+    "title": "सामान",
+    "scan": "स्कैन",
+    "add": "सामान जोड़ें",
+    "addFirst": "पहला सामान जोड़ें",
+    "searchPlaceholder": "नाम, ब्रांड, साइज़, बारकोड खोजें...",
+    "allCategories": "सभी",
+    "empty": "कोई सामान नहीं मिला।",
+    "stockQty": "स्टॉक: {{qty}}",
+    "newTitle": "सामान जोड़ें",
+    "barcode": "बारकोड",
+    "generateBarcode": "बनाएं",
+    "name": "सामान का नाम",
+    "brand": "ब्रांड",
+    "category": "श्रेणी",
+    "noCategory": "कोई श्रेणी नहीं",
+    "size": "साइज़",
+    "color": "रंग",
+    "mrp": "MRP (₹)",
+    "sellingPrice": "बिक्री मूल्य (₹)",
+    "minPrice": "न्यूनतम मूल्य (₹)",
+    "costPrice": "खरीद मूल्य (₹)",
+    "openingStock": "शुरुआती स्टॉक",
+    "reorderLevel": "कम स्टॉक चेतावनी",
+    "quickSellPin": "क्विक-सेल टाइल में पिन करें",
+    "addPhoto": "फ़ोटो जोड़ें (वैकल्पिक)",
+    "save": "सामान सेव करें",
+    "saveAndAddSize": "सेव करें और दूसरा साइज़ जोड़ें",
+    "errors": {
+      "duplicateBarcode": "यह बारकोड इस दुकान में पहले से मौजूद है।",
+      "categoryRequired": "श्रेणी का नाम लिखें",
+      "invalidAmount": "सही राशि (₹) दर्ज करें",
+      "imageFailed": "फ़ोटो प्रोसेस नहीं हो सकी",
+      "saveFailed": "सामान सेव नहीं हो सका"
+    }
+  },
+  "scanner": {
+    "title": "बारकोड स्कैन करें",
+    "close": "स्कैनर बंद करें",
+    "manualLabel": "या बारकोड / कोड लिखें",
+    "addCode": "कोड उपयोग करें",
+    "torchOn": "टॉर्च चालू करें",
+    "torchOff": "टॉर्च बंद करें",
+    "permissionTitle": "कैमरा अनुमति आवश्यक है",
+    "permissionHelp": "बारकोड स्कैन करने के लिए Chrome सेटिंग्स में कैमरा अनुमति दें, या नीचे कोड लिखें।",
+    "unavailableTitle": "कैमरा उपलब्ध नहीं है",
+    "unavailableHelp": "जारी रखने के लिए नीचे बारकोड लिखें।"
   }
 }

@@ -113,5 +113,53 @@
     "needsAttention": "Needs attention",
     "allClear": "No sync errors.",
     "retry": "Retry"
+  },
+  "items": {
+    "title": "Items",
+    "scan": "Scan",
+    "add": "Add item",
+    "addFirst": "Add your first item",
+    "searchPlaceholder": "Search name, brand, size, barcode...",
+    "allCategories": "All",
+    "empty": "No items found.",
+    "stockQty": "Stock: {{qty}}",
+    "newTitle": "Add product",
+    "barcode": "Barcode",
+    "generateBarcode": "Generate",
+    "name": "Product name",
+    "brand": "Brand",
+    "category": "Category",
+    "noCategory": "Uncategorized",
+    "size": "Size",
+    "color": "Color",
+    "mrp": "MRP (₹)",
+    "sellingPrice": "Selling price (₹)",
+    "minPrice": "Min price (₹)",
+    "costPrice": "Cost price (₹)",
+    "openingStock": "Opening stock",
+    "reorderLevel": "Low-stock alert at",
+    "quickSellPin": "Pin to quick-sell tiles",
+    "addPhoto": "Add photo (optional)",
+    "save": "Save item",
+    "saveAndAddSize": "Save & add another size",
+    "errors": {
+      "duplicateBarcode": "This barcode already exists in this shop.",
+      "categoryRequired": "Enter a category name",
+      "invalidAmount": "Enter a valid amount in rupees",
+      "imageFailed": "Could not process photo",
+      "saveFailed": "Could not save item"
+    }
+  },
+  "scanner": {
+    "title": "Scan barcode",
+    "close": "Close scanner",
+    "manualLabel": "Or type barcode / quick code",
+    "addCode": "Use code",
+    "torchOn": "Turn torch on",
+    "torchOff": "Turn torch off",
+    "permissionTitle": "Camera permission needed",
+    "permissionHelp": "Allow camera access in Chrome settings to scan barcodes, or type the code below.",
+    "unavailableTitle": "Camera unavailable",
+    "unavailableHelp": "Type the barcode below to continue."
   }
 }

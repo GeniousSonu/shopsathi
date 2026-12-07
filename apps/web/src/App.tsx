@@ -5,6 +5,8 @@ import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
 import { SignupPage } from './features/auth/SignupPage';
 import { OnboardingPage } from './features/auth/OnboardingPage';
+import { ItemsPage } from './features/items/ItemsPage';
+import { ProductFormPage } from './features/items/ProductFormPage';
 import { SyncStatusPage } from './features/sync/SyncStatusPage';
 import { HomePage } from './pages/HomePage';
 import { OfflinePage } from './pages/OfflinePage';
@@ -56,15 +58,10 @@ function AppRoutes() {
             )
           }
         />
+        <Route path="/items" element={session ? <ItemsPage /> : <Navigate to="/login" replace />} />
         <Route
-          path="/items"
-          element={
-            session ? (
-              <PlaceholderScreen textKey="placeholder.itemsReady" />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
+          path="/items/new"
+          element={session ? <ProductFormPage /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/customers"
