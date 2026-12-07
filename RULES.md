@@ -119,4 +119,3 @@ Every agent MUST follow these rules in every session. If a rule blocks the task,
 8. Unapproved paid services or restrictive-license dependencies.
 9. Marking work complete without running tests.
 10. Guessing on open questions.
-

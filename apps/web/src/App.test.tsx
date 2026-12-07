@@ -6,8 +6,8 @@ import App from './App';
 describe('App M0 smoke', () => {
   it('renders ShopSathi title and switches languages', async () => {
     render(<App />);
+    expect(await screen.findByText('Welcome to ShopSathi')).toBeInTheDocument();
     expect(screen.getByText('ShopSathi')).toBeInTheDocument();
-    expect(screen.getByText('Welcome to ShopSathi')).toBeInTheDocument();
 
     const select = screen.getByLabelText('Language');
     fireEvent.change(select, { target: { value: 'hi' } });

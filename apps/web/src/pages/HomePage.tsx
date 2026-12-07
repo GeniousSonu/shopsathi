@@ -36,11 +36,18 @@ export function HomePage() {
         <p className="text-label text-ink-2">{t('home.pwaReady')}</p>
 
         <div className="pt-2 flex flex-col gap-3">
+          <Link
+            to="/login"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink px-4 min-h-[56px] text-body font-semibold text-on-ink"
+          >
+            <span>{t('auth.signIn')}</span>
+          </Link>
+
           {installPrompt && (
             <button
               type="button"
               onClick={() => void handleInstall()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink px-4 min-h-[56px] text-body font-semibold text-on-ink"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 min-h-touch text-body font-medium text-ink"
             >
               <Download className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               <span>{t('home.installButton')}</span>

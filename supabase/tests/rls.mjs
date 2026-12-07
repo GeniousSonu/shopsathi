@@ -1,0 +1,156 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import pg from 'pg';
+
+const { Client } = pg;
+
+const DATABASE_URL =
+  process.env.TEST_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:54329/shopsathi_test';
+
+async function main() {
+  const client = new Client({ connectionString: DATABASE_URL });
+  await client.connect();
+
+  try {
+    // Reset public schema and create Supabase auth shim for local RLS testing
+    await client.query(`
+      DROP SCHEMA IF EXISTS public CASCADE;
+      CREATE SCHEMA public;
+      CREATE SCHEMA IF NOT EXISTS auth;
+      CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid
+      LANGUAGE sql STABLE AS $$
+        SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid;
+      $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+          CREATE ROLE authenticated NOLOGIN;
+        END IF;
+      END $$;
+      GRANT USAGE ON SCHEMA public, auth TO authenticated;
+    `);
+
+    // Apply all SQL migrations in order
+    const migrationsDir = path.resolve(process.cwd(), 'supabase/migrations');
+    const files = fs
+      .readdirSync(migrationsDir)
+      .filter((f) => f.endsWith('.sql'))
+      .sort();
+    for (const file of files) {
+      const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
+      await client.query(sql);
+    }
+
+    await client.query(
+      `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;`,
+    );
+
+    // Seed two organizations, businesses, owners, and a business-scoped cashier
+    const ownerA = '11111111-1111-1111-1111-111111111111';
+    const cashierA = '22222222-2222-2222-2222-222222222222';
+    const outsiderB = '33333333-3333-3333-3333-333333333333';
+
+    const orgA = 'aaaa1111-1111-1111-1111-111111111111';
+    const orgB = 'bbbb1111-1111-1111-1111-111111111111';
+
+    const bizA1 = 'aaaa2222-1111-1111-1111-111111111111';
+    const bizA2 = 'aaaa3333-1111-1111-1111-111111111111';
+    const bizB1 = 'bbbb2222-1111-1111-1111-111111111111';
+
+    await client.query(
+      `INSERT INTO public.organizations (id, name) VALUES ($1, 'Uncle Bazaar'), ($2, 'Other Shop')`,
+      [orgA, orgB],
+    );
+    await client.query(
+      `INSERT INTO public.businesses (id, org_id, name, type, code) VALUES
+        ($1, $4, 'Uncle Shoes', 'shoe', 'SHOE1'),
+        ($2, $4, 'Uncle Nursery', 'nursery', 'NURS1'),
+        ($3, $5, 'Other Shoes', 'shoe', 'OTHR1')`,
+      [bizA1, bizA2, bizB1, orgA, orgB],
+    );
+    await client.query(
+      `INSERT INTO public.profiles (user_id, org_id, display_name, username) VALUES
+        ($1, $4, 'Uncle Owner', 'uncle'),
+        ($2, $4, 'Raju Boy', 'raju'),
+        ($3, $5, 'Outsider', 'outsider')`,
+      [ownerA, cashierA, outsiderB, orgA, orgB],
+    );
+    await client.query(
+      `INSERT INTO public.memberships (user_id, org_id, business_id, role, permissions) VALUES
+        ($1, $4, NULL, 'owner', '{}'::jsonb),
+        ($2, $4, $5, 'cashier', '{"can_bill": true}'::jsonb),
+        ($3, $6, NULL, 'owner', '{}'::jsonb)`,
+      [ownerA, cashierA, outsiderB, orgA, bizA1, orgB],
+    );
+    await client.query(
+      `INSERT INTO public.staff_pin_auth (user_id, org_id, shop_code, username, pin_salt, pin_hash)
+        VALUES ($1, $2, 'SHOE1', 'raju', 'salt', 'hash')`,
+      [cashierA, orgA],
+    );
+    await client.query(
+      `INSERT INTO public.recovery_codes (user_id, org_id, code_hash) VALUES ($1, $2, 'hash1')`,
+      [ownerA, orgA],
+    );
+
+    async function asUser(userId, fn) {
+      await client.query('BEGIN');
+      await client.query('SET LOCAL ROLE authenticated');
+      await client.query(`SELECT set_config('request.jwt.claim.sub', $1, true)`, [userId]);
+      try {
+        return await fn();
+      } finally {
+        await client.query('ROLLBACK');
+      }
+    }
+
+    // 1. Owner A sees both businesses in Org A, 0 in Org B
+    await asUser(ownerA, async () => {
+      const bizRes = await client.query('SELECT id FROM public.businesses ORDER BY code');
+      assert.equal(bizRes.rows.length, 2, 'Owner A should see 2 businesses in Org A');
+
+      // Owner A cannot read staff_pin_auth or recovery_codes directly via RLS
+      const pinRes = await client.query('SELECT * FROM public.staff_pin_auth');
+      assert.equal(pinRes.rows.length, 0, 'staff_pin_auth must deny client SELECT');
+      const recRes = await client.query('SELECT * FROM public.recovery_codes');
+      assert.equal(recRes.rows.length, 0, 'recovery_codes must deny client SELECT');
+    });
+
+    // 2. Cashier A (scoped to bizA1) sees ONLY bizA1, NOT bizA2 or bizB1, and cannot insert business
+    await asUser(cashierA, async () => {
+      const bizRes = await client.query('SELECT id FROM public.businesses');
+      assert.equal(bizRes.rows.length, 1, 'Cashier A should see only assigned business');
+      assert.equal(bizRes.rows[0].id, bizA1);
+
+      await assert.rejects(
+        () =>
+          client.query(
+            `INSERT INTO public.businesses (org_id, name, type, code) VALUES ($1, 'Hack', 'shoe', 'HACK1')`,
+            [orgA],
+          ),
+        /row-level security/,
+        'Cashier must not be able to create businesses',
+      );
+    });
+
+    // 3. Outsider B sees 0 rows of Org A
+    await asUser(outsiderB, async () => {
+      const orgRes = await client.query('SELECT id FROM public.organizations WHERE id = $1', [
+        orgA,
+      ]);
+      assert.equal(orgRes.rows.length, 0, 'Outsider B must not see Org A');
+      const memRes = await client.query('SELECT id FROM public.memberships WHERE org_id = $1', [
+        orgA,
+      ]);
+      assert.equal(memRes.rows.length, 0, 'Outsider B must not see Org A memberships');
+    });
+
+    console.log('RLS_TESTS_PASSED: all M1 policies verified against Postgres');
+  } finally {
+    await client.end();
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

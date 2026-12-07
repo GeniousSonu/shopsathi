@@ -1,3 +1,5 @@
 export * from './money.js';
 export * from './coins.js';
 export * from './schemas.js';
+export * from './permissions.js';
+export * from './categories.js';

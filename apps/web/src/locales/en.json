@@ -29,5 +29,77 @@
     "pwaReady": "Install this app on your phone for one-tap access, even without internet.",
     "installButton": "Install app",
     "viewOfflinePage": "Preview offline screen"
+  },
+  "nav": {
+    "bill": "Bill",
+    "items": "Items",
+    "customers": "Customers",
+    "more": "More",
+    "logout": "Log out"
+  },
+  "auth": {
+    "loginTitle": "Sign in to ShopSathi",
+    "ownerTab": "Owner",
+    "staffTab": "Staff PIN",
+    "shopName": "Shop name",
+    "ownerName": "Your name",
+    "username": "Username",
+    "password": "Password (min 8 characters)",
+    "shopCode": "Shop code",
+    "pin": "6-digit PIN",
+    "signIn": "Sign in",
+    "createShop": "Create new shop",
+    "alreadyHaveShop": "Already have a shop? Sign in",
+    "signupTitle": "Create your shop account",
+    "signupSubtitle": "No email needed. Works offline after setup.",
+    "recoveryTitle": "Save your 10 recovery codes",
+    "recoverySubtitle": "Write these down or take a photo. Each code works once if you forget your password.",
+    "recoveryShopCode": "Your shop code for staff login:",
+    "recoveryConfirm": "I have saved these recovery codes safely",
+    "continue": "Continue",
+    "errors": {
+      "usernameShort": "Username must be at least 3 characters",
+      "usernameTaken": "This username is already used on this device",
+      "passwordShort": "Password must be at least 8 characters",
+      "required": "This field is required",
+      "pinFormat": "Enter a 6-digit PIN",
+      "invalidCredentials": "Wrong username or password",
+      "invalidPin": "Wrong shop code, username, or PIN",
+      "accountLocked": "Too many wrong PIN attempts. Try again after 10 minutes.",
+      "signupFailed": "Could not create account. Please try again.",
+      "staffCreateFailed": "Could not create staff account.",
+      "noBusiness": "No shop found for this account",
+      "noSession": "Session expired. Please sign in again."
+    }
+  },
+  "onboarding": {
+    "stepOf": "Step {{step}} of 4",
+    "step1Title": "Choose your language",
+    "step2Title": "What kind of shop is this?",
+    "step2Hint": "We will preload common categories for you.",
+    "categoriesPreview": "Categories to preload:",
+    "step3Title": "UPI ID for QR payments",
+    "step3Hint": "Optional. Used to show a payment QR on bills.",
+    "upiPlaceholder": "yourname@upi",
+    "step4Title": "Loyalty coins setup",
+    "step4Hint": "Customers earn coins on every purchase and redeem across all your shops.",
+    "earnRule": "Earn {{coins}} coins per ₹{{amount}} paid",
+    "redeemRule": "1 coin = ₹{{value}}, max {{max}} coins per bill",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Start billing",
+    "types": {
+      "shoe": "Shoe store",
+      "nursery": "Plant nursery",
+      "jewellery": "Jewellery",
+      "cosmetics": "Cosmetics & imitation",
+      "general": "General store"
+    }
+  },
+  "placeholder": {
+    "billReady": "Billing screen ready. Shop code: {{code}}",
+    "itemsReady": "Items & stock screen coming in M3-M4.",
+    "customersReady": "Customers & coins screen coming in M7.",
+    "moreReady": "Reports, staff & settings coming in M9-M11."
   }
 }

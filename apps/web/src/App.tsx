@@ -1,57 +1,103 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LanguageSwitcher } from './components/LanguageSwitcher';
-import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { AppShell } from './components/AppShell';
+import { AuthProvider, useAuth } from './features/auth/AuthContext';
+import { LoginPage } from './features/auth/LoginPage';
+import { SignupPage } from './features/auth/SignupPage';
+import { OnboardingPage } from './features/auth/OnboardingPage';
 import { HomePage } from './pages/HomePage';
 import { OfflinePage } from './pages/OfflinePage';
 
-export function App() {
+function PlaceholderScreen({ textKey }: { textKey: string }) {
   const { t } = useTranslation();
-  const isOnline = useOnlineStatus();
+  const { business } = useAuth();
+  return (
+    <section className="mx-auto max-w-[560px]">
+      <div className="rounded-md border border-border bg-surface p-4">
+        <p className="text-body text-ink">{t(textKey, { code: business?.code ?? '' })}</p>
+      </div>
+    </section>
+  );
+}
+
+function AppRoutes() {
+  const { session, loading } = useAuth();
+  const { t } = useTranslation();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4 text-body text-ink-2">
+        {t('app.loading')}
+      </div>
+    );
+  }
 
   return (
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route path="/offline" element={<OfflinePage />} />
+        <Route path="/login" element={session ? <Navigate to="/bill" replace /> : <LoginPage />} />
+        <Route
+          path="/signup"
+          element={session ? <Navigate to="/onboarding" replace /> : <SignupPage />}
+        />
+        <Route
+          path="/onboarding"
+          element={session ? <OnboardingPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/bill"
+          element={
+            session ? (
+              <PlaceholderScreen textKey="placeholder.billReady" />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/items"
+          element={
+            session ? (
+              <PlaceholderScreen textKey="placeholder.itemsReady" />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/customers"
+          element={
+            session ? (
+              <PlaceholderScreen textKey="placeholder.customersReady" />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/more"
+          element={
+            session && session.role !== 'cashier' ? (
+              <PlaceholderScreen textKey="placeholder.moreReady" />
+            ) : (
+              <Navigate to={session ? '/bill' : '/login'} replace />
+            )
+          }
+        />
+        <Route path="/" element={<HomePage />} />
+        <Route path="*" element={<Navigate to={session ? '/bill' : '/'} replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export function App() {
+  return (
     <BrowserRouter>
-      <div className="min-h-screen bg-canvas text-ink flex flex-col">
-        <header className="sticky top-0 z-10 h-14 border-b border-border bg-surface px-4 flex items-center">
-          <div className="mx-auto flex w-full max-w-[560px] items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-heading text-ink">{t('app.name')}</span>
-              <span
-                className={`inline-flex h-6 items-center gap-1.5 rounded-sm px-2 text-caption font-medium ${
-                  isOnline ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'
-                }`}
-                role="status"
-                aria-live="polite"
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${isOnline ? 'bg-success' : 'bg-warning'}`}
-                  aria-hidden="true"
-                />
-                <span>{isOnline ? t('status.online') : t('status.offline')}</span>
-              </span>
-            </div>
-
-            <LanguageSwitcher />
-          </div>
-        </header>
-
-        {!isOnline && (
-          <div
-            role="alert"
-            className="border-b border-border bg-warning-soft px-4 py-2 text-center text-caption font-medium text-warning"
-          >
-            {t('status.offlineBanner')}
-          </div>
-        )}
-
-        <main className="flex-1 p-4">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/offline" element={<OfflinePage />} />
-            <Route path="*" element={<HomePage />} />
-          </Routes>
-        </main>
-      </div>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }

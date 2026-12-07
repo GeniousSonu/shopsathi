@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "test:rls": "node supabase/tests/rls.mjs",
     "test:e2e": "pnpm --filter @shopsathi/web test:e2e",
     "check:i18n": "node scripts/check-i18n.mjs"
   },
@@ -23,6 +24,7 @@
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^15.15.0",
+    "pg": "^8.23.1",
     "prettier": "^3.5.1",
     "typescript-eslint": "^8.24.1"
   }
