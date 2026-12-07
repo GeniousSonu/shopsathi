@@ -6,3 +6,7 @@ export * from './categories.js';
 export * from './ids.js';
 export * from './billing.js';
 export * from './receipt.js';
+export * from './phone.js';
+export * from './otp.js';
+export * from './waSafety.js';
+export * from './waTemplates.js';
