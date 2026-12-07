@@ -7,3 +7,4 @@ services:
       - .env
     restart: unless-stopped
     # Outbound connections only — no public ports exposed
+

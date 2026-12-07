@@ -24,3 +24,4 @@ export type GatewayConfig = z.infer<typeof envSchema>;
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig {
   return envSchema.parse(env);
 }
+

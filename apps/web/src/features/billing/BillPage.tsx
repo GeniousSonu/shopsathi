@@ -33,6 +33,7 @@ import { billRepo, type CompletedBillBundle } from '../../data/repos/billRepo';
 import { customerRepo } from '../../data/repos/customerRepo';
 import { printReceipt } from '../../device/printer';
 import { shareBill } from '../../device/whatsapp';
+import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';
 import { BarcodeScannerModal } from '../items/BarcodeScannerModal';
 import type { LocalCustomer, LocalHeldBill } from '../../lib/db';
 
@@ -75,6 +76,16 @@ export function BillPage() {
   const [splitCash, setSplitCash] = useState('');
   const [upiQrDataUrl, setUpiQrDataUrl] = useState<string | null>(null);
   const [completedBundle, setCompletedBundle] = useState<CompletedBillBundle | null>(null);
+
+  // WhatsApp & OTP state
+  const [waSession, setWaSession] = useState<WaSessionView | null>(null);
+  const [waOutboxId, setWaOutboxId] = useState<string | null>(null);
+  const [waMsgStatus, setWaMsgStatus] = useState<string | null>(null);
+  const [otpModalOpen, setOtpModalOpen] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [otpResendSec, setOtpResendSec] = useState(0);
+  const [otpVerifiedToken, setOtpVerifiedToken] = useState<string | null>(null);
 
   const membership = useMemo(
     () =>
@@ -236,9 +247,95 @@ export function BillPage() {
     );
   };
 
+  useEffect(() => {
+    if (!session) return;
+    void whatsappRepo.getSessionStatus(session.orgId).then(setWaSession);
+  }, [session, step]);
+
+  useEffect(() => {
+    if (otpResendSec <= 0) return;
+    const t = setTimeout(() => setOtpResendSec((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [otpResendSec]);
+
+  useEffect(() => {
+    if (!waOutboxId || !['queued', 'claimed', 'sent'].includes(waMsgStatus ?? '')) return;
+    const timer = setInterval(async () => {
+      const st = await whatsappRepo.getOutboxStatus(waOutboxId);
+      if (st) setWaMsgStatus(st.status);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [waOutboxId, waMsgStatus]);
+
+  const startRedeemOtp = async () => {
+    if (!session || !selectedCustomer) return;
+    setOtpError(null);
+    const lang = (['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en') as 'en' | 'hi' | 'bn' | 'or';
+    const res = await whatsappRepo.requestOtp({
+      orgId: session.orgId,
+      businessId: session.activeBusinessId,
+      purpose: 'coin_redeem',
+      phone: selectedCustomer.customer.phone,
+      lang,
+    });
+    if (res.fallback === 'manager_pin') {
+      setOtpModalOpen(false);
+      setError(t('wa.otpFallbackPin'));
+      setApprovalOpen(true);
+      return;
+    }
+    if (!res.sent) {
+      setOtpError(res.error ?? t('wa.otpSendFailed'));
+      return;
+    }
+    setOtpResendSec(60);
+  };
+
   const handleProceedToPayment = () => {
     setError(null);
     if (cart.length === 0) return;
+    if (
+      redeemCoins > 0 &&
+      business?.redeemVerification === 'whatsapp_otp' &&
+      selectedCustomer &&
+      !otpVerifiedToken
+    ) {
+      setOtpCode('');
+      setOtpError(null);
+      setOtpModalOpen(true);
+      void startRedeemOtp();
+      return;
+    }
+    if (billCalc.needsApproval && !approvedBy) {
+      setApprovalOpen(true);
+      return;
+    }
+    setCashReceived(String(billCalc.totals.totalPaise / 100));
+    setStep('payment');
+  };
+
+  const handleVerifyRedeemOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!session || !selectedCustomer) return;
+    setOtpError(null);
+    const res = await whatsappRepo.verifyOtp({
+      orgId: session.orgId,
+      purpose: 'coin_redeem',
+      phone: selectedCustomer.customer.phone,
+      code: otpCode.trim(),
+    });
+    if (!res.verified) {
+      setOtpError(
+        res.reason === 'locked'
+          ? t('wa.otpLocked')
+          : res.reason === 'expired'
+            ? t('wa.otpExpired')
+            : t('wa.otpInvalid'),
+      );
+      return;
+    }
+    setOtpVerifiedToken(res.redemptionToken ?? 'verified');
+    setOtpModalOpen(false);
     if (billCalc.needsApproval && !approvedBy) {
       setApprovalOpen(true);
       return;
@@ -424,12 +521,47 @@ export function BillPage() {
 
             <button
               type="button"
-              onClick={() =>
+              onClick={async () => {
+                const canAutoSend =
+                  !organization?.isDemo &&
+                  waSession?.status === 'connected' &&
+                  waSession.gatewayOnline &&
+                  selectedCustomer?.customer.whatsappOk &&
+                  !waOutboxId;
+
+                if (canAutoSend && session && business && selectedCustomer) {
+                  const res = await whatsappRepo.queueOutboxMessage({
+                    orgId: session.orgId,
+                    businessId: business.id,
+                    toPhone: selectedCustomer.customer.phone,
+                    kind: 'bill',
+                    templateKey: 'bill',
+                    params: {
+                      shopName: business.name,
+                      billNo: completedBundle.bill.billNo,
+                      total: formatINR(completedBundle.bill.totalPaise, { locale: lang }),
+                      coinsLine:
+                        completedBundle.earnedCoins > 0
+                          ? `Coins +${completedBundle.earnedCoins}`
+                          : '',
+                      billUrl: receiptModel.publicUrl ?? '',
+                    },
+                    lang,
+                    dedupeKey: `bill-${completedBundle.bill.id}`,
+                  });
+                  if (res.ok && res.outboxId) {
+                    setWaOutboxId(res.outboxId);
+                    setWaMsgStatus('queued');
+                    return;
+                  }
+                }
+
                 shareBill({
                   model: receiptModel,
+                  customerPhone: selectedCustomer?.customer.phone,
                   isDemo: organization?.isDemo ?? false,
-                })
-              }
+                });
+              }}
               className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch px-3 text-label text-ink"
             >
               <MessageCircle
@@ -437,9 +569,43 @@ export function BillPage() {
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span>{t('receipt.whatsapp')}</span>
+              <span>
+                {waMsgStatus ? t(`wa.msgStatus.${waMsgStatus}`) : t('receipt.whatsapp')}
+              </span>
             </button>
           </div>
+
+          {waMsgStatus && (
+            <div className="flex items-center justify-center gap-2 text-caption">
+              <span
+                className={`rounded-sm px-2 py-0.5 ${
+                  waMsgStatus === 'failed'
+                    ? 'bg-danger-soft text-danger'
+                    : waMsgStatus === 'delivered' || waMsgStatus === 'read'
+                      ? 'bg-success-soft text-success'
+                      : 'bg-accent-soft text-accent'
+                }`}
+                data-testid="wa-msg-status-chip"
+              >
+                {t(`wa.msgStatus.${waMsgStatus}`)}
+              </span>
+              {waMsgStatus === 'failed' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    shareBill({
+                      model: receiptModel,
+                      customerPhone: selectedCustomer?.customer.phone,
+                      isDemo: organization?.isDemo ?? false,
+                    })
+                  }
+                  className="text-accent underline"
+                >
+                  {t('wa.sendManually')}
+                </button>
+              )}
+            </div>
+          )}
 
           <Link
             to={`/b/${completedBundle.bill.publicToken}`}
@@ -453,6 +619,11 @@ export function BillPage() {
             type="button"
             onClick={() => {
               setCompletedBundle(null);
+              setSelectedCustomer(null);
+              setRedeemCoins(0);
+              setWaOutboxId(null);
+              setWaMsgStatus(null);
+              setOtpVerifiedToken(null);
               setStep('cart');
             }}
             className="inline-flex w-full items-center justify-center rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
@@ -864,6 +1035,75 @@ export function BillPage() {
               {t('bill.proceedPayment')}
             </button>
           </div>
+        </div>
+      )}
+
+      {otpModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-ink/40 flex items-end sm:items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <form
+            onSubmit={(e) => void handleVerifyRedeemOtp(e)}
+            className="w-full max-w-sm rounded-lg bg-surface p-4 space-y-3 shadow-sheet"
+          >
+            <h2 className="text-heading text-ink">{t('wa.otpTitle')}</h2>
+            <p className="text-label text-ink-2">{t('wa.otpHint')}</p>
+            {otpError && (
+              <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-caption text-danger">
+                {otpError}
+              </div>
+            )}
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              aria-label={t('wa.otpInputLabel')}
+              placeholder="123456"
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="w-full h-12 rounded-md border border-border bg-surface px-3 text-center font-mono text-title tracking-widest text-ink"
+            />
+            <div className="flex items-center justify-between text-caption">
+              <button
+                type="button"
+                disabled={otpResendSec > 0}
+                onClick={() => void startRedeemOtp()}
+                className="text-accent disabled:text-ink-2 min-h-touch"
+              >
+                {otpResendSec > 0
+                  ? t('wa.resendIn', { sec: otpResendSec })
+                  : t('wa.resendOtp')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpModalOpen(false);
+                  setApprovalOpen(true);
+                }}
+                className="text-ink-2 underline min-h-touch"
+              >
+                {t('wa.usePinFallback')}
+              </button>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setOtpModalOpen(false)}
+                className="flex-1 rounded-md border border-border bg-surface min-h-touch text-label text-ink"
+              >
+                {t('stock.cancel')}
+              </button>
+              <button
+                type="submit"
+                disabled={otpCode.length !== 6}
+                className="flex-1 rounded-md bg-ink min-h-touch text-label font-semibold text-on-ink disabled:opacity-50"
+              >
+                {t('wa.verifyOtp')}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

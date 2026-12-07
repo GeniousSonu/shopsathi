@@ -329,3 +329,4 @@ describe('SessionManager & OutboxWorker integration with FakeTransport', () => {
     expect(store.authCleared).toContain('sess-2');
   });
 });
+

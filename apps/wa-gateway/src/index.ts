@@ -98,3 +98,4 @@ main().catch((err) => {
   console.error('wa-gateway fatal error:', err instanceof Error ? err.message : 'unknown');
   process.exit(1);
 });
+

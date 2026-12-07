@@ -101,6 +101,9 @@ export const businessRepo = {
         | 'printerPaper'
         | 'allowNegativeStock'
         | 'roundOffEnabled'
+        | 'requirePinForRedeem'
+        | 'redeemVerification'
+        | 'verifyCustomerPhone'
       >
     >,
   ): Promise<void> {

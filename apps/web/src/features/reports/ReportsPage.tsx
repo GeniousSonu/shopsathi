@@ -4,6 +4,7 @@ import { Download, Printer } from 'lucide-react';
 import { formatINR, hasPermission, rupeesToPaise } from '@shopsathi/shared';
 import { useAuth } from '../auth/AuthContext';
 import { reportsRepo, type DashboardReport } from '../../data/repos/reportsRepo';
+import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';
 
 export function ReportsPage() {
   const { t, i18n } = useTranslation();
@@ -14,6 +15,8 @@ export function ReportsPage() {
   const [report, setReport] = useState<DashboardReport | null>(null);
   const [countedCash, setCountedCash] = useState('');
   const [dayCloseDiff, setDayCloseDiff] = useState<number | null>(null);
+  const [waView, setWaView] = useState<WaSessionView | null>(null);
+  const [waFailed24h, setWaFailed24h] = useState(0);
 
   const membership = session
     ? {
@@ -40,7 +43,11 @@ export function ReportsPage() {
 
   useEffect(() => {
     void load();
-  }, [load]);
+    if (session?.role === 'owner') {
+      void whatsappRepo.getSessionStatus(session.orgId, true).then(setWaView);
+      void whatsappRepo.getDashboardStats(session.orgId).then((s) => setWaFailed24h(s.failedLast24h));
+    }
+  }, [load, session]);
 
   const handleDayClose = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,6 +106,21 @@ export function ReportsPage() {
           </div>
         )}
       </div>
+
+      {session?.role === 'owner' && waView && (
+        <div className="rounded-md border border-border bg-surface p-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-label text-ink">{t('wa.dashboardHealthTitle')}</p>
+            <p className="text-caption text-ink-2">
+              {waView.gatewayOnline ? t('wa.gatewayOnline') : t('wa.status.gatewayOffline')} ·{' '}
+              {waView.status}
+            </p>
+          </div>
+          <span className="rounded-sm bg-surface-2 px-2.5 py-1 text-caption text-ink tabular-nums">
+            {t('wa.failedCount24h', { count: waFailed24h })}
+          </span>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2 print:hidden">
         {([1, 7, 30] as const).map((d) => (

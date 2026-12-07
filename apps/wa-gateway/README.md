@@ -25,3 +25,4 @@ Outbound-only Node.js 20+ (ESM) service that connects to Supabase and WhatsApp v
    cd apps/wa-gateway && docker compose up -d
    ```
 3. No inbound ports are required. Optional local-only health check: set `HEALTH_PORT=8787` (binds strictly to `127.0.0.1`).
+

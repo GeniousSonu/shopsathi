@@ -38,3 +38,4 @@ export function decryptAuthValue(payload: string, keyBase64: string): string {
 export function hmacSha256Hex(secret: string, value: string): string {
   return crypto.createHmac('sha256', secret).update(value).digest('hex');
 }
+

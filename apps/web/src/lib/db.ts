@@ -38,6 +38,8 @@ export interface LocalBusiness {
   allowNegativeStock: boolean;
   roundOffEnabled: boolean;
   requirePinForRedeem: boolean;
+  redeemVerification?: 'off' | 'manager_pin' | 'whatsapp_otp';
+  verifyCustomerPhone?: boolean;
   coinOverride: Partial<CoinRules> | null;
   createdAt: string;
   updatedAt: string;
@@ -149,6 +151,7 @@ export interface LocalCustomer {
   name: string;
   whatsappOk: boolean;
   consentAt: string | null;
+  verifiedAt?: string | null;
   notes: string;
   anonymizedAt: string | null;
   createdAt: string;

@@ -179,10 +179,10 @@ Current milestone: **Complete (M0-M15)**
 - [x] Outbox claim/send worker with caps, jitter, retries, status updates, opt-out handling
 - [x] Heartbeat + circuit breaker + kill switch
 - [x] Edge Functions: request/verify OTP, owner recovery, link/unlink RPCs
-- [ ] App: Settings > WhatsApp, Done screen statuses, OTP redemption UI, customer detail, dashboard card
-- [ ] Offline behavior and fallbacks verified
+- [x] App: Settings > WhatsApp, Done screen statuses, OTP redemption UI, customer detail, dashboard card
+- [x] Offline behavior and fallbacks verified
 - [x] Docker/compose/systemd + README + `.env.example`
-- [ ] Full verification and push
+- [x] Full verification and push
 
 ---
 

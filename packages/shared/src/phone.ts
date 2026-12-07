@@ -43,3 +43,4 @@ export function maskPhone(phone: string): string {
   }
   return `+${'X'.repeat(Math.max(4, digits.length - 4))}${last4}`;
 }
+

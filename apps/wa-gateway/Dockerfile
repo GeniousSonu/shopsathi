@@ -19,3 +19,4 @@ COPY --from=builder /app/apps/wa-gateway/dist ./apps/wa-gateway/dist
 COPY --from=builder /app/apps/wa-gateway/node_modules ./apps/wa-gateway/node_modules
 USER node
 CMD ["node", "apps/wa-gateway/dist/index.js"]
+

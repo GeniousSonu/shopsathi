@@ -53,3 +53,13 @@ Scope: Milestones **M0 through M15** (v1 complete codebase)
   3. Test camera barcode scanning & Web Bluetooth 58mm thermal printing on uncle's Android phone.
   4. Native speaker review of `hi.json`, `bn.json`, `or.json`.
   5. GitHub push (`git push -u origin main`) with `GeniousSonu` credentials if `sahinur-islam` lacks repo write access.
+
+
+## M16 Addendum — WhatsApp Automation & OTP (`@whiskeysockets/baileys@7.1.1`)
+
+- **Architecture:** `apps/wa-gateway` (outbound-only Node 22 ESM service behind `WhatsAppTransport`), Supabase `wa_outbox` + `wa_sessions` + encrypted `wa_auth_state` (`AES-256-GCM`), Edge Functions `wa-otp-request`, `wa-otp-verify`, `owner-recovery-otp`, and PWA UI (`Settings > WhatsApp`, Done screen status chips, OTP redemption with automatic Manager PIN fallback, Customer detail status history, Owner dashboard health card).
+- **Safety Limits & Risks:**
+  - Uses unofficial `@whiskeysockets/baileys@7.1.1` (reverse-engineered; ban risk if abused; always use a dedicated shop SIM).
+  - First 7 days warm-up cap: 50/day; steady-state caps: 60/hr, 300/day, campaigns 50/day (OFF by default, max 1/customer/week), 2–6s random send delay, circuit breaker pauses after 5 consecutive failures, instant kill switch, opt-out keywords (`STOP`, `BAND`, `बंद`, `থামুন`, `ବନ୍ଦ`) respected automatically.
+  - Graceful fallback: whenever offline, gateway heartbeat is stale (>2 min), or number is not on WhatsApp, billing falls back to manual `wa.me` links and redemption falls back to Manager PIN.
+- **Manual Steps:** See `docs/MANUAL_STEPS.md` Section 9 (generate `WA_AUTH_ENC_KEY` & `OTP_HMAC_SECRET`, run `apps/wa-gateway` via Docker/systemd, link shop number via pairing code, test real OTP delivery).

@@ -168,3 +168,4 @@ export function nextCircuitBreakerState(
     shouldPause: next >= CIRCUIT_BREAKER_THRESHOLD,
   };
 }
+

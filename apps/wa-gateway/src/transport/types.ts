@@ -27,3 +27,4 @@ export interface WhatsAppTransport {
   isConnected(): boolean;
   onEvent(handler: (event: TransportEvent) => void | Promise<void>): () => void;
 }
+

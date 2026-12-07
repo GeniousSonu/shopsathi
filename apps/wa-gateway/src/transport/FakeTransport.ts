@@ -15,7 +15,7 @@ export class FakeTransport implements WhatsAppTransport {
   public pairingCode = '12345678';
   private msgSeq = 0;
 
-  async connect(_sessionId: string): Promise<void> {
+  async connect(): Promise<void> {
     await this.emit({ type: 'connection', state: 'connecting' });
   }
 
@@ -24,7 +24,7 @@ export class FakeTransport implements WhatsAppTransport {
     await this.emit({ type: 'connection', state: 'close' });
   }
 
-  async requestPairingCode(_phoneDigits: string): Promise<string> {
+  async requestPairingCode(): Promise<string> {
     return this.pairingCode;
   }
 

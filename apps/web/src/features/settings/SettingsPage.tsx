@@ -4,6 +4,7 @@ import { Check, Download } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { businessRepo } from '../../data/repos/businessRepo';
 import { db } from '../../lib/db';
+import { WhatsAppSettingsCard } from './WhatsAppSettingsCard';
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -172,6 +173,8 @@ export function SettingsPage() {
 
         <p className="text-caption text-ink-2">{t('settings.privacyNotice')}</p>
       </div>
+
+      <WhatsAppSettingsCard />
     </section>
   );
 }

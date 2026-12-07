@@ -87,4 +87,5 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 
 Format: date, who, what was done, what is next, anything the next agent must know.
 
+- 2026-12-07 | antigravity | Done: M16 WhatsApp automation & OTP (Baileys 7.1.1 gateway, encrypted auth state, OTP Edge Functions, PWA UI, fallbacks, RLS/unit/E2E tests). | Next: Deploy apps/wa-gateway & link shop phone per docs/MANUAL_STEPS.md. | Notes: All automated tests pass without a real WhatsApp account via FakeTransport.
 - 2026-12-07 | antigravity | Done: M0 monorepo, shared money/coin logic + tests, Vite PWA shell, i18n (en/hi/bn/or), ESLint/Prettier/Vitest/Playwright/CI. | Next: Align DESIGN.md tokens & self-hosted fonts, add MANUAL_STEPS.md, then execute M1-M15. | Notes: Docker available for local Postgres RLS testing.

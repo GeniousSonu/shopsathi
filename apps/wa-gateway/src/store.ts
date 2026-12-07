@@ -287,3 +287,4 @@ export class SupabaseGatewayStore implements GatewayStore {
     );
   }
 }
+

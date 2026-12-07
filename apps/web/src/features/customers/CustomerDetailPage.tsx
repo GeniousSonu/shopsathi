@@ -5,6 +5,7 @@ import { Coins, MessageCircle, Trash2 } from 'lucide-react';
 import { formatINR, hasPermission, rupeesToPaise } from '@shopsathi/shared';
 import { useAuth } from '../auth/AuthContext';
 import { customerRepo, type CustomerSummary } from '../../data/repos/customerRepo';
+import { whatsappRepo, type WaMessageLogItem } from '../../data/repos/whatsappRepo';
 
 export function CustomerDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,6 +18,7 @@ export function CustomerDetailPage() {
   const [coinNote, setCoinNote] = useState('');
   const [payAmount, setPayAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [waLogs, setWaLogs] = useState<WaMessageLogItem[]>([]);
 
   const membership = session
     ? {
@@ -33,6 +35,10 @@ export function CustomerDetailPage() {
     if (!session || !id) return;
     const data = await customerRepo.getCustomerSummary(session.orgId, id);
     setSummary(data);
+    if (data?.customer.phone) {
+      const logs = await whatsappRepo.listMessageLogs(session.orgId, data.customer.phone);
+      setWaLogs(logs);
+    }
   }, [session, id]);
 
   useEffect(() => {
@@ -117,7 +123,17 @@ export function CustomerDetailPage() {
     <section className="mx-auto max-w-[560px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-2">
         <h1 className="text-title text-ink">{summary.customer.name || summary.customer.phone}</h1>
-        <p className="text-label text-ink-2 tabular-nums">{summary.customer.phone}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-label text-ink-2 tabular-nums">{summary.customer.phone}</p>
+          {summary.customer.verifiedAt && (
+            <span className="rounded-sm bg-success-soft px-2 py-0.5 text-caption text-success">
+              {t('wa.verifiedBadge')}
+            </span>
+          )}
+          <span className="rounded-sm bg-surface-2 px-2 py-0.5 text-caption text-ink-2">
+            {summary.customer.whatsappOk ? t('wa.consentYes') : t('wa.consentNo')}
+          </span>
+        </div>
 
         <div className="grid grid-cols-2 gap-3 pt-2">
           <div className="rounded-md bg-accent-soft p-3">
@@ -178,6 +194,20 @@ export function CustomerDetailPage() {
               <span>{t('customers.sendReminder')}</span>
             </button>
           )}
+        </div>
+      )}
+
+      {waLogs.length > 0 && (
+        <div className="rounded-md border border-border bg-surface p-4 space-y-2">
+          <h2 className="text-heading text-ink">{t('wa.messageHistory')}</h2>
+          <ul className="divide-y divide-border">
+            {waLogs.map((log) => (
+              <li key={log.id} className="py-2 flex items-center justify-between text-caption">
+                <span className="text-ink">{log.kind}</span>
+                <span className="text-ink-2">{log.status}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

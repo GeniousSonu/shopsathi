@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { KeyRound, Store, UserCheck } from 'lucide-react';
 import { authRepo } from '../../data/repos/authRepo';
+import { whatsappRepo } from '../../data/repos/whatsappRepo';
 import { useAuth } from './AuthContext';
 
 const ownerLoginSchema = z.object({
@@ -23,11 +24,16 @@ type OwnerLoginForm = z.infer<typeof ownerLoginSchema>;
 type StaffLoginForm = z.infer<typeof staffLoginSchema>;
 
 export function LoginPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { refreshSession } = useAuth();
   const [mode, setMode] = useState<'owner' | 'staff'>('owner');
   const [serverError, setServerError] = useState<string | null>(null);
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [recUsername, setRecUsername] = useState('');
+  const [recCode, setRecCode] = useState('');
+  const [recPassword, setRecPassword] = useState('');
+  const [recMessage, setRecMessage] = useState<string | null>(null);
 
   const ownerForm = useForm<OwnerLoginForm>({
     resolver: zodResolver(ownerLoginSchema),
@@ -154,6 +160,19 @@ export function LoginPage() {
               <UserCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               <span>{t('auth.signIn')}</span>
             </button>
+
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setRecoveryOpen((v) => !v);
+                  setRecMessage(null);
+                }}
+                className="text-label text-accent min-h-touch"
+              >
+                {t('wa.forgotPassword')}
+              </button>
+            </div>
           </form>
         ) : (
           <form onSubmit={staffForm.handleSubmit(onStaffSubmit)} className="space-y-3" noValidate>
@@ -226,6 +245,66 @@ export function LoginPage() {
           </Link>
         </div>
       </div>
+
+      {recoveryOpen && mode === 'owner' && (
+        <div className="rounded-md border border-border bg-surface p-4 space-y-3">
+          <h2 className="text-heading text-ink">{t('wa.recoveryTitle')}</h2>
+          <p className="text-caption text-ink-2">{t('wa.recoveryHint')}</p>
+          {recMessage && (
+            <div className="rounded-sm bg-surface-2 px-3 py-2 text-caption text-ink">
+              {recMessage}
+            </div>
+          )}
+          <input
+            type="text"
+            placeholder={t('auth.username')}
+            value={recUsername}
+            onChange={(e) => setRecUsername(e.target.value)}
+            className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+          />
+          <button
+            type="button"
+            onClick={async () => {
+              const lang = (['en', 'hi', 'bn', 'or'].includes(i18n.language) ? i18n.language : 'en') as 'en' | 'hi' | 'bn' | 'or';
+              try {
+                const res = await whatsappRepo.requestOwnerRecoveryOtp(recUsername, lang);
+                setRecMessage(res.message);
+              } catch {
+                setRecMessage(t('wa.recoveryGenericSent'));
+              }
+            }}
+            className="inline-flex w-full items-center justify-center rounded-md border border-border bg-surface min-h-touch text-label text-ink"
+          >
+            {t('wa.sendRecoveryOtp')}
+          </button>
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            placeholder={t('wa.otpInputLabel')}
+            value={recCode}
+            onChange={(e) => setRecCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+          />
+          <input
+            type="password"
+            placeholder={t('wa.newPassword')}
+            value={recPassword}
+            onChange={(e) => setRecPassword(e.target.value)}
+            className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+          />
+          <button
+            type="button"
+            onClick={async () => {
+              const res = await whatsappRepo.resetOwnerPasswordWithOtp(recUsername, recCode, recPassword);
+              setRecMessage(res.ok ? t('wa.passwordResetDone') : (res.error ?? t('wa.otpInvalid')));
+            }}
+            className="inline-flex w-full items-center justify-center rounded-md bg-ink min-h-touch text-label font-semibold text-on-ink"
+          >
+            {t('wa.resetPassword')}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

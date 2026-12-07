@@ -129,3 +129,12 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
 - `pnpm test:e2e`: 11/11 Playwright E2E specs PASS
 - Audits (`console.log`, `.env`, licenses, `DESIGN.md` tokens): PASS
 - Report written to `docs/FINAL_REPORT.md`.
+
+## Milestone M16 — WhatsApp Automation & OTP (Baileys)
+- **Built:**
+  - Migration `20261207000004_m16_whatsapp_otp.sql` (`wa_sessions`, `wa_auth_state`, `wa_outbox`, `wa_otps`, `wa_optouts`, `wa_gateway_heartbeat`, `wa_message_log`, `wa_jid_cache`, `claim_wa_outbox`, `request_wa_link`, `unlink_wa_session`, `toggle_wa_kill_switch`, `update_wa_session_settings`, `get_wa_session_status`) applied to local Postgres and live Supabase (`lbjmacztqjsubvqxkont`).
+  - `packages/shared`: `phone.ts`, `otp.ts`, `waSafety.ts`, `waTemplates.ts` (en/hi/bn/or, marked `needs native review`), 12 new unit tests.
+  - `apps/wa-gateway`: Node 22 ESM service with pinned `@whiskeysockets/baileys@7.1.1`, `WhatsAppTransport` interface, `BaileysTransport` (v7 LID/PN + `makeCacheableSignalKeyStore` + `requestPairingCode` + `getMessage`), `FakeTransport`, AES-256-GCM Postgres auth state, `SessionManager`, `OutboxWorker` (jitter, caps, warm-up, circuit breaker, opt-out handling), 30s heartbeat, graceful `SIGTERM` shutdown, Dockerfile/compose/systemd.
+  - Supabase Edge Functions: `wa-otp-request`, `wa-otp-verify`, `owner-recovery-otp` deployed and active.
+  - `apps/web`: `whatsappRepo`, `WhatsAppSettingsCard`, `BillPage` Done status chips + OTP redemption UI with automatic Manager PIN fallback, `CustomerDetailPage` badges & status history, `ReportsPage` gateway health card, `LoginPage` owner password recovery, 100% i18n coverage (376 keys across en/hi/bn/or), Playwright E2E tests (`m16-whatsapp-otp.spec.ts`).
+- **Gaps / Manual:** Real WhatsApp number pairing and live OTP phone delivery require deploying `apps/wa-gateway` with secrets (`docs/MANUAL_STEPS.md` §9).
