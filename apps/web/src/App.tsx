@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
 import { SignupPage } from './features/auth/SignupPage';
 import { OnboardingPage } from './features/auth/OnboardingPage';
+import { SyncStatusPage } from './features/sync/SyncStatusPage';
 import { HomePage } from './pages/HomePage';
 import { OfflinePage } from './pages/OfflinePage';
 
@@ -84,6 +85,10 @@ function AppRoutes() {
               <Navigate to={session ? '/bill' : '/login'} replace />
             )
           }
+        />
+        <Route
+          path="/sync"
+          element={session ? <SyncStatusPage /> : <Navigate to="/login" replace />}
         />
         <Route path="/" element={<HomePage />} />
         <Route path="*" element={<Navigate to={session ? '/bill' : '/'} replace />} />

@@ -101,5 +101,17 @@
     "itemsReady": "Items & stock screen coming in M3-M4.",
     "customersReady": "Customers & coins screen coming in M7.",
     "moreReady": "Reports, staff & settings coming in M9-M11."
+  },
+  "sync": {
+    "title": "Sync status",
+    "synced": "Synced",
+    "syncing": "Syncing...",
+    "offlinePending": "Offline ({{count}})",
+    "pendingCount": "Pending items to sync: {{count}}",
+    "syncNow": "Sync now",
+    "localOnlyNote": "Running in local-only mode (cloud sync not configured).",
+    "needsAttention": "Needs attention",
+    "allClear": "No sync errors.",
+    "retry": "Retry"
   }
 }

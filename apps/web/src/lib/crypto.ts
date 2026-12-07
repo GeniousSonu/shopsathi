@@ -44,4 +44,3 @@ export function generateRecoveryCodes(count = 10): string[] {
   }
   return codes;
 }
-

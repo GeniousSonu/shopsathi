@@ -45,4 +45,3 @@ describe('authRepo M1', () => {
     ).rejects.toThrow('auth.errors.accountLocked');
   });
 });
-

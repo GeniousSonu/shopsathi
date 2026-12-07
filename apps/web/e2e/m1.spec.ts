@@ -50,4 +50,3 @@ test('M1: Owner signup, recovery codes, onboarding, logout, and login failure/su
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText(/Billing screen ready/)).toBeVisible();
 });
-

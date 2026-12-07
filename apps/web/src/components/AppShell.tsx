@@ -1,15 +1,25 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { LogOut, MoreHorizontal, Package, ReceiptText, Users } from 'lucide-react';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useAuth } from '../features/auth/AuthContext';
+import { db } from '../lib/db';
+import { requestPersistentStorage } from '../data/sync/syncEngine';
 
 export function AppShell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isOnline = useOnlineStatus();
   const { session, business, logout } = useAuth();
+  const pendingCount =
+    useLiveQuery(() => db.outbox.where('status').equals('pending').count(), []) ?? 0;
+
+  useEffect(() => {
+    void requestPersistentStorage();
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -36,19 +46,32 @@ export function AppShell() {
             <span className="text-heading text-ink truncate">
               {business?.name ?? t('app.name')}
             </span>
-            <span
+            <Link
+              to={session ? '/sync' : '/offline'}
               className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-sm px-2 text-caption font-medium ${
-                isOnline ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'
+                isOnline && pendingCount === 0
+                  ? 'bg-success-soft text-success'
+                  : 'bg-warning-soft text-warning'
               }`}
               role="status"
               aria-live="polite"
             >
               <span
-                className={`h-2 w-2 rounded-full ${isOnline ? 'bg-success' : 'bg-warning'}`}
+                className={`h-2 w-2 rounded-full ${
+                  isOnline && pendingCount === 0 ? 'bg-success' : 'bg-warning'
+                }`}
                 aria-hidden="true"
               />
-              <span>{isOnline ? t('status.online') : t('status.offline')}</span>
-            </span>
+              <span>
+                {!isOnline
+                  ? pendingCount > 0
+                    ? t('sync.offlinePending', { count: pendingCount })
+                    : t('status.offline')
+                  : pendingCount > 0
+                    ? t('sync.offlinePending', { count: pendingCount })
+                    : t('sync.synced')}
+              </span>
+            </Link>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -113,4 +136,3 @@ export function AppShell() {
     </div>
   );
 }
-

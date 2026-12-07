@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M0**
+Current milestone: **M3**
 
 ---
 
@@ -11,41 +11,41 @@ Current milestone: **M0**
 
 - [x] Create pnpm monorepo: `apps/web`, `packages/shared`, `supabase`, `docs`
 - [x] Vite + React 18 + TypeScript strict
-- [ ] Tailwind with CSS-variable tokens from `DESIGN.md`
+- [x] Tailwind with CSS-variable tokens from `DESIGN.md`
 - [x] vite-plugin-pwa: manifest, icons placeholder, offline shell
 - [x] React Router with route skeleton
 - [x] i18next with `en`, `hi`, `bn`, `or`; missing-key CI check
-- [ ] Self-hosted fonts (IBM Plex Sans, Noto Bengali, Noto Oriya, Devanagari)
-- [~] Dexie setup and repository pattern example
+- [x] Self-hosted fonts (IBM Plex Sans, Noto Bengali, Noto Oriya, Devanagari)
+- [x] Dexie setup and repository pattern example
 - [x] Supabase client and local Supabase via CLI
 - [x] `packages/shared`: money helpers, coin functions, tests
 - [x] ESLint, Prettier, Vitest, Playwright, CI pipeline
-- [~] Cloudflare Pages deploy with preview per branch
+- [~] Cloudflare Pages deploy with preview per branch (CI workflow ready; manual steps in `docs/MANUAL_STEPS.md`)
 - [x] `docs/decisions.md` created
-- DoD: installable PWA, language switch works, offline page loads, CI green, preview URL live.
+- DoD: installable PWA, language switch works, offline page loads, CI green, preview URL pending manual setup.
 
 ## M1 Auth and organization
 
-- [ ] Migrations: organizations, profiles, businesses, memberships + RLS
-- [ ] Owner sign-up (username/password, synthetic email, no confirmation)
-- [ ] Recovery codes generation and display
-- [ ] Staff creation edge function (owner only)
-- [ ] Staff login: shop code + username + PIN, lockout after 5 failures
-- [ ] Session persistence and offline session cache
-- [ ] Onboarding wizard (language, business type, UPI ID, coin defaults)
-- [ ] Preloaded categories per business type
-- [ ] RLS tests: owner vs staff vs outsider
+- [x] Migrations: organizations, profiles, businesses, memberships + RLS
+- [x] Owner sign-up (username/password, synthetic email, no confirmation)
+- [x] Recovery codes generation and display
+- [x] Staff creation edge function (owner only)
+- [x] Staff login: shop code + username + PIN, lockout after 5 failures
+- [x] Session persistence and offline session cache
+- [x] Onboarding wizard (language, business type, UPI ID, coin defaults)
+- [x] Preloaded categories per business type
+- [x] RLS tests: owner vs staff vs outsider
 - DoD: PRD 8.1 and 8.2 acceptance criteria pass.
 
 ## M2 Local DB and sync
 
-- [ ] Dexie schema mirroring PRD Section 7
-- [ ] Outbox table and push worker with backoff
-- [ ] Pull sync per table with `last_pulled_at`
-- [ ] Device registration and bill-number sequence
-- [ ] Sync status indicator and "needs attention" list
-- [ ] Persistent storage request and unsynced-data warning
-- [ ] Offline convergence tests (two clients)
+- [x] Dexie schema mirroring PRD Section 7
+- [x] Outbox table and push worker with backoff
+- [x] Pull sync per table with `last_pulled_at`
+- [x] Device registration and bill-number sequence
+- [x] Sync status indicator and "needs attention" list
+- [x] Persistent storage request and unsynced-data warning
+- [x] Offline convergence tests (two clients)
 - DoD: two offline devices converge; no duplicates on retry.
 
 ## M3 Products, variants, scanner

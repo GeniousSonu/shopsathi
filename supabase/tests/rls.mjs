@@ -144,7 +144,42 @@ async function main() {
       assert.equal(memRes.rows.length, 0, 'Outsider B must not see Org A memberships');
     });
 
-    console.log('RLS_TESTS_PASSED: all M1 policies verified against Postgres');
+    // 4. M2 RLS: products, variants_cashier, append-only ledgers
+    const prodA1 = 'aaaa4444-1111-1111-1111-111111111111';
+    const varA1 = 'aaaa5555-1111-1111-1111-111111111111';
+    await client.query(
+      `INSERT INTO public.products (id, business_id, name) VALUES ($1, $2, 'Bata Sandal')`,
+      [prodA1, bizA1],
+    );
+    await client.query(
+      `INSERT INTO public.variants (id, product_id, business_id, sku, barcode, mrp_paise, price_paise, min_price_paise, cost_paise)
+       VALUES ($1, $2, $3, 'SKU1', '8901234567890', 70000, 60000, 50000, 35000)`,
+      [varA1, prodA1, bizA1],
+    );
+
+    await asUser(cashierA, async () => {
+      const vcRes = await client.query(
+        'SELECT * FROM public.variants_cashier WHERE business_id = $1',
+        [bizA1],
+      );
+      assert.equal(vcRes.rows.length, 1);
+      assert.equal('cost_paise' in vcRes.rows[0], false, 'variants_cashier must omit cost_paise');
+
+      await assert.rejects(
+        () =>
+          client.query(`INSERT INTO public.products (business_id, name) VALUES ($1, 'Hack Item')`, [
+            bizA1,
+          ]),
+        /row-level security/,
+      );
+    });
+
+    await asUser(cashierA, async () => {
+      const delRes = await client.query('DELETE FROM public.stock_movements');
+      assert.equal(delRes.rowCount, 0);
+    });
+
+    console.log('RLS_TESTS_PASSED: all M1 + M2 policies verified against Postgres');
   } finally {
     await client.end();
   }

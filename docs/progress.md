@@ -14,6 +14,14 @@ Status: Complete (local verification green; Cloudflare Pages preview deploys on 
 ## M1 — Auth and organization
 
 Status: Complete
+
 - **Plan:** Add SQL migrations + RLS for organizations, profiles, businesses, memberships, categories, staff_pin_auth, recovery_codes; Edge Functions for owner-signup, staff-create, staff-login (with 5-attempt lockout), recovery-codes; AuthContext + Login/Signup/Onboarding UI with 4-language i18n; Postgres RLS + Vitest + Playwright tests.
 - **Built:** `20261207000001_m1_auth_org.sql`, 4 Edge Functions, `packages/shared/src/permissions.ts` & `categories.ts`, `authRepo.ts`, `LoginPage.tsx`, `SignupPage.tsx`, `OnboardingPage.tsx`, `AppShell.tsx`.
 - **Tests:** 16 shared unit tests, 2 web unit tests (`fake-indexeddb`), real Postgres RLS test (`pnpm test:rls`), Playwright `m1.spec.ts` passed.
+
+## M2 — Local DB and sync
+
+Status: Complete
+- **Plan:** Expand SQL schema (`20261207000002_m2_full_schema.sql`) and Dexie schema to full PRD 7; build UUIDv7 & offline bill-number generator; implement outbox, push/pull sync engine with backoff and needs-attention handling, persistent storage request, and two-client convergence tests.
+- **Built:** `20261207000002_m2_full_schema.sql` (all 12 domain tables + `variants_cashier` view + RLS), `packages/shared/src/ids.ts`, `apps/web/src/lib/db.ts` v3, `syncEngine.ts`, `supabaseTransport.ts`, `SyncStatusPage.tsx`, `AppShell.tsx` live sync badge.
+- **Tests:** 18 shared unit tests, 4 web unit tests (including 2-client offline convergence & retry/error handling), Postgres RLS (`pnpm test:rls`), Playwright `m0` + `m1` passed.
