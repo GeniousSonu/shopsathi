@@ -49,4 +49,3 @@ test('M3: Add product with barcode, search offline, bulk-add size, and block dup
   await page.getByLabel('Search name, brand, size, barcode...').fill('8901111111112');
   await expect(page.getByText('Bata Comfit Sandal')).toHaveCount(1);
 });
-

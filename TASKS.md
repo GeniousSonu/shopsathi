@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M4**
+Current milestone: **M5**
 
 ---
 
@@ -62,11 +62,11 @@ Current milestone: **M4**
 
 ## M4 Stock
 
-- [ ] Stock movements and derived on-hand
-- [ ] Add stock, adjust, damage flows
-- [ ] Opening stock CSV import with template
-- [ ] Low-stock alerts
-- [ ] Stock count mode
+- [x] Stock movements and derived on-hand
+- [x] Add stock, adjust, damage flows
+- [x] Opening stock CSV import with template
+- [x] Low-stock alerts
+- [x] Stock count mode
 - DoD: on-hand equals sum of movements in tests.
 
 ## M5 Billing

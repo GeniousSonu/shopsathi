@@ -161,5 +161,29 @@
     "permissionHelp": "बारकोड स्कैन करने के लिए Chrome सेटिंग्स में कैमरा अनुमति दें, या नीचे कोड लिखें।",
     "unavailableTitle": "कैमरा उपलब्ध नहीं है",
     "unavailableHelp": "जारी रखने के लिए नीचे बारकोड लिखें।"
+  },
+  "stock": {
+    "title": "स्टॉक",
+    "lowStockOnly": "कम स्टॉक",
+    "countMode": "स्टॉक गिनती",
+    "exitCount": "गिनती बंद करें",
+    "csvTemplate": "CSV टेम्पलेट",
+    "csvImport": "CSV इम्पोर्ट",
+    "csvResult": "{{applied}} पंक्तियां जोड़ी गईं ({{skipped}} छोड़ी गईं)",
+    "qty": "मात्रा",
+    "note": "कारण / नोट",
+    "apply": "लागू करें",
+    "cancel": "रद्द करें",
+    "expected": "अनुमानित: {{qty}}",
+    "countedFor": "{{name}} की गिनी गई मात्रा",
+    "applyCount": "स्टॉक गिनती सेव करें",
+    "reasons": {
+      "opening": "शुरुआती स्टॉक",
+      "purchase": "स्टॉक जोड़ें",
+      "sale": "बिक्री",
+      "return": "वापसी",
+      "adjust": "सुधार",
+      "damage": "खराब / क्षतिग्रस्त"
+    }
   }
 }

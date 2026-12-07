@@ -161,5 +161,29 @@
     "permissionHelp": "বারকোড স্ক্যান করতে Chrome সেটিংস থেকে ক্যামেরার অনুমতি দিন, অথবা নিচে কোড লিখুন।",
     "unavailableTitle": "ক্যামেরা পাওয়া যাচ্ছে না",
     "unavailableHelp": "চালিয়ে যেতে নিচে বারকোড লিখুন।"
+  },
+  "stock": {
+    "title": "স্টক",
+    "lowStockOnly": "কম স্টক",
+    "countMode": "স্টক গণনা",
+    "exitCount": "গণনা শেষ",
+    "csvTemplate": "CSV টেমপ্লেট",
+    "csvImport": "CSV ইম্পোর্ট",
+    "csvResult": "{{applied}} সারি যোগ হয়েছে ({{skipped}} বাদ)",
+    "qty": "পরিমাণ",
+    "note": "কারণ / নোট",
+    "apply": "প্রয়োগ করুন",
+    "cancel": "বাতিল",
+    "expected": "আশা: {{qty}}",
+    "countedFor": "{{name}}-এর গণনা পরিমাণ",
+    "applyCount": "স্টক গণনা সেভ করুন",
+    "reasons": {
+      "opening": "প্রারম্ভিক স্টক",
+      "purchase": "স্টক যোগ",
+      "sale": "বিক্রি",
+      "return": "ফেরত",
+      "adjust": "সমন্বয়",
+      "damage": "নষ্ট / ক্ষতি"
+    }
   }
 }

@@ -30,5 +30,12 @@ Status: Complete
 ## M3 — Products, variants, scanner
 
 Status: Complete (real-phone camera check in `docs/MANUAL_STEPS.md`)
+
 - **Plan:** Build `catalogRepo.ts` with categories CRUD, duplicate barcode protection, cashier `costPaise` stripping, and opening stock movements; build lazy-loaded `scanner.ts` (`BarcodeDetector` + `@zxing/browser`) and `imageCompress.ts` (<=100 KB); build `ItemsPage`, `ProductFormPage` (bulk-add sizes), and `BarcodeScannerModal` with 4-language i18n.
 - **Tests:** `catalogRepo.test.ts` (duplicate barcode guard + cashier cost omission), Playwright `m3.spec.ts`, `pnpm check:i18n`, `pnpm build` (initial JS `187.46 kB` gzipped).
+
+## M4 — Stock
+
+Status: Complete
+- **Plan:** Build `stockRepo.ts` (append-only `stock_movements`, derived on-hand, stock count adjustments, CSV import with template); build `StockPage.tsx` (low-stock filter, purchase/damage flows, CSV import/template, stock count mode) with 4-language i18n.
+- **Tests:** `stockRepo.test.ts` (sum of movements across opening, purchase, damage, stock count, CSV import), full quality gate + E2E passed.

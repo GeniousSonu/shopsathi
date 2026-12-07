@@ -76,6 +76,13 @@ export function ItemsPage() {
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-title text-ink">{t('items.title')}</h1>
         <div className="flex items-center gap-2">
+          <Link
+            to="/stock"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink"
+          >
+            <span>{t('stock.title')}</span>
+          </Link>
+
           <button
             type="button"
             onClick={() => setScannerOpen(true)}

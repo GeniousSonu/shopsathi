@@ -161,5 +161,29 @@
     "permissionHelp": "ବାରକୋଡ୍ ସ୍କାନ୍ କରିବାକୁ Chrome ସେଟିଂସରେ କ୍ୟାମେରା ଅନୁମତି ଦିଅନ୍ତୁ, କିମ୍ବା ତଳେ କୋଡ୍ ଲେଖନ୍ତୁ।",
     "unavailableTitle": "କ୍ୟାମେରା ଉପଲବ୍ଧ ନାହିଁ",
     "unavailableHelp": "ଜାରି ରଖିବାକୁ ତଳେ ବାରକୋଡ୍ ଲେଖନ୍ତୁ।"
+  },
+  "stock": {
+    "title": "ଷ୍ଟକ୍",
+    "lowStockOnly": "କମ୍ ଷ୍ଟକ୍",
+    "countMode": "ଷ୍ଟକ୍ ଗଣନା",
+    "exitCount": "ଗଣନା ବନ୍ଦ",
+    "csvTemplate": "CSV ଟେମ୍ପଲେଟ୍",
+    "csvImport": "CSV ଇମ୍ପୋର୍ଟ",
+    "csvResult": "{{applied}} ଧାଡ଼ି ଯୋଡ଼ାଗଲା ({{skipped}} ଛଡ଼ାଗଲା)",
+    "qty": "ପରିମାଣ",
+    "note": "କାରଣ / ନୋଟ୍",
+    "apply": "ପ୍ରୟୋଗ କରନ୍ତୁ",
+    "cancel": "ବାତିଲ୍",
+    "expected": "ଅନୁମାନ: {{qty}}",
+    "countedFor": "{{name}} ର ଗଣନା ପରିମାଣ",
+    "applyCount": "ଷ୍ଟକ୍ ଗଣନା ସେଭ୍ କରନ୍ତୁ",
+    "reasons": {
+      "opening": "ଆରମ୍ଭ ଷ୍ଟକ୍",
+      "purchase": "ଷ୍ଟକ୍ ଯୋଡ଼ନ୍ତୁ",
+      "sale": "ବିକ୍ରୟ",
+      "return": "ଫେରସ୍ତ",
+      "adjust": "ସଂଶୋଧନ",
+      "damage": "ନଷ୍ଟ"
+    }
   }
 }

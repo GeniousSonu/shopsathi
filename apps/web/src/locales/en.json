@@ -161,5 +161,29 @@
     "permissionHelp": "Allow camera access in Chrome settings to scan barcodes, or type the code below.",
     "unavailableTitle": "Camera unavailable",
     "unavailableHelp": "Type the barcode below to continue."
+  },
+  "stock": {
+    "title": "Stock",
+    "lowStockOnly": "Low stock",
+    "countMode": "Stock count",
+    "exitCount": "Exit count",
+    "csvTemplate": "CSV template",
+    "csvImport": "Import CSV",
+    "csvResult": "Imported {{applied}} rows ({{skipped}} skipped)",
+    "qty": "Quantity",
+    "note": "Reason / note",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "expected": "Exp: {{qty}}",
+    "countedFor": "Counted quantity for {{name}}",
+    "applyCount": "Save stock count adjustments",
+    "reasons": {
+      "opening": "Opening stock",
+      "purchase": "Add stock",
+      "sale": "Sale",
+      "return": "Return",
+      "adjust": "Adjustment",
+      "damage": "Mark damaged"
+    }
   }
 }

@@ -7,6 +7,7 @@ import { SignupPage } from './features/auth/SignupPage';
 import { OnboardingPage } from './features/auth/OnboardingPage';
 import { ItemsPage } from './features/items/ItemsPage';
 import { ProductFormPage } from './features/items/ProductFormPage';
+import { StockPage } from './features/stock/StockPage';
 import { SyncStatusPage } from './features/sync/SyncStatusPage';
 import { HomePage } from './pages/HomePage';
 import { OfflinePage } from './pages/OfflinePage';
@@ -63,6 +64,7 @@ function AppRoutes() {
           path="/items/new"
           element={session ? <ProductFormPage /> : <Navigate to="/login" replace />}
         />
+        <Route path="/stock" element={session ? <StockPage /> : <Navigate to="/login" replace />} />
         <Route
           path="/customers"
           element={
