@@ -14,6 +14,7 @@ import { LabelsPage } from './features/labels/LabelsPage';
 import { MorePage } from './features/more/MorePage';
 import { PublicBillPage } from './features/receipt/PublicBillPage';
 import { ReturnsPage } from './features/returns/ReturnsPage';
+import { StaffPage } from './features/staff/StaffPage';
 import { StockPage } from './features/stock/StockPage';
 import { SyncStatusPage } from './features/sync/SyncStatusPage';
 import { HomePage } from './pages/HomePage';
@@ -77,6 +78,16 @@ function AppRoutes() {
         <Route
           path="/labels"
           element={session ? <LabelsPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/staff"
+          element={
+            session && session.role === 'owner' ? (
+              <StaffPage />
+            ) : (
+              <Navigate to={session ? '/bill' : '/login'} replace />
+            )
+          }
         />
         <Route
           path="/sync"

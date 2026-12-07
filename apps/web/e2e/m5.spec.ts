@@ -61,5 +61,5 @@ test('M5: Offline 30-second POS bill with qty, hold/resume, and split payment', 
   await expect(page.getByRole('button', { name: 'WhatsApp' })).toBeVisible();
   await page.getByRole('link', { name: 'View customer bill page' }).click();
   await expect(page.getByText('M5 Shoes')).toBeVisible();
-  await expect(page.getByText('₹1,200')).toBeVisible();
+  await expect(page.getByText('₹1,200').first()).toBeVisible();
 });

@@ -3,7 +3,7 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **M9**
+Current milestone: **M10**
 
 ---
 
@@ -111,11 +111,11 @@ Current milestone: **M9**
 
 ## M9 Staff and permissions
 
-- [ ] Staff list and form with permission toggles and discount limit
-- [ ] Permission keys in `packages/shared`
-- [ ] UI gating plus RLS enforcement
-- [ ] Cashier views hide cost/profit (and cache excludes them)
-- [ ] Staff activity from audit log
+- [x] Staff list and form with permission toggles and discount limit
+- [x] Permission keys in `packages/shared`
+- [x] UI gating plus RLS enforcement
+- [x] Cashier views hide cost/profit (and cache excludes them)
+- [x] Staff activity from audit log
 - DoD: cashier cannot access restricted data through UI or API.
 
 ## M10 Multi-business

@@ -47,4 +47,3 @@ test('M8: Process return restocks item and labels page generates QR', async ({ p
   await page.getByRole('link', { name: 'Barcode Labels' }).click();
   await expect(page.getByAltText('8908888888881')).toBeVisible();
 });
-

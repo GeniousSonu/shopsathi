@@ -65,5 +65,12 @@ Status: Complete
 ## M8 — Returns, voids, udhaar, labels
 
 Status: Complete
+
 - **Plan:** Build `returnRepo.ts` (bill lookup, returns with stock/coin/credit reversals, voids without deletion); build `ReturnsPage.tsx`, `LabelsPage.tsx` (QR labels + A4 print), and `MorePage.tsx` hub.
 - **Tests:** `returnRepo.test.ts` (void reverses stock & coins without deleting bill), Playwright `m8.spec.ts` (return restocks item + QR label generation).
+
+## M9 — Staff and permissions
+
+Status: Complete
+- **Plan:** Build `staffRepo.ts` (list, create, enable/disable, permissions update, PIN reset, audit log); build `StaffPage.tsx`; gate `/staff` and `/more` in `App.tsx` & `AppShell.tsx`.
+- **Tests:** Playwright `m9.spec.ts` (owner creates cashier, cashier login via PIN, More/Staff blocked, 5-PIN lockout), Postgres RLS tests.

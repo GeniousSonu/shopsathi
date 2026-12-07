@@ -304,5 +304,26 @@
     "staff": "Staff & Permissions",
     "businesses": "Businesses",
     "settings": "Settings"
+  },
+  "staff": {
+    "title": "Staff & Permissions",
+    "add": "Add staff",
+    "name": "Staff name",
+    "role": "Role",
+    "maxDiscount": "Max discount (%)",
+    "businessAccess": "Business access",
+    "save": "Save staff",
+    "empty": "No staff added yet.",
+    "disable": "Disable",
+    "enable": "Enable",
+    "activityTitle": "Recent staff activity",
+    "roles": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "cashier": "Shop boy (Cashier)"
+    },
+    "errors": {
+      "invalidInput": "Enter name, username, and a 6-digit PIN"
+    }
   }
 }
