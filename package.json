@@ -25,6 +25,7 @@
     "db:types": "node scripts/gen-db-types.mjs",
     "smoke:auth": "node scripts/smoke-auth.mjs",
     "smoke:sync": "node scripts/smoke-sync.mjs",
+    "smoke:images": "node scripts/smoke-images.mjs",
     "admin:make-admin": "node scripts/admin-cli.mjs make-admin",
     "admin:grant": "node scripts/admin-cli.mjs grant",
     "admin:suspend": "node scripts/admin-cli.mjs suspend",

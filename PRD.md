@@ -230,7 +230,7 @@ Each feature lists behavior and acceptance criteria (AC).
 - Add flow: scan barcode first. If barcode exists, open the item. If not, show quick-add with barcode prefilled: name, size, colour, MRP, selling price, min price, cost price, opening stock.
 - Bulk add: after saving a product, "Add another size" repeats with fields prefilled.
 - Items without barcodes (plants, jewellery): **generate our own barcode/SKU** and print a label (8.12).
-- Photo optional, compressed client-side to ≤ 100 KB.
+- Product photos are optional, captured via an in-app live camera (or gallery fallback), processed in a Web Worker (1:1 center-crop, max 800×800 main ≤ 80 KB target / 100 KB ceiling and 160×160 thumbnail ≤ 8 KB, EXIF/GPS stripped, WebP with JPEG fallback), stored offline-first in Dexie, and uploaded silently via signed URLs.
 - Search by name, brand, size, barcode, SKU. Search works offline.
 - AC: Adding 20 variants of one shoe model takes under 5 minutes; duplicates by barcode are blocked with a clear message.
 

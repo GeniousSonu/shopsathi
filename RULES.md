@@ -131,3 +131,9 @@ Every agent MUST follow these rules in every session. If a rule blocks the task,
 - Every synced Dexie field MUST exist in `packages/shared/src/database.types.ts` / `SERVER_TABLE_COLUMNS` or be explicitly listed in `LOCAL_ONLY_FIELDS` (`pnpm audit:schema` enforces this in CI).
 - Every new synced table MUST have matrix coverage in `supabase/tests/rls-matrix.mjs` and a round-trip entry in `supabase/tests/sync-contract.mjs`.
 - Environment/schema errors (`42703`, `42P01`, `401`, `5xx`, timeouts) and owner/manager RLS rejections MUST NEVER be quarantined; keep them `pending` with backoff and raise a `sync_schema_error` alert.
+
+## 13. Product Photo Rules
+- All product photos MUST be re-encoded client-side in the Web Worker (stripping EXIF/GPS); never upload original files.
+- Never add Cloudinary or another third-party image service without explicit owner approval; use `ImageStore` (`SupabaseImageStore` in v1).
+- Storage writes happen ONLY through Edge-Function-issued signed upload URLs (`image_upload_url` + `image_confirm`); never add client write or list policies to `storage.objects`.
+- Receipts and WhatsApp bills MUST NOT include product photos.

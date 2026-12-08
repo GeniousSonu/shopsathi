@@ -13,6 +13,7 @@ const TABLE_SPECS = {
   businesses: { scope: 'org_or_biz', insertPerm: 'owner_only', updatePerm: 'can_manage_businesses', deletePerm: 'owner_only' },
   categories: { scope: 'biz', insertPerm: 'can_edit_products', updatePerm: 'can_edit_products', deletePerm: 'can_edit_products' },
   devices: { scope: 'biz', insertPerm: 'biz_access', updatePerm: 'biz_access', deletePerm: 'denied' },
+  product_images: { scope: 'biz', insertPerm: 'can_edit_products', updatePerm: 'can_edit_products', deletePerm: 'denied' },
   products: { scope: 'biz', insertPerm: 'can_edit_products', updatePerm: 'can_edit_products', deletePerm: 'can_edit_products' },
   variants: { scope: 'biz', insertPerm: 'can_edit_products', updatePerm: 'can_edit_products', deletePerm: 'can_edit_products' },
   customers: { scope: 'org', insertPerm: 'can_manage_customers', updatePerm: 'can_manage_customers', deletePerm: 'denied' },
@@ -102,6 +103,7 @@ async function main() {
     const seed = {
       catA1: '40000000-0000-4000-8000-000000000001',
       devA1: '40000000-0000-4000-8000-000000000002',
+      piA1: '40000000-0000-4000-8000-000000000015',
       prodA1: '40000000-0000-4000-8000-000000000003',
       varA1: '40000000-0000-4000-8000-000000000004',
       custA: '40000000-0000-4000-8000-000000000005',
@@ -117,6 +119,7 @@ async function main() {
     };
     await client.query(`INSERT INTO public.categories (id, business_id, name) VALUES ($1,$2,'Shoes')`, [seed.catA1, ids.bizA1]);
     await client.query(`INSERT INTO public.devices (id, business_id, name, code) VALUES ($1,$2,'Counter1','D1')`, [seed.devA1, ids.bizA1]);
+    await client.query(`INSERT INTO public.product_images (id, org_id, business_id, path, thumb_path, bytes, width, height, mime, sha256, created_by) VALUES ($1,$2,$3,'o/b/p.webp','o/b/p_t.webp',1024,800,800,'image/webp','abc',$4)`, [seed.piA1, ids.orgA, ids.bizA1, ids.owner]);
     await client.query(`INSERT INTO public.products (id, business_id, name) VALUES ($1,$2,'P1')`, [seed.prodA1, ids.bizA1]);
     await client.query(`INSERT INTO public.variants (id, product_id, business_id, sku, barcode, mrp_paise, price_paise) VALUES ($1,$2,$3,'S1','B1',10000,9000)`, [seed.varA1, seed.prodA1, ids.bizA1]);
     await client.query(`INSERT INTO public.customers (id, org_id, phone, name) VALUES ($1,$2,'+919876543210','Cust')`, [seed.custA, ids.orgA]);
@@ -143,6 +146,7 @@ async function main() {
       businesses: ids.bizA1,
       categories: seed.catA1,
       devices: seed.devA1,
+      product_images: seed.piA1,
       products: seed.prodA1,
       variants: seed.varA1,
       customers: seed.custA,
@@ -171,6 +175,7 @@ async function main() {
         case 'businesses': return [`INSERT INTO public.businesses (id, org_id, name, type, code) VALUES ($1,$2,'NewBiz','shoe',$3)`, [newId, ids.orgA, newId.slice(0, 6)]];
         case 'categories': return [`INSERT INTO public.categories (id, business_id, name) VALUES ($1,$2,'Cat')`, [newId, ids.bizA1]];
         case 'devices': return [`INSERT INTO public.devices (id, business_id, name, code) VALUES ($1,$2,'Dev',$3)`, [newId, ids.bizA1, newId.slice(0, 6)]];
+        case 'product_images': return [`INSERT INTO public.product_images (id, org_id, business_id, path, thumb_path, bytes, width, height, mime, sha256, created_by) VALUES ($1,$2,$3,$4,$4,1024,800,800,'image/webp','sha',$5)`, [newId, ids.orgA, ids.bizA1, `o/b/${newId}.webp`, ids.owner]];
         case 'products': return [`INSERT INTO public.products (id, business_id, name) VALUES ($1,$2,'Prod')`, [newId, ids.bizA1]];
         case 'variants': return [`INSERT INTO public.variants (id, product_id, business_id, sku, barcode, mrp_paise, price_paise) VALUES ($1,$2,$3,$4,$4,1000,900)`, [newId, seed.prodA1, ids.bizA1, newId.slice(0, 8)]];
         case 'customers': return [`INSERT INTO public.customers (id, org_id, phone, name) VALUES ($1,$2,$3,'C')`, [newId, ids.orgA, `+9199${newId.replace(/-/g,'').slice(0,8)}`]];

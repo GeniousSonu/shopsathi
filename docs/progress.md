@@ -208,3 +208,9 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
   - `pnpm test:rls:matrix`: 15 tables × 6 actors × 4 ops = 360 assertions passed.
   - `pnpm test:sync:contract`: 15 owner rows + cashier allow/deny + unknown-key drift counter verified.
   - `apps/web` unit tests include 3-row quarantine recovery verification (`quarantinedCount = 0`).
+- **Product Photos (2026-12-08):**
+  - Applied `20261208000006_product_images.sql` and deployed `image_upload_url`, `image_confirm`, `image_cleanup` Edge Functions on `lbjmacztqjsubvqxkont`.
+  - Unit tests: `@tillivo/shared` (11 files / 48 tests), `apps/web` (14 files / 20 tests), `wa-gateway` (1 file / 3 tests).
+  - DB & contract tests: `pnpm audit:schema` (16 tables), `pnpm test:rls`, `pnpm test:rls:matrix` (16 tables × 6 actors × 4 ops = 384 assertions), `pnpm test:sync:contract` (16 rows + cashier allow/deny + drift).
+  - Playwright E2E (`product-photos.spec.ts` + `m1.spec.ts` + `sync-safety.spec.ts`): 7 passed in 13.1s (`live capture + retake + use photo + 360px layout` in 3.3s; `offline capture + thumbnail` in 1.4s).
+  - Live `pnpm smoke:images`: PASS in 17230ms against `lbjmacztqjsubvqxkont` (signed URL + PUT + `image_confirm` + public CDN `200`).

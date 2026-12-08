@@ -278,5 +278,34 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
       }),
     });
   });
+
+  await context.route('**/functions/v1/image_upload_url', async (route: Route) => {
+    const body = route.request().postDataJSON() as { image_id: string; business_id: string };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        path: `org/${body.business_id}/products/${body.image_id}.webp`,
+        thumbPath: `org/${body.business_id}/products/${body.image_id}_t.webp`,
+        mainUploadUrl: `https://mock-storage.local/upload/${body.image_id}.webp`,
+        thumbUploadUrl: `https://mock-storage.local/upload/${body.image_id}_t.webp`,
+        quotaBytes: 100 * 1024 * 1024,
+        usedBytes: 10240,
+      }),
+    });
+  });
+
+  await context.route('https://mock-storage.local/**', async (route: Route) => {
+    await route.fulfill({ status: 200, body: '' });
+  });
+
+  await context.route('**/functions/v1/image_confirm', async (route: Route) => {
+    const body = route.request().postDataJSON() as { image_id: string };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ status: 'ready', id: body.image_id, bytes: 8192, orgUsedBytes: 18432 }),
+    });
+  });
 }
 

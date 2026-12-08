@@ -205,3 +205,10 @@ Current milestone: **Complete (M0-M15)**
 - Tax lines decision (default: none, optional GSTIN print)
 - Printer model (default: generic 58mm ESC/POS)
 - Native reviewers for Hindi, Bengali, Odia (default: AI drafts marked for review)
+
+## Product photos
+- [x] `product_images`, `storage_usage`, `products.image_id`, `variants.image_id`, and `product-images` bucket migration
+- [x] `image_upload_url`, `image_confirm`, `image_cleanup` Edge Functions + `reset-data` bucket cleanup
+- [x] `ImageStore` (`SupabaseImageStore`), shared `camera.ts`, Web Worker `imageWorker.ts` (1:1 crop, WebP/JPEG, EXIF strip, SHA-256 dedup)
+- [x] `LivePhotoCameraModal`, `ProductThumbnail`, `ProductFormPage` ("Add photo" / replace / remove / after-save prompt / "Add another size" inherit), `ItemsPage` ("No photo" filter), `BillPage` cart thumbnails
+- [x] Silent upload lane, Workbox `CacheFirst` SW runtime cache, owner-only `Settings > Storage`, unit/RLS/contract/E2E tests & live `smoke:images`

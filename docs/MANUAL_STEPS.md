@@ -46,3 +46,12 @@ Always deploy in this order to avoid client/server schema drift:
 2. Deploy Supabase Edge Functions
 3. Verify schema & sync contracts (`pnpm audit:schema && pnpm test:rls:matrix && pnpm test:sync:contract`)
 4. Build and deploy `apps/web` to Cloudflare Pages (`pnpm build`)
+
+## 6. Product Photos: Real-Device Checks & Cleanup Secret
+- Set `IMAGE_CLEANUP_SECRET` in Supabase Edge Function secrets and configure the Cloudflare keep-alive Worker cron to `POST /functions/v1/image_cleanup` daily with header `x-cleanup-secret`.
+- Optional: set `IMAGE_QUOTA_BYTES_PER_ORG` (defaults to `104857600` = 100 MB).
+- **Manual low-end Android phone checks (cannot run in headless CI):**
+  1. Capture speed & UI responsiveness while opening the live camera and tapping "Use photo" (target < 500 ms to thumbnail).
+  2. Torch toggle, front/back camera switch, and low-light capture quality.
+  3. Repeated capture 50 times in a row to verify memory stability and track cleanup.
+  4. Airplane-mode capture -> save product -> reconnect Wi-Fi/4G -> verify photo appears on a second phone without any sync/upload UI.

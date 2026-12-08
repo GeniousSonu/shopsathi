@@ -57,6 +57,7 @@ async function main() {
     const now = new Date().toISOString();
     const catId = 'c0000001-0000-4000-8000-000000000001';
     const devId = 'd0000001-0000-4000-8000-000000000001';
+    const imgId = 'e1000001-0000-4000-8000-000000000001';
     const prodId = 'e0000001-0000-4000-8000-000000000001';
     const varIds = [
       'f0000001-0000-4000-8000-000000000001',
@@ -76,8 +77,9 @@ async function main() {
     const ownerRows = [
       ['categories', catId, { id: catId, businessId: bizId, name: 'Sandals', createdAt: now, updatedAt: now }],
       ['devices', devId, { id: devId, businessId: bizId, name: 'Phone1', code: 'P1', lastSequence: 1, createdAt: now, updatedAt: now }],
-      ['products', prodId, { id: prodId, businessId: bizId, categoryId: catId, name: 'Bata Sandal', brand: 'Bata', imageDataUrl: null, quickSell: true, active: true, createdAt: now, updatedAt: now }],
-      ...varIds.map((vid, idx) => ['variants', vid, { id: vid, productId: prodId, businessId: bizId, sku: '', barcode: `SS100${idx}`, attributes: { size: String(7 + idx) }, mrpPaise: 59900, pricePaise: 49900, minPricePaise: 40000, costPaise: 30000, reorderLevel: 5, active: true, createdAt: now, updatedAt: now }]),
+      ['product_images', imgId, { id: imgId, orgId, businessId: bizId, productId: null, variantId: null, path: `${orgId}/${bizId}/products/${imgId}.webp`, thumbPath: `${orgId}/${bizId}/products/${imgId}_t.webp`, bytes: 20480, width: 800, height: 800, mime: 'image/webp', sha256: 'abc123', createdBy: ownerId, createdAt: now, updatedAt: now, status: 'pending' }],
+      ['products', prodId, { id: prodId, businessId: bizId, categoryId: catId, name: 'Bata Sandal', brand: 'Bata', imageDataUrl: null, imageId: imgId, quickSell: true, active: true, createdAt: now, updatedAt: now }],
+      ...varIds.map((vid, idx) => ['variants', vid, { id: vid, productId: prodId, businessId: bizId, sku: '', barcode: `SS100${idx}`, attributes: { size: String(7 + idx) }, mrpPaise: 59900, pricePaise: 49900, minPricePaise: 40000, costPaise: 30000, reorderLevel: 5, imageId: idx === 1 ? imgId : null, active: true, createdAt: now, updatedAt: now }]),
       ['stock_movements', smOpenId, { id: smOpenId, businessId: bizId, variantId: varIds[0], qtyDelta: 10, kind: 'opening', refId: null, note: 'Open', createdBy: ownerId, deviceId: devId, createdAt: now, updatedAt: now }],
       ['customers', custId, { id: custId, orgId, phone: '+919876543210', name: 'Raju', whatsappOk: true, consentAt: now, notes: '', anonymizedAt: null, createdAt: now, updatedAt: now }],
       ['bills', billId, { id: billId, businessId: bizId, billNo: 'CON1-001', deviceId: devId, customerId: custId, subtotalPaise: 49900, itemDiscountPaise: 0, billDiscountPaise: 0, coinRedeemed: 0, coinDiscountPaise: 0, roundOffPaise: 0, totalPaise: 49900, status: 'completed', approvedBy: null, publicToken: 'pubtok1', createdBy: ownerId, createdAt: now, updatedAt: now }],
