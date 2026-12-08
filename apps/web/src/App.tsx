@@ -16,6 +16,7 @@ import { ProductFormPage } from './features/items/ProductFormPage';
 import { LabelsPage } from './features/labels/LabelsPage';
 import { MorePage } from './features/more/MorePage';
 import { PublicBillPage } from './features/receipt/PublicBillPage';
+import { PlatformAdminPage } from './features/admin/PlatformAdminPage';
 import { ReturnsPage } from './features/returns/ReturnsPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { StaffPage } from './features/staff/StaffPage';
@@ -44,6 +45,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/b/:token" element={<PublicBillPage />} />
+      <Route path="/platform" element={<PlatformAdminPage />} />
       <Route element={<AppShell />}>
         <Route path="/offline" element={<OfflinePage />} />
         <Route path="/login" element={session ? <Navigate to="/bill" replace /> : <LoginPage />} />

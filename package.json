@@ -19,7 +19,13 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:brand": "node scripts/check-brand.mjs",
     "check:env": "node scripts/check-env.mjs",
-    "smoke:auth": "node scripts/smoke-auth.mjs"
+    "smoke:auth": "node scripts/smoke-auth.mjs",
+    "smoke:sync": "node scripts/smoke-sync.mjs",
+    "admin:make-admin": "node scripts/admin-cli.mjs make-admin",
+    "admin:grant": "node scripts/admin-cli.mjs grant",
+    "admin:suspend": "node scripts/admin-cli.mjs suspend",
+    "admin:list": "node scripts/admin-cli.mjs list",
+    "admin:reset-data": "node scripts/reset-data.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
