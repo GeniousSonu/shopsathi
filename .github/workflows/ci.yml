@@ -9,6 +9,20 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tillivo_test
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -42,6 +56,13 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Audit schema & run RLS matrix + sync contract tests
+        run: |
+          pnpm audit:schema
+          pnpm test:rls
+          pnpm test:rls:matrix
+          pnpm test:sync:contract
 
       - name: Install Playwright browsers
         run: pnpm --filter @tillivo/web exec playwright install chromium

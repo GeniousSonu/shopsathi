@@ -22,12 +22,19 @@ async function main() {
       LANGUAGE sql STABLE AS $$
         SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid;
       $$;
+      CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY, email text);
       DO $$ BEGIN
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
           CREATE ROLE authenticated NOLOGIN;
         END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+          CREATE ROLE anon NOLOGIN;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+          CREATE ROLE service_role NOLOGIN;
+        END IF;
       END $$;
-      GRANT USAGE ON SCHEMA public, auth TO authenticated;
+      GRANT USAGE ON SCHEMA public, auth TO authenticated, anon, service_role;
     `);
 
     // Apply all SQL migrations in order
@@ -56,6 +63,11 @@ async function main() {
     const bizA1 = 'aaaa2222-1111-1111-1111-111111111111';
     const bizA2 = 'aaaa3333-1111-1111-1111-111111111111';
     const bizB1 = 'bbbb2222-1111-1111-1111-111111111111';
+
+    await client.query(
+      `INSERT INTO auth.users (id, email) VALUES ($1, 'u1@shop.local'), ($2, 'u2@shop.local'), ($3, 'u3@shop.local') ON CONFLICT DO NOTHING`,
+      [ownerA, cashierA, outsiderB],
+    );
 
     await client.query(
       `INSERT INTO public.organizations (id, name) VALUES ($1, 'Uncle Bazaar'), ($2, 'Other Shop')`,

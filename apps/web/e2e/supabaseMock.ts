@@ -260,15 +260,22 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(results),
+      body: JSON.stringify({ schema_version: 1, min_supported_version: 1, results }),
     });
   });
 
   await context.route('**/rest/v1/rpc/sync_pull', async (route: Route) => {
+    const cfg = state.platformConfig ?? { data_epoch: 1, reset_local: false };
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ changes: {} }),
+      body: JSON.stringify({
+        data_epoch: cfg.data_epoch,
+        reset_local: cfg.reset_local,
+        schema_version: 1,
+        min_supported_version: 1,
+        changes: {},
+      }),
     });
   });
 }
