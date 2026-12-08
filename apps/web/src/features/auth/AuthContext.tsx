@@ -7,6 +7,7 @@ import {
   startSilentSyncLifecycle,
   subscribeAuthSync,
 } from '../../data/sync/silentSync';
+import { scheduleOcrAssetPrefetch } from '../../device/ocrClient';
 import type { LocalBusiness, LocalOrganization, LocalSession } from '../../lib/db';
 
 interface AuthContextValue {
@@ -81,6 +82,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sessionOrgId = session?.orgId;
   useEffect(() => {
     if (!sessionUserId || !sessionOrgId) return;
+    if (localStorage.getItem('tillivo.labelReader.enabled') !== 'false') {
+      scheduleOcrAssetPrefetch();
+    }
     return startSilentSyncLifecycle();
   }, [sessionUserId, sessionOrgId]);
 

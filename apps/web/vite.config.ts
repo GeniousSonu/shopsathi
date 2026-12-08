@@ -66,9 +66,25 @@ export default defineConfig({
       workbox: {
         cacheId: 'tillivo-pwa',
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
+        globIgnores: ['ocr/**'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
+          {
+            urlPattern: /\/ocr\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tillivo-ocr-assets',
+              expiration: {
+                maxEntries: 20,
+                maxAgeSeconds: 90 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
           {
             urlPattern: /\/storage\/v1\/object\/public\/product-images\/.*/i,
             handler: 'CacheFirst',

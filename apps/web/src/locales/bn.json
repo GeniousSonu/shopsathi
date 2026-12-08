@@ -509,5 +509,35 @@
   },
   "reset": {
     "appResetNotice": "অ্যাডমিন দ্বারা অ্যাপ ডেটা রিসেট করা হয়েছে। অনুগ্রহ করে আবার সাইন ইন করুন।"
+  },
+  "labelReader": {
+    "title": "লেবেল স্ক্যান করুন",
+    "onDeviceBadge": "এই ফোনেই প্রসেস হয় — কিছু আপলোড হয় না",
+    "alignHint": "বক্সের লেবেলটি ফ্রেমের ভেতরে রাখুন",
+    "choosePhoto": "ছবি বেছে নিন",
+    "capture": "ছবি তুলুন",
+    "reading": "লেবেল পড়া হচ্ছে...",
+    "qualityWarningTitle": "ছবি পড়তে সমস্যা হতে পারে",
+    "issue_blurry": "ঝাপসা",
+    "issue_too_dark": "খুব অন্ধকার",
+    "issue_too_bright": "খুব উজ্জ্বল",
+    "issue_glare": "আলো ঝলক",
+    "retake": "আবার তুলুন",
+    "useAnyway": "তবুও ব্যবহার করুন",
+    "enterByHand": "হাতে লিখুন",
+    "notReadyOffline": "লেবেল রিডার এখনো প্রস্তুত নয়। হাতে তথ্য দিন।",
+    "timeout": "পড়তে বেশি সময় লাগছে। কাছ থেকে ছবি তুলুন বা হাতে লিখুন।",
+    "readFailed": "লেবেল পড়া যায়নি। হাতে তথ্য দিন।",
+    "scanLabel": "লেবেল স্ক্যান করুন",
+    "scanAgain": "আবার স্ক্যান করুন",
+    "clearSuggestions": "পরামর্শ মুছুন",
+    "sameModelMode": "একই মডেল, নতুন সাইজ",
+    "suggested": "প্রস্তাবিত",
+    "unknownBarcodeOffer": "নতুন বারকোড ({{code}})। দ্রুত ভরতে বক্সের লেবেল স্ক্যান করবেন?",
+    "settingsTitle": "লেবেল রিডার",
+    "enableLabelReader": "আইটেম যোগ করায় \"লেবেল স্ক্যান করুন\" দেখান",
+    "enableIndianScripts": "হিন্দি, বাংলা ও ওড়িয়া লেবেল পড়ুন",
+    "resetLearnedWords": "শেখা শব্দ রিসেট করুন",
+    "learnedWordsCleared": "শেখা শব্দ মুছে ফেলা হয়েছে"
   }
 }

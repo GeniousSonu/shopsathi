@@ -22,3 +22,10 @@ test-results/
 .DS_Store
 .vscode/
 *.log
+
+# Self-hosted OCR binary blobs & generated label fixtures
+apps/web/public/ocr/*.wasm
+apps/web/public/ocr/*.wasm.js
+apps/web/public/ocr/worker.min.js
+apps/web/public/ocr/lang/
+fixtures/labels-synth/

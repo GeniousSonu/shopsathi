@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ClipboardList, Plus, ScanBarcode, Search } from 'lucide-react';
+import { ClipboardList, Plus, ScanBarcode, ScanText, Search } from 'lucide-react';
 import { formatINR, hasPermission } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
@@ -21,6 +21,7 @@ export function ItemsPage() {
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [noPhotoOnly, setNoPhotoOnly] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [unknownBarcode, setUnknownBarcode] = useState<string | null>(null);
 
   const membership = session
     ? {
@@ -75,9 +76,10 @@ export function ItemsPage() {
       canViewCost,
     );
     if (existing) {
+      setUnknownBarcode(null);
       setSearch(code);
     } else if (canEdit) {
-      navigate(`/items/new?barcode=${encodeURIComponent(code)}`);
+      setUnknownBarcode(code);
     } else {
       setSearch(code);
     }
@@ -109,6 +111,32 @@ export function ItemsPage() {
       </div>
 
       {/* Full-width search bar with integrated Scan Barcode trigger */}
+      {unknownBarcode && canEdit && (
+        <div className="rounded-md border border-accent-border bg-accent-soft p-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-label text-ink">
+            {t('labelReader.unknownBarcodeOffer', { code: unknownBarcode })}
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/items/new?barcode=${encodeURIComponent(unknownBarcode)}&scanLabel=1`)
+              }
+              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 min-h-touch text-label font-semibold text-on-accent"
+            >
+              <ScanText className="h-4 w-4" aria-hidden="true" />
+              <span>{t('labelReader.scanLabel')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(`/items/new?barcode=${encodeURIComponent(unknownBarcode)}`)}
+              className="rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink"
+            >
+              {t('labelReader.enterByHand')}
+            </button>
+          </div>
+        </div>
+      )}
       <div className="relative">
         <Search
           className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-ink-3"

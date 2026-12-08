@@ -5,6 +5,7 @@ import { Check, ChevronRight, Download, ShieldCheck, Trash2 } from 'lucide-react
 import { BRAND } from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
 import { imageRepo } from '../../data/repos/imageRepo';
+import { vocabRepo } from '../../data/repos/vocabRepo';
 import { useAuth } from '../auth/AuthContext';
 import { businessRepo } from '../../data/repos/businessRepo';
 import { db } from '../../lib/db';
@@ -33,6 +34,17 @@ export function SettingsPage() {
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [upiId, setUpiId] = useState('');
+  const [labelEnabled, setLabelEnabled] = useState(
+    () =>
+      typeof window === 'undefined' ||
+      localStorage.getItem('tillivo.labelReader.enabled') !== 'false',
+  );
+  const [labelMultiLang, setLabelMultiLang] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      localStorage.getItem('tillivo.labelReader.multiLang') === 'true',
+  );
+  const [vocabResetDone, setVocabResetDone] = useState(false);
   const [gstin, setGstin] = useState('');
   const [footer, setFooter] = useState('');
   const [paper, setPaper] = useState<58 | 80>(58);
@@ -276,6 +288,59 @@ export function SettingsPage() {
       </div>
 
       <WhatsAppSettingsCard />
+
+      <div className="rounded-md border border-border bg-surface p-4 space-y-3">
+        <h2 className="text-heading text-ink">{t('labelReader.settingsTitle')}</h2>
+        <p className="text-caption text-ink-2">{t('labelReader.onDeviceBadge')}</p>
+
+        <label className="flex items-center justify-between gap-3 min-h-touch cursor-pointer">
+          <span className="text-body text-ink">{t('labelReader.enableLabelReader')}</span>
+          <input
+            type="checkbox"
+            checked={labelEnabled}
+            onChange={(e) => {
+              const next = e.target.checked;
+              setLabelEnabled(next);
+              localStorage.setItem('tillivo.labelReader.enabled', String(next));
+            }}
+            className="h-5 w-5 accent-accent"
+          />
+        </label>
+
+        <label className="flex items-center justify-between gap-3 min-h-touch cursor-pointer">
+          <span className="text-body text-ink">{t('labelReader.enableIndianScripts')}</span>
+          <input
+            type="checkbox"
+            checked={labelMultiLang}
+            onChange={(e) => {
+              const next = e.target.checked;
+              setLabelMultiLang(next);
+              localStorage.setItem('tillivo.labelReader.multiLang', String(next));
+            }}
+            className="h-5 w-5 accent-accent"
+          />
+        </label>
+
+        {session && (
+          <div className="pt-1 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={async () => {
+                await vocabRepo.resetForBusiness(session.activeBusinessId);
+                setVocabResetDone(true);
+              }}
+              className="rounded-md border border-border bg-surface-2 px-3 min-h-touch text-label font-medium text-ink"
+            >
+              {t('labelReader.resetLearnedWords')}
+            </button>
+            {vocabResetDone && (
+              <span className="text-caption text-emerald-700">
+                {t('labelReader.learnedWordsCleared')}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
 
       {session?.role === 'owner' && storageStats && (
         <div className="rounded-md border border-border bg-surface p-4 space-y-1.5">

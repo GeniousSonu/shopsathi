@@ -13,6 +13,7 @@ export default tseslint.config(
       '**/test-results/**',
       '**/.wrangler/**',
       'apps/web/dev-dist/**',
+      'apps/web/public/ocr/**',
     ],
   },
   js.configs.recommended,

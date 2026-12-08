@@ -55,3 +55,10 @@ Always deploy in this order to avoid client/server schema drift:
   2. Torch toggle, front/back camera switch, and low-light capture quality.
   3. Repeated capture 50 times in a row to verify memory stability and track cleanup.
   4. Airplane-mode capture -> save product -> reconnect Wi-Fi/4G -> verify photo appears on a second phone without any sync/upload UI.
+
+## Label Reader (Live Supabase Migration & Real Phone Checks)
+- **Apply `20261208000007_business_vocab.sql` to live Supabase `lbjmacztqjsubvqxkont`:** `supabase_mcp` timed out during the automated run; run `supabase/migrations/20261208000007_business_vocab.sql` in the Supabase SQL Editor (or `supabase db push`) so `business_vocab` syncs across devices.
+- **Manual low-end Android phone checks:**
+  1. Point camera at real Indian shoe box labels (Bata, Campus, Sparx, Paragon, Relaxo, Woodland) and verify pre-fill speed and accuracy.
+  2. Test dark/glossy labels with flash toggle and "Too dark" / "Glare" hints.
+  3. Verify offline scanning in airplane mode after first login prefetch.

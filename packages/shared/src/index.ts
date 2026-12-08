@@ -2,6 +2,8 @@ export * from './access.js';
 export * from './database.types.js';
 export * from './generatedSchema.js';
 export * from './imageStore.js';
+export * from './labelColor.js';
+export * from './labelParser.js';
 export * from './syncMapper.js';
 export * from './syncSchemas.js';
 export * from './auth.js';

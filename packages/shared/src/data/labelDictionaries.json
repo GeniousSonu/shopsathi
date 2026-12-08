@@ -1,0 +1,99 @@
+{
+  "colors": {
+    "black": {
+      "hex": "#18181B",
+      "aliases": ["black", "blk", "bk", "काला", "कालो", "কালো", "କଳା"]
+    },
+    "white": {
+      "hex": "#F8FAFC",
+      "aliases": ["white", "wht", "wh", "सफेद", "सफ़ेद", "সাদা", "ଧଳା"]
+    },
+    "brown": {
+      "hex": "#78350F",
+      "aliases": ["brown", "brn", "br", "coffee", "chocolate", "भूरा", "বাদামী", "ମାଟିଆ"]
+    },
+    "tan": {
+      "hex": "#D29B64",
+      "aliases": ["tan", "camel", "khakhi", "khaki", "टैन", "ট্যান"]
+    },
+    "navy": {
+      "hex": "#1E3A8A",
+      "aliases": ["navy", "nvy", "navy blue", "नेवी", "নেভি"]
+    },
+    "blue": {
+      "hex": "#2563EB",
+      "aliases": ["blue", "blu", "bl", "sky", "royal", "नीला", "নীल", "ନୀଳ"]
+    },
+    "grey": {
+      "hex": "#6B7280",
+      "aliases": ["grey", "gray", "gry", "ash", "slate", "charcoal", "स्लेटी", "ধূসর", "ଧୂସର"]
+    },
+    "red": {
+      "hex": "#DC2626",
+      "aliases": ["red", "rd", "crimson", "लाल", "লাল", "ନାଲି"]
+    },
+    "green": {
+      "hex": "#16A34A",
+      "aliases": ["green", "grn", "olive", "हरा", "সবুজ", "ସବୁଜ"]
+    },
+    "maroon": {
+      "hex": "#7F1D1D",
+      "aliases": ["maroon", "mrn", "wine", "burgundy", "मैरून", "মেরুন"]
+    },
+    "beige": {
+      "hex": "#E5D3B3",
+      "aliases": ["beige", "bge", "sand", "oat", "बेज"]
+    },
+    "cream": {
+      "hex": "#FEF3C7",
+      "aliases": ["cream", "ivory", "off white", "off-white", "क्रीम"]
+    },
+    "pink": {
+      "hex": "#EC4899",
+      "aliases": ["pink", "pnk", "rose", "peach", "गुलाबी", "গোলাপী", "ଗୋଲାପୀ"]
+    },
+    "yellow": {
+      "hex": "#EAB308",
+      "aliases": ["yellow", "ylw", "mustard", "पीला", "হলুদ", "ହଳଦିଆ"]
+    },
+    "orange": {
+      "hex": "#EA580C",
+      "aliases": ["orange", "org", "नारंगी", "কমলা", "କମଳା"]
+    },
+    "purple": {
+      "hex": "#702BC5",
+      "aliases": ["purple", "violet", "lavender", "बैंगनी", "বেগুনি", "ବାଇଗଣୀ"]
+    },
+    "gold": {
+      "hex": "#CA8A04",
+      "aliases": ["gold", "golden", "सुनहरा", "সোনালী", "ସୁନେଲି"]
+    },
+    "silver": {
+      "hex": "#9CA3AF",
+      "aliases": ["silver", "slv", "चांदी", "রুপালী", "ରୂପା"]
+    },
+    "multi": {
+      "hex": "#8B5CF6",
+      "aliases": ["multi", "multicolor", "multicolour", "assorted"]
+    }
+  },
+  "categories": {
+    "sandal": ["sandal", "sandals", "सैंडल", "স্যান্ডেল", "ସ୍ୟାଣ୍ଡେଲ୍"],
+    "slipper": ["slipper", "slippers", "flip flop", "flip-flop", "chappal", "hawai", "चप्पल", "চপ্পল", "ଚପଲ"],
+    "sports": ["sport", "sports", "running", "jogger", "sneaker", "sneakers", "trainer", "स्पोर्ट्स", "স্পোর্টস"],
+    "formal": ["formal", "oxford", "derby", "brogue", "फॉर्मल", "ফর্মাল"],
+    "loafer": ["loafer", "loafers", "moccasin", "slip on", "slip-on"],
+    "boot": ["boot", "boots", "ankle"],
+    "school": ["school", "स्कूल", "স্কুল", "ସ୍କୁଲ୍"],
+    "men": ["men", "mens", "gents", "पुरुष", "পুরুষ", "ପୁରୁଷ"],
+    "women": ["women", "womens", "ladies", "महिला", "মহিলা", "ମହିଳା"],
+    "kids": ["kids", "boys", "girls", "junior", "child", "बच्चे", "বাচ্চা", "ପିଲା"]
+  },
+  "segments": {
+    "men": ["men", "mens", "gents", "male"],
+    "women": ["women", "womens", "ladies", "female"],
+    "boys": ["boys", "boy"],
+    "girls": ["girls", "girl"],
+    "kids": ["kids", "kid", "child", "children", "junior"]
+  }
+}

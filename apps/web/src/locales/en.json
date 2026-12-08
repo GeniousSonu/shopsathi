@@ -509,5 +509,35 @@
   },
   "reset": {
     "appResetNotice": "App data was reset by admin. Please sign in again."
+  },
+  "labelReader": {
+    "title": "Scan label",
+    "onDeviceBadge": "Processed on this phone — nothing is uploaded",
+    "alignHint": "Fit the box label inside the frame",
+    "choosePhoto": "Choose photo",
+    "capture": "Take photo",
+    "reading": "Reading label...",
+    "qualityWarningTitle": "Photo may be hard to read",
+    "issue_blurry": "Blurry",
+    "issue_too_dark": "Too dark",
+    "issue_too_bright": "Too bright",
+    "issue_glare": "Glare",
+    "retake": "Retake",
+    "useAnyway": "Use anyway",
+    "enterByHand": "Enter by hand",
+    "notReadyOffline": "Label reader is not ready yet. Enter details by hand.",
+    "timeout": "Reading took too long. Try a closer photo or enter by hand.",
+    "readFailed": "Could not read label. Enter details by hand.",
+    "scanLabel": "Scan label",
+    "scanAgain": "Scan again",
+    "clearSuggestions": "Clear suggestions",
+    "sameModelMode": "Same model, new size",
+    "suggested": "Suggested",
+    "unknownBarcodeOffer": "New barcode ({{code}}). Scan the box label to fill details faster?",
+    "settingsTitle": "Label reader",
+    "enableLabelReader": "Show \"Scan label\" on Add Item",
+    "enableIndianScripts": "Read Hindi, Bengali & Odia labels (uses extra storage)",
+    "resetLearnedWords": "Reset learned words",
+    "learnedWordsCleared": "Learned words cleared"
   }
 }

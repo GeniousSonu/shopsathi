@@ -509,5 +509,35 @@
   },
   "reset": {
     "appResetNotice": "एडमिन द्वारा ऐप डेटा रीसेट किया गया था। कृपया फिर से साइन इन करें।"
+  },
+  "labelReader": {
+    "title": "लेबल स्कैन करें",
+    "onDeviceBadge": "इस फ़ोन पर प्रोसेस होता है — कुछ भी अपलोड नहीं होता",
+    "alignHint": "बॉक्स लेबल को फ़्रेम के अंदर रखें",
+    "choosePhoto": "फ़ोटो चुनें",
+    "capture": "फ़ोटो लें",
+    "reading": "लेबल पढ़ा जा रहा है...",
+    "qualityWarningTitle": "फ़ोटो पढ़ने में कठिनाई हो सकती है",
+    "issue_blurry": "धुंधली",
+    "issue_too_dark": "बहुत अंधेरा",
+    "issue_too_bright": "बहुत तेज़ रोशनी",
+    "issue_glare": "चमक",
+    "retake": "फिर से लें",
+    "useAnyway": "फिर भी उपयोग करें",
+    "enterByHand": "हाथ से भरें",
+    "notReadyOffline": "लेबल रीडर अभी तैयार नहीं है। विवरण हाथ से भरें।",
+    "timeout": "पढ़ने में बहुत समय लगा। पास से फ़ोटो लें या हाथ से भरें।",
+    "readFailed": "लेबल पढ़ा नहीं जा सका। विवरण हाथ से भरें।",
+    "scanLabel": "लेबल स्कैन करें",
+    "scanAgain": "फिर स्कैन करें",
+    "clearSuggestions": "सुझाव हटाएं",
+    "sameModelMode": "एक ही मॉडल, नया साइज़",
+    "suggested": "सुझाया गया",
+    "unknownBarcodeOffer": "नया बारकोड ({{code}})। जल्दी भरने के लिए बॉक्स लेबल स्कैन करें?",
+    "settingsTitle": "लेबल रीडर",
+    "enableLabelReader": "आइटम जोड़ें पर \"लेबल स्कैन करें\" दिखाएं",
+    "enableIndianScripts": "हिंदी, बंगाली और उड़िया लेबल पढ़ें",
+    "resetLearnedWords": "सीखे गए शब्द रीसेट करें",
+    "learnedWordsCleared": "सीखे गए शब्द हटा दिए गए"
   }
 }
