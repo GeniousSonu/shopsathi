@@ -1,95 +1,98 @@
+import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Copy, RefreshCw } from 'lucide-react';
 import { db } from '../../lib/db';
-import { pullChanges, pushOutbox } from '../../data/sync/syncEngine';
-import { supabaseSyncTransport } from '../../data/sync/supabaseTransport';
-import { useOnlineStatus } from '../../hooks/useOnlineStatus';
-import { isSupabaseConfigured } from '../../lib/supabase';
-import { useState } from 'react';
+import { triggerSilentSync } from '../../data/sync/silentSync';
 
 export function SyncStatusPage() {
   const { t } = useTranslation();
-  const isOnline = useOnlineStatus();
-  const [syncing, setSyncing] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const pendingItems = useLiveQuery(
-    () => db.outbox.where('status').equals('pending').toArray(),
-    [],
-  );
-  const failedItems = useLiveQuery(() => db.outbox.where('status').equals('failed').toArray(), []);
+  const pendingCount =
+    useLiveQuery(() => db.outbox.where('status').equals('pending').count(), []) ?? 0;
+  const quarantined = useLiveQuery(() => db.quarantine.toArray(), []) ?? [];
+  const lastSyncedRow = useLiveQuery(() => db.syncMeta.get('last_synced_at'), []);
 
-  const handleSyncNow = async () => {
-    if (!isOnline || !isSupabaseConfigured) return;
-    setSyncing(true);
+  const handleRetry = async () => {
+    setRetrying(true);
     try {
-      await pushOutbox(db, supabaseSyncTransport);
-      await pullChanges(db, supabaseSyncTransport);
+      await triggerSilentSync();
     } finally {
-      setSyncing(false);
+      setRetrying(false);
     }
   };
 
-  const handleRetryFailed = async (id: string) => {
-    await db.outbox.update(id, {
-      status: 'pending',
-      nextRetryAt: new Date().toISOString(),
-    });
+  const handleCopyDiagnostics = async () => {
+    const diag = {
+      lastUploadedAt: lastSyncedRow?.value ?? null,
+      waitingItems: pendingCount,
+      quarantinedCount: quarantined.length,
+      quarantinedReasons: quarantined.map((q) => ({ table: q.table, reason: q.reason })),
+    };
+    await navigator.clipboard?.writeText(JSON.stringify(diag, null, 2)).catch(() => undefined);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
     <section className="mx-auto max-w-[900px] space-y-4">
-      <div className="rounded-md border border-border bg-surface p-4 space-y-3">
-        <h1 className="text-title text-ink">{t('sync.title')}</h1>
-        <p className="text-label text-ink-2">
-          {t('sync.pendingCount', { count: pendingItems?.length ?? 0 })}
-        </p>
+      <h1 className="text-title text-ink">Data status</h1>
 
-        <button
-          type="button"
-          disabled={!isOnline || syncing || !isSupabaseConfigured}
-          onClick={() => void handleSyncNow()}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-touch px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-ink-3"
-        >
-          <RefreshCw className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-          <span>{syncing ? t('sync.syncing') : t('sync.syncNow')}</span>
-        </button>
+      <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
+        <div className="flex items-center justify-between text-label">
+          <span className="text-ink-2">Last upload time</span>
+          <span className="font-code text-ink">
+            {lastSyncedRow?.value ? new Date(lastSyncedRow.value).toLocaleString() : '—'}
+          </span>
+        </div>
 
-        {!isSupabaseConfigured && (
-          <p className="text-caption text-ink-2">{t('sync.localOnlyNote')}</p>
-        )}
+        <div className="flex items-center justify-between text-label">
+          <span className="text-ink-2">Items waiting</span>
+          <span className="font-code text-ink">{pendingCount}</span>
+        </div>
+
+        <div className="flex items-center justify-between text-label">
+          <span className="text-ink-2">Needs attention</span>
+          <span className="font-code text-ink">{quarantined.length}</span>
+        </div>
+
+        <div className="pt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={retrying}
+            onClick={() => void handleRetry()}
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-touch px-4 text-label font-semibold text-on-accent disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${retrying ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span>{t('common.retry', { defaultValue: 'Try again' })}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleCopyDiagnostics()}
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch px-4 text-label font-medium text-ink"
+          >
+            <Copy className="h-4 w-4 text-ink-2" aria-hidden="true" />
+            <span>{copied ? 'Copied' : 'Copy diagnostics'}</span>
+          </button>
+        </div>
       </div>
 
-      <div className="rounded-md border border-border bg-surface p-4 space-y-3">
-        <h2 className="text-heading text-ink">{t('sync.needsAttention')}</h2>
-        {!failedItems || failedItems.length === 0 ? (
-          <div className="flex items-center gap-2 text-label text-success">
-            <CheckCircle2 className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t('sync.allClear')}</span>
-          </div>
-        ) : (
+      {quarantined.length > 0 && (
+        <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
+          <h2 className="text-heading text-ink">Items needing attention</h2>
           <ul className="divide-y divide-border">
-            {failedItems.map((item) => (
-              <li key={item.id} className="py-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-label text-danger">
-                    <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.table}</span>
-                  </div>
-                  <p className="text-caption text-ink-2 truncate">{item.lastError}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleRetryFailed(item.id)}
-                  className="shrink-0 rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink"
-                >
-                  {t('sync.retry')}
-                </button>
+            {quarantined.map((q) => (
+              <li key={q.id} className="py-2 text-label flex items-center justify-between gap-2">
+                <span className="font-code text-ink-2">{q.table}</span>
+                <span className="text-danger">{q.reason}</span>
               </li>
             ))}
           </ul>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

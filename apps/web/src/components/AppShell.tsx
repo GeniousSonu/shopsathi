@@ -6,6 +6,7 @@ import {
   BarChart3,
   Building2,
   ClipboardList,
+  Loader2,
   LogOut,
   MoreHorizontal,
   Package,
@@ -22,19 +23,22 @@ import { TillivoLogo } from './TillivoLogo';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useAuth } from '../features/auth/AuthContext';
 import { businessRepo } from '../data/repos/businessRepo';
+import { consumeResetNotice } from '../data/sync/silentSync';
 import { db } from '../lib/db';
-import { requestPersistentStorage } from '../data/sync/syncEngine';
 
 export function AppShell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isOnline = useOnlineStatus();
-  const { session, organization, business, logout, refreshSession } = useAuth();
+  const { session, business, accessEvaluation, supportContact, logout, refreshSession } = useAuth();
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [showCalmOfflineLine, setShowCalmOfflineLine] = useState(false);
+  const [resetNotice, setResetNotice] = useState(() => consumeResetNotice());
 
   const pendingCount =
-    useLiveQuery(() => db.outbox.where('status').equals('pending').count(), []) ?? 0;
+    useLiveQuery(() => db.outbox.where('status').equals('pending').count(), [session?.orgId]) ?? 0;
   const orgBusinesses =
     useLiveQuery(
       () => (session ? db.businesses.where('orgId').equals(session.orgId).toArray() : []),
@@ -42,8 +46,13 @@ export function AppShell() {
     ) ?? [];
 
   useEffect(() => {
-    void requestPersistentStorage();
-  }, []);
+    if (isOnline) {
+      setShowCalmOfflineLine(false);
+      return;
+    }
+    const timer = setTimeout(() => setShowCalmOfflineLine(true), 10_000);
+    return () => clearTimeout(timer);
+  }, [isOnline]);
 
   const isOnboarding = pathname === '/onboarding';
   const isAuthenticatedShell = Boolean(session) && !isOnboarding;
@@ -57,9 +66,24 @@ export function AppShell() {
     (!envUrl || !envKey || !/^https:\/\/.+\.supabase\.co/.test(envUrl));
 
   const handleConfirmLogout = async () => {
-    setConfirmLogoutOpen(false);
-    await logout();
-    navigate('/login');
+    setLoggingOut(true);
+    try {
+      await logout();
+      setConfirmLogoutOpen(false);
+      navigate('/login');
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
+  const handleLogoutClick = async () => {
+    if (isOnline) {
+      await handleConfirmLogout();
+    } else if (pendingCount > 0) {
+      setConfirmLogoutOpen(true);
+    } else {
+      await handleConfirmLogout();
+    }
   };
 
   const bottomNavItems = [
@@ -87,35 +111,6 @@ export function AppShell() {
     { to: '/settings', label: t('more.settings'), icon: Settings, show: isOwner },
   ].filter((item) => item.show);
 
-  const syncPill = (
-    <Link
-      to="/sync"
-      className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-caption font-medium ${
-        isOnline && pendingCount === 0
-          ? 'bg-success-soft text-success'
-          : 'bg-warning-soft text-warning'
-      }`}
-      role="status"
-      aria-live="polite"
-    >
-      <span
-        className={`h-2 w-2 rounded-full ${
-          isOnline && pendingCount === 0 ? 'bg-success' : 'bg-warning'
-        }`}
-        aria-hidden="true"
-      />
-      <span>
-        {!isOnline
-          ? pendingCount > 0
-            ? t('sync.offlinePending', { count: pendingCount })
-            : t('status.offline')
-          : pendingCount > 0
-            ? t('sync.offlinePending', { count: pendingCount })
-            : t('sync.synced')}
-      </span>
-    </Link>
-  );
-
   if (!isAuthenticatedShell) {
     return (
       <div className="min-h-screen bg-canvas text-ink flex flex-col">
@@ -141,6 +136,22 @@ export function AppShell() {
           >
             Configuration warning: VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY is missing or invalid
             for this build.
+          </div>
+        )}
+
+        {resetNotice && (
+          <div
+            role="status"
+            className="border-b border-accent-border bg-accent-soft px-4 py-2 text-center text-caption font-medium text-accent flex items-center justify-center gap-3"
+          >
+            <span>{t('reset.appResetNotice', { defaultValue: 'The app was reset. Please log in again.' })}</span>
+            <button
+              type="button"
+              onClick={() => setResetNotice(false)}
+              className="underline text-caption"
+            >
+              OK
+            </button>
           </div>
         )}
 
@@ -173,7 +184,7 @@ export function AppShell() {
           </Link>
         </div>
 
-        <div className="px-3 py-3 border-b border-border space-y-2">
+        <div className="px-3 py-3 border-b border-border">
           {isOwner && orgBusinesses.length > 1 ? (
             <select
               aria-label={t('more.businesses')}
@@ -196,7 +207,6 @@ export function AppShell() {
               {business?.name ?? BRAND.name}
             </p>
           )}
-          <div className="px-1">{syncPill}</div>
         </div>
 
         <nav aria-label="Sidebar" className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
@@ -284,11 +294,16 @@ export function AppShell() {
             <LanguageSwitcher />
             <button
               type="button"
-              onClick={() => setConfirmLogoutOpen(true)}
+              disabled={loggingOut}
+              onClick={() => void handleLogoutClick()}
               aria-label={t('nav.logout')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 min-h-[38px] text-caption font-medium text-ink-2 hover:text-danger"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 min-h-[38px] text-caption font-medium text-ink-2 hover:text-danger disabled:opacity-60"
             >
-              <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {loggingOut ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
               <span>{t('nav.logout')}</span>
             </button>
           </div>
@@ -297,7 +312,7 @@ export function AppShell() {
 
       {/* Main Content Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile Top Bar */}
+        {/* Mobile Top Bar (clean: brand/shop name + business switcher + language) */}
         <header className="md:hidden sticky top-0 z-10 h-14 border-b border-border bg-surface px-4 flex items-center">
           <div className="flex w-full items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -313,7 +328,7 @@ export function AppShell() {
                       .switchActiveBusiness(e.target.value)
                       .then(() => refreshSession());
                   }}
-                  className="max-w-[140px] truncate bg-transparent text-heading text-ink cursor-pointer"
+                  className="max-w-[160px] truncate bg-transparent text-heading text-ink cursor-pointer"
                 >
                   {orgBusinesses.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -329,27 +344,33 @@ export function AppShell() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              {syncPill}
               <LanguageSwitcher />
             </div>
           </div>
         </header>
 
-        {organization?.isDemo && (
+        {/* Thin non-blocking offline line only after > 10s offline */}
+        {showCalmOfflineLine && (
           <div
             role="status"
-            className="border-b border-border bg-accent-soft px-4 py-1.5 text-center text-caption font-medium text-accent"
+            className="border-b border-border bg-surface-2 px-4 py-1.5 text-center text-caption text-ink-2"
           >
-            {t('demo.banner')}
+            {t('sync.calmOfflineLine', {
+              defaultValue: 'No internet. Everything is saved on this phone.',
+            })}
           </div>
         )}
 
-        {!isOnline && (
+        {/* Access Control Read-Only Banner when plan has ended */}
+        {accessEvaluation.state === 'read_only' && (
           <div
             role="alert"
-            className="border-b border-border bg-warning-soft px-4 py-2 text-center text-caption font-medium text-warning"
+            className="border-b border-danger/30 bg-danger-soft px-4 py-2.5 text-center text-label font-medium text-danger"
           >
-            {t('status.offlineBanner')}
+            {t('access.planEnded', {
+              contact: supportContact,
+              defaultValue: `Your ${BRAND.name} plan has ended. Contact ${supportContact} to activate.`,
+            })}
           </div>
         )}
 
@@ -397,7 +418,7 @@ export function AppShell() {
         </nav>
       </div>
 
-      {/* Logout Confirmation Modal (guards unsynced offline bills) */}
+      {/* Gentle offline logout confirmation (never blocks logout, never asks for manual sync) */}
       {confirmLogoutOpen && (
         <div
           role="dialog"
@@ -409,16 +430,12 @@ export function AppShell() {
             <h2 id="logout-dialog-title" className="text-heading text-ink">
               {t('nav.logout')}?
             </h2>
-            {pendingCount > 0 ? (
-              <p className="rounded-md bg-warning-soft p-3 text-label text-warning">
-                {pendingCount} offline change(s) have not synced yet. Connect to the internet and
-                sync before signing out to avoid losing local data.
-              </p>
-            ) : (
-              <p className="text-label text-ink-2">
-                You will need your password or PIN to sign back in.
-              </p>
-            )}
+            <p className="text-label text-ink-2">
+              {t('auth.offlineLogoutConfirm', {
+                defaultValue:
+                  'Some bills are saved on this phone and will upload when the internet is back. Log out anyway?',
+              })}
+            </p>
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
@@ -429,9 +446,9 @@ export function AppShell() {
               </button>
               <button
                 type="button"
-                disabled={pendingCount > 0}
+                disabled={loggingOut}
                 onClick={() => void handleConfirmLogout()}
-                className="inline-flex items-center justify-center rounded-md bg-danger px-4 min-h-touch text-label font-semibold text-white disabled:opacity-40"
+                className="inline-flex items-center justify-center rounded-md bg-danger px-4 min-h-touch text-label font-semibold text-white disabled:opacity-60"
               >
                 {t('nav.logout')}
               </button>

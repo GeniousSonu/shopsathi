@@ -1,6 +1,7 @@
 import { formatBillNumber, generateUuidV7 } from '@tillivo/shared';
 import type { Table } from 'dexie';
 import type { OutboxEntry, TillivoDB, SyncTableName } from '../../lib/db';
+import { scheduleSilentSync } from './silentSync';
 
 const APPEND_ONLY_TABLES = new Set<SyncTableName>([
   'stock_movements',
@@ -95,6 +96,7 @@ export async function enqueueOutbox(
     createdAt: now,
   };
   await database.outbox.put(entry);
+  scheduleSilentSync(300);
 }
 
 export function computeBackoffMs(attempts: number): number {

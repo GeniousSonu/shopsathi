@@ -5,7 +5,7 @@ import {
   type BusinessType,
   type CoinRules,
 } from '@tillivo/shared';
-import { db, type LocalBusiness, type LocalCategory } from '../../lib/db';
+import { db, metaDb, type LocalBusiness, type LocalCategory } from '../../lib/db';
 import { enqueueOutbox } from '../sync/syncEngine';
 
 export interface CreateBusinessInput {
@@ -81,7 +81,7 @@ export const businessRepo = {
   },
 
   async switchActiveBusiness(businessId: string): Promise<void> {
-    await db.sessions.update('current', {
+    await metaDb.sessions.update('current', {
       activeBusinessId: businessId,
       updatedAt: new Date().toISOString(),
     });

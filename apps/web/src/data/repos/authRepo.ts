@@ -14,6 +14,10 @@ import {
 } from '@tillivo/shared';
 import {
   db,
+  deleteOrgDb,
+  getOrgDb,
+  metaDb,
+  setActiveOrgDb,
   type LocalAuthAccount,
   type LocalBusiness,
   type LocalOrganization,
@@ -22,6 +26,8 @@ import {
 import { generateRecoveryCodes, generateUuid, hashSaltedSecret, randomHex } from '../../lib/crypto';
 import { extractEdgeError } from '../../lib/edgeError';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { broadcastAuthSync, flushOutboxWithTimeout } from '../sync/silentSync';
+import { requestPersistentStorage } from '../sync/syncEngine';
 
 const SESSION_DAYS = 30;
 const MAX_PIN_ATTEMPTS = 5;
@@ -139,7 +145,7 @@ export const authRepo = {
   async listLocalAccounts(): Promise<
     Array<{ id: string; username: string; displayName: string; role: RoleName; shopCode: string }>
   > {
-    const rows = await db.authAccounts.filter((a) => a.active).toArray();
+    const rows = await metaDb.authAccounts.filter((a) => a.active).toArray();
     return rows.map((r) => ({
       id: r.id,
       username: r.username,
@@ -150,17 +156,13 @@ export const authRepo = {
   },
 
   async getCurrentSession(): Promise<LocalSession | null> {
-    const session = await db.sessions.get('current');
+    const session = await metaDb.sessions.get('current');
     if (!session) return null;
     if (new Date(session.expiresAt).getTime() <= Date.now()) {
-      await db.sessions.delete('current');
+      await metaDb.sessions.delete('current');
       return null;
     }
-    const org = await db.organizations.get(session.orgId);
-    if (org?.isDemo && org.demoExpiresAt && new Date(org.demoExpiresAt).getTime() <= Date.now()) {
-      await db.sessions.delete('current');
-      return null;
-    }
+    setActiveOrgDb(session.orgId);
     return session;
   },
 
@@ -235,7 +237,7 @@ export const authRepo = {
       recoveryCodes = data.recoveryCodes;
     } else {
       // Offline/unit-test fallback only when Supabase is not configured
-      const existing = await db.authAccounts.where('username').equals(cleanUsername).first();
+      const existing = await metaDb.authAccounts.where('username').equals(cleanUsername).first();
       if (existing) {
         throw new AuthRepoError('auth.errors.usernameTaken');
       }
@@ -248,8 +250,6 @@ export const authRepo = {
       id: orgId,
       name: input.shopName.trim(),
       coinRules: { ...DEFAULT_COIN_RULES },
-      isDemo: false,
-      demoExpiresAt: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -309,16 +309,17 @@ export const authRepo = {
       updatedAt: now,
     };
 
-    await db.transaction(
-      'rw',
-      [db.organizations, db.businesses, db.authAccounts, db.sessions],
-      async () => {
-        await db.organizations.put(org);
-        await db.businesses.put(business);
-        await db.authAccounts.put(account);
-        await db.sessions.put(session);
-      },
-    );
+    const orgDb = setActiveOrgDb(orgId);
+    await orgDb.transaction('rw', [orgDb.organizations, orgDb.businesses], async () => {
+      await orgDb.organizations.put(org);
+      await orgDb.businesses.put(business);
+    });
+    await metaDb.transaction('rw', [metaDb.authAccounts, metaDb.sessions], async () => {
+      await metaDb.authAccounts.put(account);
+      await metaDb.sessions.put(session);
+    });
+    void requestPersistentStorage();
+    broadcastAuthSync({ type: 'login', orgId });
 
     saveLastSignInHint({
       mode: 'owner',
@@ -342,7 +343,7 @@ export const authRepo = {
       throw new AuthRepoError('auth.errors.invalidCredentials');
     }
 
-    const account = await db.authAccounts.where('username').equals(cleanUsername).first();
+    const account = await metaDb.authAccounts.where('username').equals(cleanUsername).first();
 
     // 1. Cached device login (works both offline & fast-path online)
     if (account) {
@@ -358,7 +359,7 @@ export const authRepo = {
       if (candidate !== account.secretHash) {
         const nextAttempts = account.failedAttempts + 1;
         const locked = nextAttempts >= MAX_PIN_ATTEMPTS;
-        await db.authAccounts.update(account.id, {
+        await metaDb.authAccounts.update(account.id, {
           failedAttempts: locked ? 0 : nextAttempts,
           lockedUntil: locked ? new Date(Date.now() + LOCK_MINUTES * 60_000).toISOString() : null,
           updatedAt: new Date().toISOString(),
@@ -369,14 +370,15 @@ export const authRepo = {
       }
 
       if (account.failedAttempts > 0 || account.lockedUntil) {
-        await db.authAccounts.update(account.id, {
+        await metaDb.authAccounts.update(account.id, {
           failedAttempts: 0,
           lockedUntil: null,
           updatedAt: new Date().toISOString(),
         });
       }
 
-      const businesses = await db.businesses.where('orgId').equals(account.orgId).toArray();
+      const orgDb = setActiveOrgDb(account.orgId);
+      const businesses = await orgDb.businesses.where('orgId').equals(account.orgId).toArray();
       const firstBiz = businesses[0];
       if (!firstBiz) {
         throw new AuthRepoError('auth.errors.missingShopData', 'ERR_NO_LOCAL_BUSINESS');
@@ -396,7 +398,9 @@ export const authRepo = {
         expiresAt: sessionExpiryIso(),
         updatedAt: new Date().toISOString(),
       };
-      await db.sessions.put(session);
+      await metaDb.sessions.put(session);
+      void requestPersistentStorage();
+      broadcastAuthSync({ type: 'login', orgId: account.orgId });
       saveLastSignInHint({
         mode: 'owner',
         username: account.username,
@@ -480,8 +484,6 @@ export const authRepo = {
       id: org.id,
       name: org.name,
       coinRules: (org.coin_rules as CoinRules) ?? { ...DEFAULT_COIN_RULES },
-      isDemo: Boolean(org.is_demo),
-      demoExpiresAt: org.demo_expires_at ?? null,
       createdAt: org.created_at ?? now,
       updatedAt: org.updated_at ?? now,
     };
@@ -547,16 +549,17 @@ export const authRepo = {
       updatedAt: now,
     };
 
-    await db.transaction(
-      'rw',
-      [db.organizations, db.businesses, db.authAccounts, db.sessions],
-      async () => {
-        await db.organizations.put(localOrg);
-        await db.businesses.bulkPut(localBusinesses);
-        await db.authAccounts.put(localAccount);
-        await db.sessions.put(session);
-      },
-    );
+    const orgDb = setActiveOrgDb(localOrg.id);
+    await orgDb.transaction('rw', [orgDb.organizations, orgDb.businesses], async () => {
+      await orgDb.organizations.put(localOrg);
+      await orgDb.businesses.bulkPut(localBusinesses);
+    });
+    await metaDb.transaction('rw', [metaDb.authAccounts, metaDb.sessions], async () => {
+      await metaDb.authAccounts.put(localAccount);
+      await metaDb.sessions.put(session);
+    });
+    void requestPersistentStorage();
+    broadcastAuthSync({ type: 'login', orgId: localOrg.id });
 
     saveLastSignInHint({
       mode: 'owner',
@@ -619,7 +622,7 @@ export const authRepo = {
       createdAt: now,
       updatedAt: now,
     };
-    await db.authAccounts.put(account);
+    await metaDb.authAccounts.put(account);
     return account;
   },
 
@@ -627,7 +630,7 @@ export const authRepo = {
     const shopCode = input.shopCode.trim().toUpperCase();
     const username = normalizeUsername(input.username);
 
-    const account = await db.authAccounts
+    const account = await metaDb.authAccounts
       .where('[shopCode+username]')
       .equals([shopCode, username])
       .first();
@@ -645,7 +648,7 @@ export const authRepo = {
       if (candidate !== account.secretHash) {
         const nextAttempts = account.failedAttempts + 1;
         const locked = nextAttempts >= MAX_PIN_ATTEMPTS;
-        await db.authAccounts.update(account.id, {
+        await metaDb.authAccounts.update(account.id, {
           failedAttempts: locked ? 0 : nextAttempts,
           lockedUntil: locked ? new Date(Date.now() + LOCK_MINUTES * 60_000).toISOString() : null,
           updatedAt: new Date().toISOString(),
@@ -654,14 +657,15 @@ export const authRepo = {
       }
 
       if (account.failedAttempts > 0 || account.lockedUntil) {
-        await db.authAccounts.update(account.id, {
+        await metaDb.authAccounts.update(account.id, {
           failedAttempts: 0,
           lockedUntil: null,
           updatedAt: new Date().toISOString(),
         });
       }
 
-      const businesses = await db.businesses.where('orgId').equals(account.orgId).toArray();
+      const orgDb = setActiveOrgDb(account.orgId);
+      const businesses = await orgDb.businesses.where('orgId').equals(account.orgId).toArray();
       const activeBusinessId = account.businessId ?? businesses[0]?.id ?? '';
 
       const session: LocalSession = {
@@ -678,7 +682,9 @@ export const authRepo = {
         expiresAt: sessionExpiryIso(),
         updatedAt: new Date().toISOString(),
       };
-      await db.sessions.put(session);
+      await metaDb.sessions.put(session);
+      void requestPersistentStorage();
+      broadcastAuthSync({ type: 'login', orgId: account.orgId });
       saveLastSignInHint({
         mode: 'staff',
         username: account.username,
@@ -731,8 +737,6 @@ export const authRepo = {
       id: String(org.id),
       name: String(org.name),
       coinRules: (org.coin_rules as CoinRules) ?? { ...DEFAULT_COIN_RULES },
-      isDemo: Boolean(org.is_demo),
-      demoExpiresAt: (org.demo_expires_at as string | null) ?? null,
       createdAt: String(org.created_at ?? now),
       updatedAt: String(org.updated_at ?? now),
     };
@@ -800,16 +804,17 @@ export const authRepo = {
       updatedAt: now,
     };
 
-    await db.transaction(
-      'rw',
-      [db.organizations, db.businesses, db.authAccounts, db.sessions],
-      async () => {
-        await db.organizations.put(localOrg);
-        await db.businesses.bulkPut(localBusinesses);
-        await db.authAccounts.put(localAccount);
-        await db.sessions.put(session);
-      },
-    );
+    const orgDb = setActiveOrgDb(localOrg.id);
+    await orgDb.transaction('rw', [orgDb.organizations, orgDb.businesses], async () => {
+      await orgDb.organizations.put(localOrg);
+      await orgDb.businesses.bulkPut(localBusinesses);
+    });
+    await metaDb.transaction('rw', [metaDb.authAccounts, metaDb.sessions], async () => {
+      await metaDb.authAccounts.put(localAccount);
+      await metaDb.sessions.put(session);
+    });
+    void requestPersistentStorage();
+    broadcastAuthSync({ type: 'login', orgId: localOrg.id });
 
     saveLastSignInHint({
       mode: 'staff',
@@ -824,55 +829,85 @@ export const authRepo = {
   async completeOnboarding(input: OnboardingInput): Promise<LocalSession> {
     const now = new Date().toISOString();
     const preloaded = getPreloadedCategories(input.businessType);
+    const orgDb = getOrgDb(input.orgId);
 
-    await db.transaction(
-      'rw',
-      [db.organizations, db.businesses, db.categories, db.sessions],
-      async () => {
-        if (input.coinRules) {
-          await db.organizations.update(input.orgId, {
-            coinRules: input.coinRules,
+    await orgDb.transaction('rw', [orgDb.organizations, orgDb.businesses, orgDb.categories], async () => {
+      if (input.coinRules) {
+        await orgDb.organizations.update(input.orgId, {
+          coinRules: input.coinRules,
+          updatedAt: now,
+        });
+      }
+      await orgDb.businesses.update(input.businessId, {
+        type: input.businessType,
+        upiId: input.upiId?.trim() || null,
+        updatedAt: now,
+      });
+
+      const existingCats = await orgDb.categories
+        .where('businessId')
+        .equals(input.businessId)
+        .count();
+      if (existingCats === 0) {
+        await orgDb.categories.bulkAdd(
+          preloaded.map((name) => ({
+            id: generateUuid(),
+            businessId: input.businessId,
+            name,
+            createdAt: now,
             updatedAt: now,
-          });
-        }
-        await db.businesses.update(input.businessId, {
-          type: input.businessType,
-          upiId: input.upiId?.trim() || null,
-          updatedAt: now,
-        });
+          })),
+        );
+      }
+    });
 
-        const existingCats = await db.categories
-          .where('businessId')
-          .equals(input.businessId)
-          .count();
-        if (existingCats === 0) {
-          await db.categories.bulkAdd(
-            preloaded.map((name) => ({
-              id: generateUuid(),
-              businessId: input.businessId,
-              name,
-              createdAt: now,
-              updatedAt: now,
-            })),
-          );
-        }
+    await metaDb.sessions.update('current', {
+      onboardingCompleted: true,
+      updatedAt: now,
+    });
 
-        await db.sessions.update('current', {
-          onboardingCompleted: true,
-          updatedAt: now,
-        });
-      },
-    );
-
-    const updated = await db.sessions.get('current');
+    const updated = await metaDb.sessions.get('current');
     if (!updated) throw new AuthRepoError('auth.errors.noSession');
     return updated;
   },
 
-  async logout(): Promise<void> {
+  async getPendingOutboxCount(orgId: string): Promise<number> {
+    const orgDb = getOrgDb(orgId);
+    return orgDb.outbox.where('status').equals('pending').count();
+  },
+
+  async removeLocalShop(orgId: string): Promise<void> {
+    const orgDb = getOrgDb(orgId);
+    let pending = await orgDb.outbox.where('status').equals('pending').count();
+    if (pending > 0 && navigator.onLine) {
+      await flushOutboxWithTimeout(orgId, 8000);
+      pending = await orgDb.outbox.where('status').equals('pending').count();
+    }
+    if (pending > 0) {
+      throw new AuthRepoError('settings.removeShopBlocked');
+    }
+    await deleteOrgDb(orgId);
+    const accounts = await metaDb.authAccounts.where('orgId').equals(orgId).toArray();
+    await metaDb.authAccounts.bulkDelete(accounts.map((a) => a.id));
+    await metaDb.sessions.delete('current');
     if (isSupabaseConfigured && supabase && navigator.onLine) {
       await supabase.auth.signOut().catch(() => undefined);
     }
-    await db.sessions.delete('current');
+    broadcastAuthSync({ type: 'logout' });
+  },
+
+  async logout(): Promise<void> {
+    const session = await metaDb.sessions.get('current');
+    if (session && navigator.onLine) {
+      const pending = await getOrgDb(session.orgId).outbox.where('status').equals('pending').count();
+      if (pending > 0) {
+        await flushOutboxWithTimeout(session.orgId, 8000);
+      }
+    }
+    if (isSupabaseConfigured && supabase && navigator.onLine) {
+      await supabase.auth.signOut().catch(() => undefined);
+    }
+    await metaDb.sessions.delete('current');
+    broadcastAuthSync({ type: 'logout' });
   },
 };

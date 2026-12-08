@@ -17,8 +17,6 @@ export interface LocalOrganization {
   id: string;
   name: string;
   coinRules: CoinRules;
-  isDemo: boolean;
-  demoExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -319,6 +317,37 @@ export interface OutboxEntry {
 export interface SyncStateEntry {
   table: SyncTableName;
   lastPulledAt: string;
+  lastSeq?: number;
+}
+
+export interface QuarantineEntry {
+  id: string;
+  table: SyncTableName;
+  rowId: string;
+  reason: string;
+  payload: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface SyncMetaEntry {
+  key: string;
+  value: string;
+  updatedAt: string;
+}
+
+export class TillivoMetaDB extends Dexie {
+  preferences!: Table<LocalPreference, string>;
+  authAccounts!: Table<LocalAuthAccount, string>;
+  sessions!: Table<LocalSession, string>;
+
+  constructor(name = 'tillivo_meta') {
+    super(name);
+    this.version(1).stores({
+      preferences: 'key, updatedAt',
+      authAccounts: 'id, orgId, [shopCode+username], username',
+      sessions: 'key',
+    });
+  }
 }
 
 export class TillivoDB extends Dexie {
@@ -344,8 +373,10 @@ export class TillivoDB extends Dexie {
   heldBills!: Table<LocalHeldBill, string>;
   outbox!: Table<OutboxEntry, string>;
   syncState!: Table<SyncStateEntry, SyncTableName>;
+  quarantine!: Table<QuarantineEntry, string>;
+  syncMeta!: Table<SyncMetaEntry, string>;
 
-  constructor(name = 'tillivo_local') {
+  constructor(name = 'tillivo_org_default') {
     super(name);
     this.version(1).stores({
       preferences: 'key, updatedAt',
@@ -382,7 +413,75 @@ export class TillivoDB extends Dexie {
       outbox: 'id, status, table, createdAt, nextRetryAt',
       syncState: 'table',
     });
+    this.version(4).stores({
+      preferences: 'key, updatedAt',
+      organizations: 'id, updatedAt',
+      businesses: 'id, orgId, code, updatedAt',
+      categories: 'id, businessId, name, updatedAt',
+      authAccounts: 'id, orgId, [shopCode+username], username',
+      sessions: 'key',
+      devices: 'id, businessId, code, updatedAt',
+      products: 'id, businessId, categoryId, name, updatedAt',
+      variants: 'id, productId, businessId, [businessId+barcode], barcode, sku, updatedAt',
+      stockMovements: 'id, businessId, variantId, createdAt, updatedAt',
+      customers: 'id, orgId, [orgId+phone], phone, updatedAt',
+      bills: 'id, businessId, billNo, customerId, publicToken, createdAt, updatedAt',
+      billItems: 'id, billId, businessId, variantId, updatedAt',
+      payments: 'id, billId, businessId, method, updatedAt',
+      coinLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+      creditLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+      returns: 'id, businessId, originalBillId, createdAt, updatedAt',
+      returnItems: 'id, returnId, businessId, billItemId, updatedAt',
+      auditLog: 'id, orgId, businessId, createdAt, updatedAt',
+      heldBills: 'id, businessId, createdAt',
+      outbox: 'id, status, table, createdAt, nextRetryAt',
+      syncState: 'table',
+      quarantine: 'id, table, rowId, createdAt',
+      syncMeta: 'key, updatedAt',
+    });
   }
 }
 
-export const db = new TillivoDB();
+export function getOrgDbName(orgId: string): string {
+  return `tillivo_org_${orgId}`;
+}
+
+export const metaDb = new TillivoMetaDB();
+const orgDbCache = new Map<string, TillivoDB>();
+let activeOrgId = 'default';
+
+export function getOrgDb(orgId: string): TillivoDB {
+  const key = orgId || 'default';
+  let instance = orgDbCache.get(key);
+  if (!instance) {
+    instance = new TillivoDB(getOrgDbName(key));
+    orgDbCache.set(key, instance);
+  }
+  return instance;
+}
+
+export function getActiveOrgId(): string {
+  return activeOrgId;
+}
+
+export function setActiveOrgDb(orgId: string | null): TillivoDB {
+  activeOrgId = orgId || 'default';
+  return getOrgDb(activeOrgId);
+}
+
+export async function deleteOrgDb(orgId: string): Promise<void> {
+  const instance = orgDbCache.get(orgId);
+  if (instance) {
+    instance.close();
+    orgDbCache.delete(orgId);
+  }
+  await Dexie.delete(getOrgDbName(orgId));
+}
+
+export const db: TillivoDB = new Proxy({} as TillivoDB, {
+  get(_target, prop) {
+    const active = getOrgDb(activeOrgId);
+    const val = Reflect.get(active, prop, active);
+    return typeof val === 'function' ? val.bind(active) : val;
+  },
+});

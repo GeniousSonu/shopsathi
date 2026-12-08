@@ -39,6 +39,7 @@ import { shareBill } from '../../device/whatsapp';
 import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';
 import { BarcodeScannerModal } from '../items/BarcodeScannerModal';
 import type { LocalCustomer, LocalHeldBill } from '../../lib/db';
+import { db } from '../../lib/db';
 
 interface CartRow extends CartLineInput {
   onHand: number;
@@ -46,7 +47,10 @@ interface CartRow extends CartLineInput {
 
 export function BillPage() {
   const { t, i18n } = useTranslation();
-  const { session, organization, business } = useAuth();
+  const { session, organization, business, accessEvaluation } = useAuth();
+  const isReadOnly = accessEvaluation.state === 'read_only';
+  const [syncIssueAlert, setSyncIssueAlert] = useState(false);
+  const [syncIssueDismissed, setSyncIssueDismissed] = useState(false);
 
   const [catalog, setCatalog] = useState<VariantWithProduct[]>([]);
   const [heldBills, setHeldBills] = useState<LocalHeldBill[]>([]);
@@ -118,6 +122,21 @@ export function BillPage() {
     ]);
     setCatalog(list);
     setHeldBills(held);
+
+    if (session.role === 'owner') {
+      try {
+        const [qCount, oldest] = await Promise.all([
+          db.quarantine.count(),
+          db.outbox.orderBy('createdAt').first(),
+        ]);
+        const online = typeof navigator !== 'undefined' ? navigator.onLine : true;
+        const stalePending =
+          online && oldest ? Date.now() - Date.parse(oldest.createdAt) > 15 * 60_000 : false;
+        setSyncIssueAlert(qCount > 0 || stalePending);
+      } catch {
+        // ignore inspection errors
+      }
+    }
   }, [session, canViewCost]);
 
   useEffect(() => {
@@ -415,6 +434,10 @@ export function BillPage() {
 
   const handleCompleteSale = async () => {
     if (!session || !business) return;
+    if (isReadOnly) {
+      setError(t('access.readOnlyActionBlocked'));
+      return;
+    }
     setError(null);
 
     const total = billCalc.totals.totalPaise;
@@ -524,7 +547,6 @@ export function BillPage() {
               type="button"
               onClick={async () => {
                 const canAutoSend =
-                  !organization?.isDemo &&
                   waSession?.status === 'connected' &&
                   waSession.gatewayOnline &&
                   selectedCustomer?.customer.whatsappOk &&
@@ -560,7 +582,6 @@ export function BillPage() {
                 shareBill({
                   model: receiptModel,
                   customerPhone: selectedCustomer?.customer.phone,
-                  isDemo: organization?.isDemo ?? false,
                 });
               }}
               className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch px-3 text-label text-ink"
@@ -595,7 +616,6 @@ export function BillPage() {
                     shareBill({
                       model: receiptModel,
                       customerPhone: selectedCustomer?.customer.phone,
-                      isDemo: organization?.isDemo ?? false,
                     })
                   }
                   className="text-accent underline"
@@ -752,6 +772,26 @@ export function BillPage() {
   return (
     <section className="mx-auto max-w-[1280px] space-y-3 pb-24">
       <RecoveryBannerCard />
+      {session?.role === 'owner' && syncIssueAlert && !syncIssueDismissed && (
+        <div
+          role="status"
+          className="rounded-md border border-warning bg-warning-soft px-3 py-2.5 flex items-center justify-between gap-3"
+        >
+          <p className="text-label text-ink">
+            {t('sync.stuckAlert')}{' '}
+            <Link to="/sync" className="underline font-semibold text-accent">
+              {t('settings.dataStatusTitle')}
+            </Link>
+          </p>
+          <button
+            type="button"
+            onClick={() => setSyncIssueDismissed(true)}
+            className="text-caption font-medium text-ink-2 px-2 py-1"
+          >
+            {t('common.close')}
+          </button>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -1029,8 +1069,9 @@ export function BillPage() {
 
             <button
               type="button"
+              disabled={isReadOnly}
               onClick={handleProceedToPayment}
-              className="flex-1 rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
+              className="flex-1 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-50 min-h-[56px] px-4 text-body font-semibold text-on-accent"
             >
               {t('bill.proceedPayment')}
             </button>

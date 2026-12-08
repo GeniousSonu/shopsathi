@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, Download } from 'lucide-react';
+import { Check, ChevronRight, Download, ShieldCheck, Trash2 } from 'lucide-react';
 import { BRAND } from '@tillivo/shared';
+import { authRepo } from '../../data/repos/authRepo';
 import { useAuth } from '../auth/AuthContext';
 import { businessRepo } from '../../data/repos/businessRepo';
 import { db } from '../../lib/db';
@@ -9,7 +11,10 @@ import { WhatsAppSettingsCard } from './WhatsAppSettingsCard';
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const { business, refreshSession } = useAuth();
+  const navigate = useNavigate();
+  const { session, business, accessEvaluation, supportContact, refreshSession } = useAuth();
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
 
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
@@ -175,8 +180,84 @@ export function SettingsPage() {
         <p className="text-caption text-ink-2">{t('settings.privacyNotice')}</p>
       </div>
 
+      <div className="rounded-md border border-border bg-surface p-4 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-heading text-ink flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-accent" aria-hidden="true" />
+            <span>Account & Plan</span>
+          </h2>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-caption font-semibold ${
+              accessEvaluation.state === 'read_only'
+                ? 'bg-danger-soft text-danger'
+                : accessEvaluation.state === 'grace'
+                  ? 'bg-warning-soft text-warning'
+                  : 'bg-success-soft text-success'
+            }`}
+          >
+            {accessEvaluation.state === 'read_only'
+              ? 'Ended'
+              : accessEvaluation.daysLeft === null
+                ? 'Active'
+                : `Trial: ${accessEvaluation.daysLeft} days left`}
+          </span>
+        </div>
+        <p className="text-caption text-ink-2">Support: {supportContact}</p>
+      </div>
+
+      <div className="rounded-md border border-border bg-surface divide-y divide-border">
+        <Link
+          to="/sync"
+          className="p-4 flex items-center justify-between gap-3 min-h-touch hover:bg-surface-2/60"
+        >
+          <div>
+            <p className="text-body font-medium text-ink">Data status</p>
+            <p className="text-caption text-ink-2">Last upload time, waiting items, and diagnostics</p>
+          </div>
+          <ChevronRight className="h-4 w-4 text-ink-3" aria-hidden="true" />
+        </Link>
+
+        {session?.role === 'owner' && (
+          <div className="p-4 space-y-2">
+            {removeError && (
+              <p role="alert" className="text-caption text-danger">
+                {removeError}
+              </p>
+            )}
+            <button
+              type="button"
+              disabled={removing}
+              onClick={async () => {
+                if (!session) return;
+                setRemoveError(null);
+                setRemoving(true);
+                try {
+                  await authRepo.removeLocalShop(session.orgId);
+                  navigate('/');
+                } catch (err) {
+                  setRemoveError(err instanceof Error ? t(err.message) : 'Could not remove shop');
+                } finally {
+                  setRemoving(false);
+                }
+              }}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-danger/30 bg-danger-soft px-4 min-h-touch text-label font-medium text-danger disabled:opacity-60"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <span>Remove this shop from this phone</span>
+            </button>
+          </div>
+        )}
+      </div>
+
       <div className="rounded-md border border-border bg-surface p-4 space-y-1">
-        <h2 className="text-heading text-ink">{t('settings.aboutTitle')}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-heading text-ink">{t('settings.aboutTitle')}</h2>
+          {BRAND.appStage === 'beta' && (
+            <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-caption font-medium text-ink-2">
+              Beta
+            </span>
+          )}
+        </div>
         <p className="text-caption text-ink-2">{t('settings.aboutText')}</p>
       </div>
 
