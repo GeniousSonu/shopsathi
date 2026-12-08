@@ -25,7 +25,7 @@ export default defineConfig({
         short_name: 'Tillivo',
         description: 'Offline-first multi-shop billing, inventory, and loyalty coin app',
         theme_color: '#702bc5',
-        background_color: '#f3f3f0',
+        background_color: '#f7f7f9',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

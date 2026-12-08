@@ -64,7 +64,7 @@ export function SettingsPage() {
   };
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
+    <section className="mx-auto max-w-[900px] space-y-4">
       <h1 className="text-title text-ink">{t('more.settings')}</h1>
 
       <form
@@ -155,7 +155,7 @@ export function SettingsPage() {
 
         <button
           type="submit"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink min-h-touch text-body font-semibold text-on-ink"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-touch text-body font-semibold text-on-accent"
         >
           <Check className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           <span>{saved ? t('settings.saved') : t('settings.save')}</span>

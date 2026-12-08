@@ -242,7 +242,7 @@ export function WhatsAppSettingsCard() {
             <button
               type="submit"
               disabled={busy}
-              className="rounded-md bg-ink px-4 min-h-touch text-label font-semibold text-on-ink"
+              className="rounded-md bg-accent hover:bg-accent-hover px-4 min-h-touch text-label font-semibold text-on-accent"
             >
               {t('wa.linkButton')}
             </button>

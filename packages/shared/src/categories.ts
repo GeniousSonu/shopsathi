@@ -1,12 +1,24 @@
-export const BUSINESS_TYPES = ['shoe', 'nursery', 'jewellery', 'cosmetics', 'general'] as const;
+export const BUSINESS_TYPES = [
+  'shoe',
+  'clothing',
+  'electronics',
+  'nursery',
+  'jewellery',
+  'cosmetics',
+  'general',
+  'other',
+] as const;
 export type BusinessType = (typeof BUSINESS_TYPES)[number];
 
 const PRELOADED_CATEGORIES: Record<BusinessType, readonly string[]> = {
   shoe: ['Men', 'Women', 'Kids', 'Sandals', 'Sports', 'Slippers'],
+  clothing: ['Men', 'Women', 'Kids', 'Ethnic', 'Casual', 'Innerwear'],
+  electronics: ['Mobiles', 'Accessories', 'Audio', 'Cables & Chargers', 'Appliances'],
   nursery: ['Indoor', 'Outdoor', 'Seeds', 'Pots', 'Soil', 'Fertilizer'],
   jewellery: ['Earrings', 'Necklaces', 'Bangles', 'Rings', 'Bridal', 'Hair Accessories'],
   cosmetics: ['Skincare', 'Makeup', 'Haircare', 'Fragrance', 'Personal Care'],
   general: ['Popular', 'New Arrivals', 'Accessories', 'Other'],
+  other: ['Popular', 'New Arrivals', 'General', 'Other'],
 };
 
 export function getPreloadedCategories(type: BusinessType): readonly string[] {

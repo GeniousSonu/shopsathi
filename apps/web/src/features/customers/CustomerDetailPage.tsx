@@ -50,7 +50,7 @@ export function CustomerDetailPage() {
 
   if (!summary) {
     return (
-      <section className="mx-auto max-w-[560px]">
+      <section className="mx-auto max-w-[900px]">
         <div className="rounded-md border border-border bg-surface p-4 text-body text-ink-2">
           {t('customers.empty')}
         </div>
@@ -148,7 +148,7 @@ export function CustomerDetailPage() {
   };
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
+    <section className="mx-auto max-w-[900px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-2">
         <h1 className="text-title text-ink">{summary.customer.name || summary.customer.phone}</h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -222,7 +222,7 @@ export function CustomerDetailPage() {
             />
             <button
               type="submit"
-              className="rounded-md bg-ink px-3 text-caption font-semibold text-on-ink"
+              className="rounded-md bg-accent hover:bg-accent-hover px-3 text-caption font-semibold text-on-accent"
             >
               {t('wa.verifyOtp')}
             </button>
@@ -268,7 +268,7 @@ export function CustomerDetailPage() {
             />
             <button
               type="submit"
-              className="rounded-md bg-ink px-4 min-h-touch text-label font-semibold text-on-ink"
+              className="rounded-md bg-accent hover:bg-accent-hover px-4 min-h-touch text-label font-semibold text-on-accent"
             >
               {t('customers.recordPayment')}
             </button>

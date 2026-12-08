@@ -44,7 +44,7 @@ export function DiagnosticsPage() {
   };
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
+    <section className="mx-auto max-w-[900px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-3">
         <h1 className="text-title text-ink">{t('diagnostics.title')}</h1>
         <dl className="divide-y divide-border text-label">

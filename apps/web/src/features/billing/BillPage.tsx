@@ -496,7 +496,7 @@ export function BillPage() {
     };
 
     return (
-      <section className="mx-auto max-w-[560px] space-y-4">
+      <section className="mx-auto max-w-[1280px] space-y-4">
         <div className="rounded-md border border-border bg-surface p-5 text-center space-y-4">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-success-soft text-success">
             <Check className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
@@ -624,7 +624,7 @@ export function BillPage() {
               setOtpVerifiedToken(null);
               setStep('cart');
             }}
-            className="inline-flex w-full items-center justify-center rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+            className="inline-flex w-full items-center justify-center rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
           >
             {t('bill.newBill')}
           </button>
@@ -635,7 +635,7 @@ export function BillPage() {
 
   if (step === 'payment') {
     return (
-      <section className="mx-auto max-w-[560px] space-y-4">
+      <section className="mx-auto max-w-[1280px] space-y-4">
         <div className="rounded-md border border-border bg-surface p-4 space-y-4">
           <div className="flex items-center justify-between">
             <h1 className="text-title text-ink">{t('bill.paymentTitle')}</h1>
@@ -738,7 +738,7 @@ export function BillPage() {
             <button
               type="button"
               onClick={() => void handleCompleteSale()}
-              className="flex-1 rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+              className="flex-1 rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
             >
               {t('bill.confirmPayment')}
             </button>
@@ -749,12 +749,12 @@ export function BillPage() {
   }
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-3 pb-24">
+    <section className="mx-auto max-w-[1280px] space-y-3 pb-24">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setScannerOpen(true)}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
         >
           <ScanBarcode className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
           <span>{t('bill.scanItem')}</span>
@@ -1028,7 +1028,7 @@ export function BillPage() {
             <button
               type="button"
               onClick={handleProceedToPayment}
-              className="flex-1 rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+              className="flex-1 rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
             >
               {t('bill.proceedPayment')}
             </button>
@@ -1097,7 +1097,7 @@ export function BillPage() {
               <button
                 type="submit"
                 disabled={otpCode.length !== 6}
-                className="flex-1 rounded-md bg-ink min-h-touch text-label font-semibold text-on-ink disabled:opacity-50"
+                className="flex-1 rounded-md bg-accent hover:bg-accent-hover min-h-touch text-label font-semibold text-on-accent disabled:opacity-50"
               >
                 {t('wa.verifyOtp')}
               </button>
@@ -1139,7 +1139,7 @@ export function BillPage() {
               </button>
               <button
                 type="submit"
-                className="flex-1 rounded-md bg-ink min-h-touch text-label font-semibold text-on-ink"
+                className="flex-1 rounded-md bg-accent hover:bg-accent-hover min-h-touch text-label font-semibold text-on-accent"
               >
                 {t('bill.approve')}
               </button>

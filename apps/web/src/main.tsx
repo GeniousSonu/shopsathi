@@ -12,6 +12,8 @@ import '@fontsource/noto-sans-bengali/600.css';
 import '@fontsource/noto-sans-oriya/400.css';
 import '@fontsource/noto-sans-oriya/500.css';
 import '@fontsource/noto-sans-oriya/600.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
 import './i18n';
 import './styles/index.css';
 import App from './App';

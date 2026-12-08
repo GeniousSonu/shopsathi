@@ -19,6 +19,11 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .font-code {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
@@ -27,6 +32,11 @@
   :lang(hi),
   :lang(bn),
   :lang(or) {
-    line-height: calc(var(--lh-body) + var(--lh-indic-bonus));
+    line-height: 1.5;
+  }
+
+  .indic-optical {
+    line-height: 1.5;
+    font-size: 1.04em;
   }
 }

@@ -116,7 +116,7 @@ export function StockPage() {
   };
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
+    <section className="mx-auto max-w-[1280px] space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-title text-ink">{t('stock.title')}</h1>
         {canAdjust && (
@@ -217,7 +217,7 @@ export function StockPage() {
           <div className="flex gap-2">
             <button
               type="submit"
-              className="flex-1 rounded-md bg-ink min-h-touch px-4 text-label font-semibold text-on-ink"
+              className="flex-1 rounded-md bg-accent hover:bg-accent-hover min-h-touch px-4 text-label font-semibold text-on-accent"
             >
               {t('stock.apply')}
             </button>
@@ -319,7 +319,7 @@ export function StockPage() {
         <button
           type="button"
           onClick={() => void handleApplyCount()}
-          className="inline-flex w-full items-center justify-center rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+          className="inline-flex w-full items-center justify-center rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
         >
           {t('stock.applyCount')}
         </button>

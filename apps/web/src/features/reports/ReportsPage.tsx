@@ -84,7 +84,7 @@ export function ReportsPage() {
   if (!report) return null;
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
+    <section className="mx-auto max-w-[1280px] space-y-4">
       <div className="flex items-center justify-between gap-2 print:hidden">
         <h1 className="text-title text-ink">{t('more.reports')}</h1>
         {canExport && (
@@ -236,7 +236,7 @@ export function ReportsPage() {
           />
           <button
             type="submit"
-            className="rounded-md bg-ink px-4 min-h-touch text-label font-semibold text-on-ink"
+            className="rounded-md bg-accent hover:bg-accent-hover px-4 min-h-touch text-label font-semibold text-on-accent"
           >
             {t('reports.saveDayClose')}
           </button>

@@ -57,13 +57,13 @@ export function CustomersPage() {
   };
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
+    <section className="mx-auto max-w-[1280px] space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-title text-ink">{t('customers.title')}</h1>
         <button
           type="button"
           onClick={() => setShowAdd((s) => !s)}
-          className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 min-h-touch text-label font-semibold text-on-ink"
+          className="inline-flex items-center gap-1.5 rounded-md bg-accent hover:bg-accent-hover px-3 min-h-touch text-label font-semibold text-on-accent"
         >
           <UserPlus className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           <span>{t('customers.add')}</span>
@@ -123,7 +123,7 @@ export function CustomersPage() {
 
           <button
             type="submit"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink min-h-touch px-4 text-body font-semibold text-on-ink"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-touch px-4 text-body font-semibold text-on-accent"
           >
             <Plus className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('customers.save')}</span>

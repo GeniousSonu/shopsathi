@@ -122,7 +122,7 @@ export function ProductFormPage() {
   };
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
+    <section className="mx-auto max-w-[900px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-3">
         <h1 className="text-title text-ink">{t('items.newTitle')}</h1>
 
@@ -353,7 +353,7 @@ export function ProductFormPage() {
             type="button"
             disabled={saving}
             onClick={() => void handleSave(false)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
           >
             <Check className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('items.save')}</span>

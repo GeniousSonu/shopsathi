@@ -102,7 +102,7 @@ export function BarcodeScannerModal({
           type="button"
           onClick={onClose}
           aria-label={t('scanner.close')}
-          className="inline-flex items-center justify-center rounded-md border border-border-strong min-h-touch min-w-touch px-3 text-on-ink"
+          className="inline-flex items-center justify-center rounded-md border border-border-strong min-h-touch min-w-touch px-3 text-on-accent"
         >
           <X className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
         </button>
@@ -150,7 +150,7 @@ export function BarcodeScannerModal({
           </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-ink px-4 min-h-touch text-label font-semibold text-on-ink"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover px-4 min-h-touch text-label font-semibold text-on-accent"
           >
             <Keyboard className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('scanner.addCode')}</span>

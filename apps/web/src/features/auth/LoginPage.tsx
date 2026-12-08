@@ -4,10 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, KeyRound, Store, UserCheck, Zap } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, Store, UserCheck, Zap } from 'lucide-react';
 import { authRepo } from '../../data/repos/authRepo';
 import { whatsappRepo } from '../../data/repos/whatsappRepo';
-import { TillivoLogo } from '../../components/TillivoLogo';
 import { useAuth } from './AuthContext';
 
 const ownerLoginSchema = z.object({
@@ -101,12 +100,19 @@ export function LoginPage() {
   };
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
-      <div className="rounded-md border border-border bg-surface p-4 space-y-4">
-        <div className="flex items-center gap-3">
-          <TillivoLogo size={40} decorative />
-          <h1 className="text-title text-ink">{t('auth.loginTitle')}</h1>
-        </div>
+    <section className="mx-auto max-w-[480px] space-y-4">
+      <div>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-label font-medium text-ink-2 hover:text-ink min-h-touch"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>{t('onboarding.back')}</span>
+        </Link>
+      </div>
+
+      <div className="rounded-lg border border-border bg-surface p-5 md:p-6 space-y-4">
+        <h1 className="text-title text-ink">{t('auth.loginTitle')}</h1>
 
         {localAccounts.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
@@ -119,7 +125,7 @@ export function LoginPage() {
                 key={acc.id}
                 type="button"
                 onClick={() => handleQuickFill(acc)}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-accent bg-accent-soft px-2.5 py-1 text-caption font-medium text-accent"
+                className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-caption font-medium text-accent"
               >
                 <span>{acc.displayName}</span>
                 <span className="opacity-75">@{acc.username}</span>
@@ -128,7 +134,8 @@ export function LoginPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2" role="tablist">
+        {/* Unified Segmented Control */}
+        <div className="grid grid-cols-2 gap-1 rounded-md bg-surface-2 p-1" role="tablist">
           <button
             type="button"
             role="tab"
@@ -137,13 +144,13 @@ export function LoginPage() {
               setMode('owner');
               setServerError(null);
             }}
-            className={`inline-flex items-center justify-center gap-2 rounded-md border min-h-touch px-3 text-label ${
+            className={`inline-flex items-center justify-center gap-2 rounded-sm min-h-[40px] px-3 text-label font-medium transition-colors ${
               mode === 'owner'
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-border bg-surface text-ink-2'
+                ? 'bg-surface text-ink shadow-sm font-semibold'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
-            <Store className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <Store className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('auth.ownerTab')}</span>
           </button>
 
@@ -155,19 +162,19 @@ export function LoginPage() {
               setMode('staff');
               setServerError(null);
             }}
-            className={`inline-flex items-center justify-center gap-2 rounded-md border min-h-touch px-3 text-label ${
+            className={`inline-flex items-center justify-center gap-2 rounded-sm min-h-[40px] px-3 text-label font-medium transition-colors ${
               mode === 'staff'
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-border bg-surface text-ink-2'
+                ? 'bg-surface text-ink shadow-sm font-semibold'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
-            <KeyRound className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <KeyRound className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('auth.staffTab')}</span>
           </button>
         </div>
 
         {serverError && (
-          <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-label text-danger">
+          <div role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-label text-danger">
             {serverError}
           </div>
         )}
@@ -175,7 +182,7 @@ export function LoginPage() {
         {mode === 'owner' ? (
           <form onSubmit={ownerForm.handleSubmit(onOwnerSubmit)} className="space-y-3" noValidate>
             <div>
-              <label htmlFor="owner-username" className="block text-label text-ink mb-1">
+              <label htmlFor="owner-username" className="block text-label font-medium text-ink mb-1">
                 {t('auth.username')}
               </label>
               <input
@@ -186,6 +193,7 @@ export function LoginPage() {
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="next"
+                placeholder="e.g. ramesh_shop"
                 required
                 {...ownerForm.register('username')}
                 className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
@@ -196,8 +204,8 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="owner-password" className="block text-label text-ink mb-1">
-                {t('auth.password')}
+              <label htmlFor="owner-password" className="block text-label font-medium text-ink mb-1">
+                Password
               </label>
               <div className="relative">
                 <input
@@ -216,18 +224,22 @@ export function LoginPage() {
                   aria-pressed={showPassword}
                   className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-ink-2"
                 >
-                  {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-5 w-5" aria-hidden="true" />
+                  )}
                 </button>
               </div>
               {ownerForm.formState.errors.password && (
-                <p className="mt-1 text-caption text-danger">{t('auth.errors.passwordShort')}</p>
+                <p className="mt-1 text-caption text-danger">{t('auth.errors.invalidCredentials')}</p>
               )}
             </div>
 
             <button
               type="submit"
               disabled={ownerForm.formState.isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[48px] px-4 text-body font-semibold text-on-accent transition-colors disabled:opacity-50"
             >
               <UserCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               <span>{t('auth.signIn')}</span>
@@ -240,7 +252,7 @@ export function LoginPage() {
                   setRecoveryOpen((v) => !v);
                   setRecMessage(null);
                 }}
-                className="text-label text-accent min-h-touch"
+                className="text-label font-medium text-accent min-h-touch"
               >
                 {t('wa.forgotPassword')}
               </button>
@@ -249,15 +261,18 @@ export function LoginPage() {
         ) : (
           <form onSubmit={staffForm.handleSubmit(onStaffSubmit)} className="space-y-3" noValidate>
             <div>
-              <label htmlFor="staff-shop-code" className="block text-label text-ink mb-1">
+              <label htmlFor="staff-shop-code" className="block text-label font-medium text-ink mb-1">
                 {t('auth.shopCode')}
               </label>
               <input
                 id="staff-shop-code"
                 type="text"
                 autoCapitalize="characters"
+                enterKeyHint="next"
+                placeholder="e.g. HAA45"
+                required
                 {...staffForm.register('shopCode')}
-                className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink uppercase"
+                className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink uppercase font-code"
               />
               {staffForm.formState.errors.shopCode && (
                 <p className="mt-1 text-caption text-danger">{t('auth.errors.required')}</p>
@@ -265,7 +280,7 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="staff-username" className="block text-label text-ink mb-1">
+              <label htmlFor="staff-username" className="block text-label font-medium text-ink mb-1">
                 {t('auth.username')}
               </label>
               <input
@@ -286,7 +301,7 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="staff-pin" className="block text-label text-ink mb-1">
+              <label htmlFor="staff-pin" className="block text-label font-medium text-ink mb-1">
                 {t('auth.pin')}
               </label>
               <input
@@ -294,8 +309,10 @@ export function LoginPage() {
                 type="password"
                 inputMode="numeric"
                 maxLength={6}
+                enterKeyHint="done"
+                required
                 {...staffForm.register('pin')}
-                className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink tabular-nums"
+                className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink font-code"
               />
               {staffForm.formState.errors.pin && (
                 <p className="mt-1 text-caption text-danger">{t('auth.errors.pinFormat')}</p>
@@ -305,7 +322,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={staffForm.formState.isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink min-h-[56px] px-4 text-body font-semibold text-on-ink"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[48px] px-4 text-body font-semibold text-on-accent transition-colors disabled:opacity-50"
             >
               <KeyRound className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               <span>{t('auth.signIn')}</span>
@@ -313,7 +330,7 @@ export function LoginPage() {
           </form>
         )}
 
-        <div className="pt-2 border-t border-border text-center">
+        <div className="pt-3 border-t border-border text-center">
           <Link
             to="/signup"
             className="inline-flex items-center justify-center min-h-touch text-label text-accent font-medium"
@@ -324,11 +341,11 @@ export function LoginPage() {
       </div>
 
       {recoveryOpen && mode === 'owner' && (
-        <div className="rounded-md border border-border bg-surface p-4 space-y-3">
+        <div className="rounded-lg border border-border bg-surface p-5 space-y-3">
           <h2 className="text-heading text-ink">{t('wa.recoveryTitle')}</h2>
           <p className="text-caption text-ink-2">{t('wa.recoveryHint')}</p>
           {recMessage && (
-            <div className="rounded-sm bg-surface-2 px-3 py-2 text-caption text-ink">
+            <div className="rounded-md bg-surface-2 px-3 py-2 text-caption text-ink">
               {recMessage}
             </div>
           )}
@@ -352,7 +369,7 @@ export function LoginPage() {
                 setRecMessage(t('wa.recoveryGenericSent'));
               }
             }}
-            className="inline-flex w-full items-center justify-center rounded-md border border-border bg-surface min-h-touch text-label text-ink"
+            className="inline-flex w-full items-center justify-center rounded-md border border-border bg-surface min-h-touch text-label font-medium text-ink"
           >
             {t('wa.sendRecoveryOtp')}
           </button>
@@ -363,7 +380,7 @@ export function LoginPage() {
             placeholder={t('wa.otpInputLabel')}
             value={recCode}
             onChange={(e) => setRecCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+            className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink font-code"
           />
           <input
             type="password"
@@ -382,7 +399,7 @@ export function LoginPage() {
               );
               setRecMessage(res.ok ? t('wa.passwordResetDone') : (res.error ?? t('wa.otpInvalid')));
             }}
-            className="inline-flex w-full items-center justify-center rounded-md bg-ink min-h-touch text-label font-semibold text-on-ink"
+            className="inline-flex w-full items-center justify-center rounded-md bg-accent hover:bg-accent-hover min-h-touch text-label font-semibold text-on-accent"
           >
             {t('wa.resetPassword')}
           </button>

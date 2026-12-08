@@ -91,10 +91,13 @@
     "finish": "Start billing",
     "types": {
       "shoe": "Shoe store",
+      "clothing": "Clothing & apparel",
+      "electronics": "Electronics & mobile",
       "nursery": "Plant nursery",
       "jewellery": "Jewellery",
       "cosmetics": "Cosmetics & imitation",
-      "general": "General store"
+      "general": "General store",
+      "other": "Other / Custom"
     }
   },
   "placeholder": {

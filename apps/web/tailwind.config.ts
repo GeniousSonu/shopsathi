@@ -16,7 +16,9 @@ export default {
         'on-ink': 'var(--color-on-ink)',
         accent: {
           DEFAULT: 'var(--color-accent)',
+          hover: 'var(--color-accent-hover)',
           soft: 'var(--color-accent-soft)',
+          border: 'var(--color-accent-border)',
           foreground: 'var(--color-on-accent)',
         },
         success: {
@@ -34,6 +36,7 @@ export default {
       },
       fontFamily: {
         sans: ['var(--font-sans)'],
+        mono: ['var(--font-mono)'],
       },
       fontSize: {
         display: ['var(--text-display)', { lineHeight: 'var(--lh-display)', fontWeight: '600' }],

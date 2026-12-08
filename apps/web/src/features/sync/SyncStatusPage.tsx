@@ -38,7 +38,7 @@ export function SyncStatusPage() {
   };
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
+    <section className="mx-auto max-w-[900px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-3">
         <h1 className="text-title text-ink">{t('sync.title')}</h1>
         <p className="text-label text-ink-2">
@@ -49,7 +49,7 @@ export function SyncStatusPage() {
           type="button"
           disabled={!isOnline || syncing || !isSupabaseConfigured}
           onClick={() => void handleSyncNow()}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink min-h-touch px-4 text-body font-semibold text-on-ink disabled:bg-surface-2 disabled:text-ink-3"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-touch px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-ink-3"
         >
           <RefreshCw className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           <span>{syncing ? t('sync.syncing') : t('sync.syncNow')}</span>

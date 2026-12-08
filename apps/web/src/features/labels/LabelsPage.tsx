@@ -57,13 +57,13 @@ export function LabelsPage() {
   }, [session, canViewCost]);
 
   return (
-    <section className="mx-auto max-w-[560px] space-y-4">
+    <section className="mx-auto max-w-[1280px] space-y-4">
       <div className="flex items-center justify-between gap-2 print:hidden">
         <h1 className="text-title text-ink">{t('labels.title')}</h1>
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-md bg-ink px-4 min-h-touch text-label font-semibold text-on-ink"
+          className="inline-flex items-center gap-2 rounded-md bg-accent hover:bg-accent-hover px-4 min-h-touch text-label font-semibold text-on-accent"
         >
           <Printer className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           <span>{t('labels.printSheet')}</span>
