@@ -35,16 +35,36 @@ Deno.serve(async (req) => {
       email_confirm: true,
     });
     if (userErr || !userData.user) {
-      return jsonResponse({ error: userErr?.message ?? 'User creation failed' }, 400);
+      const msg = userErr?.message ?? 'User creation failed';
+      const isDuplicate = /already\s+(been\s+)?registered|already\s+exists/i.test(msg);
+      return jsonResponse(
+        {
+          error: isDuplicate ? 'Username is already taken' : msg,
+          ...(isDuplicate ? { code: 'username_taken' } : {}),
+        },
+        isDuplicate ? 409 : 400,
+      );
     }
 
     const userId = userData.user.id;
+    let orgId: string | null = null;
+    const rollback = async () => {
+      if (orgId) {
+        await admin.from('organizations').delete().eq('id', orgId);
+      }
+      await admin.auth.admin.deleteUser(userId);
+    };
+
     const { data: org, error: orgErr } = await admin
       .from('organizations')
       .insert({ name: String(shopName).trim() })
       .select()
       .single();
-    if (orgErr) return jsonResponse({ error: orgErr.message }, 500);
+    if (orgErr || !org) {
+      await rollback();
+      return jsonResponse({ error: orgErr?.message ?? 'Organization creation failed' }, 500);
+    }
+    orgId = org.id;
 
     const codePrefix = String(shopName)
       .toUpperCase()
@@ -58,17 +78,24 @@ Deno.serve(async (req) => {
       .insert({ org_id: org.id, name: String(shopName).trim(), type: 'general', code: shopCode })
       .select()
       .single();
-    if (bizErr) return jsonResponse({ error: bizErr.message }, 500);
+    if (bizErr || !business) {
+      await rollback();
+      return jsonResponse({ error: bizErr?.message ?? 'Business creation failed' }, 500);
+    }
 
-    await admin.from('profiles').insert({
+    const { error: profileErr } = await admin.from('profiles').insert({
       user_id: userId,
       org_id: org.id,
       display_name: String(ownerName).trim(),
       username: cleanUsername,
       language,
     });
+    if (profileErr) {
+      await rollback();
+      return jsonResponse({ error: profileErr.message }, 500);
+    }
 
-    await admin.from('memberships').insert({
+    const { error: memErr } = await admin.from('memberships').insert({
       user_id: userId,
       org_id: org.id,
       business_id: null,
@@ -76,12 +103,20 @@ Deno.serve(async (req) => {
       permissions: {},
       max_discount_percent: 100,
     });
+    if (memErr) {
+      await rollback();
+      return jsonResponse({ error: memErr.message }, 500);
+    }
 
     const codes = generateRecoveryCodes(10);
     const hashedRows = await Promise.all(
       codes.map(async (c) => ({ user_id: userId, org_id: org.id, code_hash: await sha256Hex(c) })),
     );
-    await admin.from('recovery_codes').insert(hashedRows);
+    const { error: rcErr } = await admin.from('recovery_codes').insert(hashedRows);
+    if (rcErr) {
+      await rollback();
+      return jsonResponse({ error: rcErr.message }, 500);
+    }
 
     return jsonResponse({
       userId,

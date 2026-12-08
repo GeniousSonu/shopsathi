@@ -127,7 +127,28 @@ export const authRepo = {
         },
       });
       if (error || !data?.userId) {
-        throw new Error(error?.message ?? 'auth.errors.signupFailed');
+        let serverMsg: string | undefined;
+        let serverCode: string | undefined;
+        const ctx = (error as { context?: unknown } | null)?.context;
+        if (ctx && typeof (ctx as Response).json === 'function') {
+          try {
+            const payload = (await (ctx as Response).clone().json()) as {
+              error?: string;
+              code?: string;
+            };
+            serverMsg = payload?.error;
+            serverCode = payload?.code;
+          } catch {
+            // ignore non-JSON error body
+          }
+        }
+        if (
+          serverCode === 'username_taken' ||
+          (serverMsg && /already\s+(been\s+)?registered|already\s+taken/i.test(serverMsg))
+        ) {
+          throw new Error('auth.errors.usernameTaken');
+        }
+        throw new Error(serverMsg || error?.message || 'auth.errors.signupFailed');
       }
       userId = data.userId;
       orgId = data.orgId;
