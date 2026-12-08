@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { hashSecret } from '../_shared/crypto.ts';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '../_shared/rateLimit.ts';
+import { normalizeUsername } from '../_shared/auth.ts';
 
 const MAX_ATTEMPTS = 5;
 const LOCK_MINUTES = 10;
@@ -30,7 +31,7 @@ Deno.serve(async (req) => {
     });
 
     const code = String(shopCode).trim().toUpperCase();
-    const user = String(username).trim().toLowerCase();
+    const user = normalizeUsername(String(username));
 
     const { data: authRow } = await admin
       .from('staff_pin_auth')
@@ -98,10 +99,19 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'Staff account is disabled' }, 403);
     }
 
+    const [{ data: profile }, { data: org }, { data: businesses }] = await Promise.all([
+      admin.from('profiles').select('*').eq('user_id', authRow.user_id).maybeSingle(),
+      admin.from('organizations').select('*').eq('id', authRow.org_id).maybeSingle(),
+      admin.from('businesses').select('*').eq('org_id', authRow.org_id).order('created_at'),
+    ]);
+
     return jsonResponse({
       userId: authRow.user_id,
       orgId: authRow.org_id,
       membership,
+      profile,
+      organization: org,
+      businesses: businesses ?? [],
     });
   } catch (err) {
     return jsonResponse({ error: err instanceof Error ? err.message : 'Unexpected error' }, 500);

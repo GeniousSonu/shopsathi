@@ -4,6 +4,9 @@ import {
   ROLE_PRESETS,
   generateShopCode,
   getPreloadedCategories,
+  mapAuthError,
+  normalizeUsername,
+  toAuthEmail,
   type BusinessType,
   type CoinRules,
   type RoleName,
@@ -24,6 +27,16 @@ const SESSION_DAYS = 30;
 const MAX_PIN_ATTEMPTS = 5;
 const LOCK_MINUTES = 10;
 const LAST_SIGNIN_KEY = 'tillivo:last_signin';
+const RECOVERY_PENDING_KEY = 'tillivo:recovery_pending';
+
+export class AuthRepoError extends Error {
+  detailCode?: string;
+  constructor(message: string, detailCode?: string) {
+    super(message);
+    this.name = 'AuthRepoError';
+    this.detailCode = detailCode;
+  }
+}
 
 export interface LastSignInHint {
   mode: 'owner' | 'staff';
@@ -32,17 +45,40 @@ export interface LastSignInHint {
   shopCode?: string;
 }
 
+export interface PendingRecoveryBanner {
+  shopCode: string;
+  codes: string[];
+}
+
 function saveLastSignInHint(hint: LastSignInHint): void {
   try {
     localStorage.setItem(LAST_SIGNIN_KEY, JSON.stringify(hint));
   } catch {
-    // ignore storage quota/privacy mode errors
+    // ignore storage errors
+  }
+}
+
+export function getPendingRecoveryBanner(): PendingRecoveryBanner | null {
+  try {
+    const raw = localStorage.getItem(RECOVERY_PENDING_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as PendingRecoveryBanner;
+  } catch {
+    return null;
+  }
+}
+
+export function dismissPendingRecoveryBanner(): void {
+  try {
+    localStorage.removeItem(RECOVERY_PENDING_KEY);
+  } catch {
+    // ignore storage errors
   }
 }
 
 export interface OwnerSignUpInput {
   shopName: string;
-  ownerName: string;
+  ownerName?: string;
   username: string;
   password: string;
   language: SupportedLanguage;
@@ -65,8 +101,8 @@ export interface OnboardingInput {
   businessId: string;
   language: SupportedLanguage;
   businessType: BusinessType;
-  upiId: string;
-  coinRules: CoinRules;
+  upiId?: string;
+  coinRules?: CoinRules;
 }
 
 export interface CreateStaffInput {
@@ -82,6 +118,11 @@ export interface CreateStaffInput {
 
 function sessionExpiryIso(): string {
   return new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
+
+function throwMappedAuthError(input: Parameters<typeof mapAuthError>[0]): never {
+  const mapped = mapAuthError(input);
+  throw new AuthRepoError(mapped.key, mapped.detailCode);
 }
 
 export const authRepo = {
@@ -136,19 +177,15 @@ export const authRepo = {
   },
 
   async ownerSignUp(input: OwnerSignUpInput): Promise<OwnerSignUpResult> {
-    const cleanUsername = input.username
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]/g, '');
+    const cleanUsername = normalizeUsername(input.username);
     if (cleanUsername.length < 3) {
-      throw new Error('auth.errors.usernameShort');
+      throw new AuthRepoError('auth.errors.usernameShort');
+    }
+    if (String(input.password).length < 6) {
+      throw new AuthRepoError('auth.errors.passwordShort');
     }
 
-    const existing = await db.authAccounts.where('username').equals(cleanUsername).first();
-    if (existing) {
-      throw new Error('auth.errors.usernameTaken');
-    }
-
+    const ownerName = (input.ownerName ?? input.shopName).trim();
     const now = new Date().toISOString();
     let userId = generateUuid();
     let orgId = generateUuid();
@@ -156,39 +193,52 @@ export const authRepo = {
     let shopCode = generateShopCode(input.shopName, String(Math.floor(10 + Math.random() * 90)));
     let recoveryCodes = generateRecoveryCodes(10);
 
-    if (isSupabaseConfigured && supabase && navigator.onLine) {
+    if (isSupabaseConfigured && supabase) {
+      if (!navigator.onLine) {
+        throw new AuthRepoError('auth.errors.offlineSignup');
+      }
+
       const { data, error } = await supabase.functions.invoke('owner-signup', {
         body: {
-          shopName: input.shopName,
-          ownerName: input.ownerName,
+          shopName: input.shopName.trim(),
+          ownerName,
           username: cleanUsername,
           password: input.password,
           language: input.language,
         },
       });
+
       if (error || !data?.userId) {
         const extracted = await extractEdgeError(error);
-        if (extracted.code === 'rate_limited') {
-          throw new Error(extracted.message || 'auth.errors.rateLimited');
-        }
-        if (
-          extracted.code === 'username_taken' ||
-          (extracted.message && /already\s+(been\s+)?registered|already\s+taken/i.test(extracted.message))
-        ) {
-          throw new Error('auth.errors.usernameTaken');
-        }
-        throw new Error(extracted.message || 'auth.errors.signupFailed');
+        throwMappedAuthError({
+          code: extracted.code,
+          message: extracted.message,
+          status: (error as { context?: { status?: number } } | null)?.context?.status,
+        });
       }
+
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: toAuthEmail(cleanUsername),
+        password: input.password,
+      });
+      if (signInErr) {
+        throwMappedAuthError({
+          message: signInErr.message,
+          status: signInErr.status,
+        });
+      }
+
       userId = data.userId;
       orgId = data.orgId;
       businessId = data.businessId;
       shopCode = data.shopCode;
       recoveryCodes = data.recoveryCodes;
-
-      await supabase.auth.signInWithPassword({
-        email: `${cleanUsername}@shop.local`,
-        password: input.password,
-      });
+    } else {
+      // Offline/unit-test fallback only when Supabase is not configured
+      const existing = await db.authAccounts.where('username').equals(cleanUsername).first();
+      if (existing) {
+        throw new AuthRepoError('auth.errors.usernameTaken');
+      }
     }
 
     const salt = randomHex(16);
@@ -230,7 +280,7 @@ export const authRepo = {
       businessId: null,
       shopCode,
       username: cleanUsername,
-      displayName: input.ownerName.trim(),
+      displayName: ownerName,
       role: 'owner',
       permissions: ROLE_PRESETS.owner,
       maxDiscountPercent: 100,
@@ -249,7 +299,7 @@ export const authRepo = {
       userId,
       orgId,
       activeBusinessId: businessId,
-      displayName: input.ownerName.trim(),
+      displayName: ownerName,
       username: cleanUsername,
       role: 'owner',
       permissions: ROLE_PRESETS.owner,
@@ -273,25 +323,35 @@ export const authRepo = {
     saveLastSignInHint({
       mode: 'owner',
       username: cleanUsername,
-      displayName: input.ownerName.trim(),
+      displayName: ownerName,
       shopCode,
     });
+
+    try {
+      localStorage.setItem(RECOVERY_PENDING_KEY, JSON.stringify({ shopCode, codes: recoveryCodes }));
+    } catch {
+      // ignore storage errors
+    }
 
     return { session, shopCode, recoveryCodes };
   },
 
   async ownerLogin(username: string, password: string): Promise<LocalSession> {
-    const cleanUsername = username.trim().toLowerCase();
+    const cleanUsername = normalizeUsername(username);
+    if (cleanUsername.length < 3) {
+      throw new AuthRepoError('auth.errors.invalidCredentials');
+    }
+
     const account = await db.authAccounts.where('username').equals(cleanUsername).first();
 
-    // Fast local-first verification when account is already cached on this device
+    // 1. Cached device login (works both offline & fast-path online)
     if (account) {
       if (account.role !== 'owner' || !account.active) {
-        throw new Error('auth.errors.invalidCredentials');
+        throw new AuthRepoError('auth.errors.invalidCredentials');
       }
 
       if (account.lockedUntil && new Date(account.lockedUntil).getTime() > Date.now()) {
-        throw new Error('auth.errors.accountLocked');
+        throw new AuthRepoError('auth.errors.accountLocked');
       }
 
       const candidate = await hashSaltedSecret(password, account.salt);
@@ -303,7 +363,9 @@ export const authRepo = {
           lockedUntil: locked ? new Date(Date.now() + LOCK_MINUTES * 60_000).toISOString() : null,
           updatedAt: new Date().toISOString(),
         });
-        throw new Error(locked ? 'auth.errors.accountLocked' : 'auth.errors.invalidCredentials');
+        throw new AuthRepoError(
+          locked ? 'auth.errors.accountLocked' : 'auth.errors.invalidCredentials',
+        );
       }
 
       if (account.failedAttempts > 0 || account.lockedUntil) {
@@ -317,7 +379,7 @@ export const authRepo = {
       const businesses = await db.businesses.where('orgId').equals(account.orgId).toArray();
       const firstBiz = businesses[0];
       if (!firstBiz) {
-        throw new Error('auth.errors.noBusiness');
+        throw new AuthRepoError('auth.errors.missingShopData', 'ERR_NO_LOCAL_BUSINESS');
       }
 
       const session: LocalSession = {
@@ -342,11 +404,10 @@ export const authRepo = {
         shopCode: account.shopCode,
       });
 
-      // Refresh Supabase auth session in background so sign-in feels instant
       if (isSupabaseConfigured && supabase && navigator.onLine) {
         void supabase.auth
           .signInWithPassword({
-            email: `${cleanUsername}@shop.local`,
+            email: toAuthEmail(cleanUsername),
             password,
           })
           .catch(() => undefined);
@@ -355,28 +416,163 @@ export const authRepo = {
       return session;
     }
 
-    // Fallback when account is not yet on this device
-    if (isSupabaseConfigured && supabase && navigator.onLine) {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: `${cleanUsername}@shop.local`,
-        password,
-      });
-      if (error) {
-        if (error.status === 429) {
-          throw new Error('auth.errors.rateLimited');
-        }
-        throw new Error('auth.errors.invalidCredentials');
-      }
+    // 2. First login on a new device / incognito / cleared storage
+    if (!isSupabaseConfigured || !supabase) {
+      throw new AuthRepoError('auth.errors.invalidCredentials');
     }
 
-    throw new Error('auth.errors.invalidCredentials');
+    if (!navigator.onLine) {
+      throw new AuthRepoError('auth.errors.offlineFirstLogin');
+    }
+
+    const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
+      email: toAuthEmail(cleanUsername),
+      password,
+    });
+
+    if (authErr || !authData.user) {
+      throwMappedAuthError({
+        message: authErr?.message,
+        status: authErr?.status,
+      });
+    }
+
+    const userId = authData.user.id;
+
+    // Auth succeeded! Now hydrate profile, membership, org, and businesses.
+    // Never claim wrong password or sign out if shop data is missing.
+    const { data: profile, error: profErr } = await supabase
+      .from('profiles')
+      .select('user_id, org_id, display_name, username, language')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (profErr || !profile) {
+      throw new AuthRepoError('auth.errors.missingShopData', 'ERR_PROFILE_MISSING');
+    }
+
+    const [{ data: org, error: orgErr }, { data: membership, error: memErr }, { data: bizRows, error: bizErr }] =
+      await Promise.all([
+        supabase
+          .from('organizations')
+          .select('id, name, coin_rules, is_demo, demo_expires_at, created_at, updated_at')
+          .eq('id', profile.org_id)
+          .maybeSingle(),
+        supabase
+          .from('memberships')
+          .select('role, permissions, max_discount_percent, active, business_id')
+          .eq('user_id', userId)
+          .eq('org_id', profile.org_id)
+          .maybeSingle(),
+        supabase
+          .from('businesses')
+          .select('*')
+          .eq('org_id', profile.org_id)
+          .order('created_at', { ascending: true }),
+      ]);
+
+    if (orgErr || !org || memErr || !membership || !membership.active || bizErr || !bizRows?.length) {
+      throw new AuthRepoError('auth.errors.missingShopData', 'ERR_ORG_DATA_MISSING');
+    }
+
+    const now = new Date().toISOString();
+    const localOrg: LocalOrganization = {
+      id: org.id,
+      name: org.name,
+      coinRules: (org.coin_rules as CoinRules) ?? { ...DEFAULT_COIN_RULES },
+      isDemo: Boolean(org.is_demo),
+      demoExpiresAt: org.demo_expires_at ?? null,
+      createdAt: org.created_at ?? now,
+      updatedAt: org.updated_at ?? now,
+    };
+
+    const localBusinesses: LocalBusiness[] = bizRows.map((b) => ({
+      id: b.id,
+      orgId: b.org_id,
+      name: b.name,
+      type: (b.type as BusinessType) ?? 'general',
+      code: b.code,
+      address: b.address ?? '',
+      phone: b.phone ?? '',
+      gstin: b.gstin ?? null,
+      upiId: b.upi_id ?? null,
+      receiptFooter: b.receipt_footer ?? '',
+      printerPaper: b.printer_paper === 80 ? 80 : 58,
+      allowNegativeStock: b.allow_negative_stock ?? true,
+      roundOffEnabled: b.round_off_enabled ?? true,
+      requirePinForRedeem: b.require_pin_for_redeem ?? false,
+      coinOverride: (b.coin_override as CoinRules | null) ?? null,
+      createdAt: b.created_at ?? now,
+      updatedAt: b.updated_at ?? now,
+    }));
+
+    const firstBiz = localBusinesses[0]!;
+    const salt = randomHex(16);
+    const secretHash = await hashSaltedSecret(password, salt);
+    const role = (membership.role as RoleName) ?? 'owner';
+    const permissions = ROLE_PRESETS[role] ?? ROLE_PRESETS.owner;
+
+    const localAccount: LocalAuthAccount = {
+      id: userId,
+      orgId: localOrg.id,
+      businessId: membership.business_id ?? null,
+      shopCode: firstBiz.code,
+      username: cleanUsername,
+      displayName: profile.display_name,
+      role,
+      permissions,
+      maxDiscountPercent: membership.max_discount_percent ?? 100,
+      active: true,
+      salt,
+      secretHash,
+      failedAttempts: 0,
+      lockedUntil: null,
+      language: (profile.language as SupportedLanguage) ?? 'en',
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const session: LocalSession = {
+      key: 'current',
+      userId,
+      orgId: localOrg.id,
+      activeBusinessId: firstBiz.id,
+      displayName: profile.display_name,
+      username: cleanUsername,
+      role,
+      permissions,
+      maxDiscountPercent: membership.max_discount_percent ?? 100,
+      onboardingCompleted: true,
+      expiresAt: sessionExpiryIso(),
+      updatedAt: now,
+    };
+
+    await db.transaction(
+      'rw',
+      [db.organizations, db.businesses, db.authAccounts, db.sessions],
+      async () => {
+        await db.organizations.put(localOrg);
+        await db.businesses.bulkPut(localBusinesses);
+        await db.authAccounts.put(localAccount);
+        await db.sessions.put(session);
+      },
+    );
+
+    saveLastSignInHint({
+      mode: 'owner',
+      username: cleanUsername,
+      displayName: profile.display_name,
+      shopCode: firstBiz.code,
+    });
+
+    return session;
   },
 
   async createLocalStaff(input: CreateStaffInput): Promise<LocalAuthAccount> {
-    const cleanUsername = input.username
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]/g, '');
+    const cleanUsername = normalizeUsername(input.username);
+    if (cleanUsername.length < 3) {
+      throw new AuthRepoError('auth.errors.usernameShort');
+    }
     const shopCode = input.shopCode.trim().toUpperCase();
     const now = new Date().toISOString();
     let userId = generateUuid();
@@ -397,7 +593,7 @@ export const authRepo = {
       });
       if (error || !data?.userId) {
         const extracted = await extractEdgeError(error);
-        throw new Error(extracted.message || 'auth.errors.staffCreateFailed');
+        throw new AuthRepoError(extracted.message || 'auth.errors.staffCreateFailed');
       }
       userId = data.userId;
     }
@@ -429,7 +625,7 @@ export const authRepo = {
 
   async staffLogin(input: StaffLoginInput): Promise<LocalSession> {
     const shopCode = input.shopCode.trim().toUpperCase();
-    const username = input.username.trim().toLowerCase();
+    const username = normalizeUsername(input.username);
 
     const account = await db.authAccounts
       .where('[shopCode+username]')
@@ -438,11 +634,11 @@ export const authRepo = {
 
     if (account) {
       if (!account.active) {
-        throw new Error('auth.errors.invalidPin');
+        throw new AuthRepoError('auth.errors.invalidPin');
       }
 
       if (account.lockedUntil && new Date(account.lockedUntil).getTime() > Date.now()) {
-        throw new Error('auth.errors.accountLocked');
+        throw new AuthRepoError('auth.errors.accountLocked');
       }
 
       const candidate = await hashSaltedSecret(input.pin, account.salt);
@@ -454,7 +650,7 @@ export const authRepo = {
           lockedUntil: locked ? new Date(Date.now() + LOCK_MINUTES * 60_000).toISOString() : null,
           updatedAt: new Date().toISOString(),
         });
-        throw new Error(locked ? 'auth.errors.accountLocked' : 'auth.errors.invalidPin');
+        throw new AuthRepoError(locked ? 'auth.errors.accountLocked' : 'auth.errors.invalidPin');
       }
 
       if (account.failedAttempts > 0 || account.lockedUntil) {
@@ -499,24 +695,130 @@ export const authRepo = {
       return session;
     }
 
-    if (isSupabaseConfigured && supabase && navigator.onLine) {
-      const { error } = await supabase.functions.invoke('staff-login', {
-        body: { shopCode, username, pin: input.pin },
-      });
-      if (error) {
-        const extracted = await extractEdgeError(error);
-        if (extracted.code === 'rate_limited') {
-          throw new Error(extracted.message || 'auth.errors.rateLimited');
-        }
-        throw new Error(
-          extracted.message?.includes('locked')
-            ? 'auth.errors.accountLocked'
-            : 'auth.errors.invalidPin',
-        );
-      }
+    if (!isSupabaseConfigured || !supabase) {
+      throw new AuthRepoError('auth.errors.invalidPin');
     }
 
-    throw new Error('auth.errors.invalidPin');
+    if (!navigator.onLine) {
+      throw new AuthRepoError('auth.errors.offlineFirstLogin');
+    }
+
+    const { data, error } = await supabase.functions.invoke('staff-login', {
+      body: { shopCode, username, pin: input.pin },
+    });
+
+    if (error || !data?.userId) {
+      const extracted = await extractEdgeError(error);
+      throwMappedAuthError({
+        code: extracted.code,
+        message: extracted.message,
+        status: (error as { context?: { status?: number } } | null)?.context?.status ?? 401,
+        isStaff: true,
+      });
+    }
+
+    const org = data.organization as Record<string, unknown> | null;
+    const profile = data.profile as Record<string, unknown> | null;
+    const membership = data.membership as Record<string, unknown> | null;
+    const bizRows = (data.businesses as Array<Record<string, unknown>>) ?? [];
+
+    if (!org || !profile || !membership || bizRows.length === 0) {
+      throw new AuthRepoError('auth.errors.missingShopData', 'ERR_STAFF_ORG_MISSING');
+    }
+
+    const now = new Date().toISOString();
+    const localOrg: LocalOrganization = {
+      id: String(org.id),
+      name: String(org.name),
+      coinRules: (org.coin_rules as CoinRules) ?? { ...DEFAULT_COIN_RULES },
+      isDemo: Boolean(org.is_demo),
+      demoExpiresAt: (org.demo_expires_at as string | null) ?? null,
+      createdAt: String(org.created_at ?? now),
+      updatedAt: String(org.updated_at ?? now),
+    };
+
+    const localBusinesses: LocalBusiness[] = bizRows.map((b) => ({
+      id: String(b.id),
+      orgId: String(b.org_id),
+      name: String(b.name),
+      type: (b.type as BusinessType) ?? 'general',
+      code: String(b.code),
+      address: String(b.address ?? ''),
+      phone: String(b.phone ?? ''),
+      gstin: (b.gstin as string | null) ?? null,
+      upiId: (b.upi_id as string | null) ?? null,
+      receiptFooter: String(b.receipt_footer ?? ''),
+      printerPaper: b.printer_paper === 80 ? 80 : 58,
+      allowNegativeStock: Boolean(b.allow_negative_stock ?? true),
+      roundOffEnabled: Boolean(b.round_off_enabled ?? true),
+      requirePinForRedeem: Boolean(b.require_pin_for_redeem ?? false),
+      coinOverride: (b.coin_override as CoinRules | null) ?? null,
+      createdAt: String(b.created_at ?? now),
+      updatedAt: String(b.updated_at ?? now),
+    }));
+
+    const role = (membership.role as RoleName) ?? 'cashier';
+    const permissions = ROLE_PRESETS[role] ?? ROLE_PRESETS.cashier;
+    const activeBusinessId =
+      (membership.business_id as string | null) ?? localBusinesses[0]?.id ?? '';
+    const salt = randomHex(16);
+    const secretHash = await hashSaltedSecret(input.pin, salt);
+    const displayName = String(profile.display_name ?? username);
+
+    const localAccount: LocalAuthAccount = {
+      id: String(data.userId),
+      orgId: localOrg.id,
+      businessId: (membership.business_id as string | null) ?? null,
+      shopCode,
+      username,
+      displayName,
+      role,
+      permissions,
+      maxDiscountPercent: Number(membership.max_discount_percent ?? 10),
+      active: true,
+      salt,
+      secretHash,
+      failedAttempts: 0,
+      lockedUntil: null,
+      language: (profile.language as SupportedLanguage) ?? 'en',
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const session: LocalSession = {
+      key: 'current',
+      userId: String(data.userId),
+      orgId: localOrg.id,
+      activeBusinessId,
+      displayName,
+      username,
+      role,
+      permissions,
+      maxDiscountPercent: Number(membership.max_discount_percent ?? 10),
+      onboardingCompleted: true,
+      expiresAt: sessionExpiryIso(),
+      updatedAt: now,
+    };
+
+    await db.transaction(
+      'rw',
+      [db.organizations, db.businesses, db.authAccounts, db.sessions],
+      async () => {
+        await db.organizations.put(localOrg);
+        await db.businesses.bulkPut(localBusinesses);
+        await db.authAccounts.put(localAccount);
+        await db.sessions.put(session);
+      },
+    );
+
+    saveLastSignInHint({
+      mode: 'staff',
+      username,
+      displayName,
+      shopCode,
+    });
+
+    return session;
   },
 
   async completeOnboarding(input: OnboardingInput): Promise<LocalSession> {
@@ -527,13 +829,15 @@ export const authRepo = {
       'rw',
       [db.organizations, db.businesses, db.categories, db.sessions],
       async () => {
-        await db.organizations.update(input.orgId, {
-          coinRules: input.coinRules,
-          updatedAt: now,
-        });
+        if (input.coinRules) {
+          await db.organizations.update(input.orgId, {
+            coinRules: input.coinRules,
+            updatedAt: now,
+          });
+        }
         await db.businesses.update(input.businessId, {
           type: input.businessType,
-          upiId: input.upiId.trim() || null,
+          upiId: input.upiId?.trim() || null,
           updatedAt: now,
         });
 
@@ -561,7 +865,7 @@ export const authRepo = {
     );
 
     const updated = await db.sessions.get('current');
-    if (!updated) throw new Error('auth.errors.noSession');
+    if (!updated) throw new AuthRepoError('auth.errors.noSession');
     return updated;
   },
 

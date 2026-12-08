@@ -4,19 +4,20 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Eye, EyeOff, KeyRound, Store, UserCheck, Zap } from 'lucide-react';
-import { authRepo } from '../../data/repos/authRepo';
+import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, Store, UserCheck, Zap } from 'lucide-react';
+import { normalizeUsername } from '@tillivo/shared';
+import { AuthRepoError, authRepo } from '../../data/repos/authRepo';
 import { whatsappRepo } from '../../data/repos/whatsappRepo';
 import { useAuth } from './AuthContext';
 
 const ownerLoginSchema = z.object({
-  username: z.string().min(3),
-  password: z.string().min(8),
+  username: z.string().refine((v) => normalizeUsername(v).length >= 3, { message: 'short' }),
+  password: z.string().min(6),
 });
 
 const staffLoginSchema = z.object({
-  shopCode: z.string().min(2),
-  username: z.string().min(2),
+  shopCode: z.string().trim().min(2),
+  username: z.string().refine((v) => normalizeUsername(v).length >= 2, { message: 'short' }),
   pin: z.string().regex(/^\d{6}$/),
 });
 
@@ -33,7 +34,10 @@ export function LoginPage() {
   const [localAccounts, setLocalAccounts] = useState<
     Array<{ id: string; username: string; displayName: string; role: string; shopCode: string }>
   >([]);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<{ message: string; detailCode?: string } | null>(
+    null,
+  );
+  const [showDetails, setShowDetails] = useState(false);
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const [recUsername, setRecUsername] = useState('');
   const [recCode, setRecCode] = useState('');
@@ -77,30 +81,34 @@ export function LoginPage() {
 
   const onOwnerSubmit = async (values: OwnerLoginForm) => {
     setServerError(null);
+    setShowDetails(false);
     try {
       const session = await authRepo.ownerLogin(values.username, values.password);
       await refreshSession();
       navigate(session.onboardingCompleted ? '/bill' : '/onboarding');
     } catch (err) {
       const key = err instanceof Error ? err.message : 'auth.errors.invalidCredentials';
-      setServerError(t(key));
+      const detailCode = err instanceof AuthRepoError ? err.detailCode : undefined;
+      setServerError({ message: t(key), detailCode });
     }
   };
 
   const onStaffSubmit = async (values: StaffLoginForm) => {
     setServerError(null);
+    setShowDetails(false);
     try {
       await authRepo.staffLogin(values);
       await refreshSession();
       navigate('/bill');
     } catch (err) {
       const key = err instanceof Error ? err.message : 'auth.errors.invalidPin';
-      setServerError(t(key));
+      const detailCode = err instanceof AuthRepoError ? err.detailCode : undefined;
+      setServerError({ message: t(key), detailCode });
     }
   };
 
   return (
-    <section className="mx-auto max-w-[480px] space-y-4">
+    <section className="mx-auto max-w-[460px] space-y-4">
       <div>
         <Link
           to="/"
@@ -112,7 +120,7 @@ export function LoginPage() {
       </div>
 
       <div className="rounded-lg border border-border bg-surface p-5 md:p-6 space-y-4">
-        <h1 className="text-title text-ink">{t('auth.loginTitle')}</h1>
+        <h1 className="text-title text-ink">{t('auth.logIn')}</h1>
 
         {localAccounts.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
@@ -144,7 +152,7 @@ export function LoginPage() {
               setMode('owner');
               setServerError(null);
             }}
-            className={`inline-flex items-center justify-center gap-2 rounded-sm min-h-[40px] px-3 text-label font-medium transition-colors ${
+            className={`inline-flex items-center justify-center gap-2 rounded-sm min-h-[44px] px-3 text-label font-medium transition-colors ${
               mode === 'owner'
                 ? 'bg-surface text-ink shadow-sm font-semibold'
                 : 'text-ink-2 hover:text-ink'
@@ -162,7 +170,7 @@ export function LoginPage() {
               setMode('staff');
               setServerError(null);
             }}
-            className={`inline-flex items-center justify-center gap-2 rounded-sm min-h-[40px] px-3 text-label font-medium transition-colors ${
+            className={`inline-flex items-center justify-center gap-2 rounded-sm min-h-[44px] px-3 text-label font-medium transition-colors ${
               mode === 'staff'
                 ? 'bg-surface text-ink shadow-sm font-semibold'
                 : 'text-ink-2 hover:text-ink'
@@ -174,8 +182,22 @@ export function LoginPage() {
         </div>
 
         {serverError && (
-          <div role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-label text-danger">
-            {serverError}
+          <div role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-label text-danger space-y-1">
+            <p>{serverError.message}</p>
+            {serverError.detailCode && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowDetails((v) => !v)}
+                  className="text-caption underline font-medium"
+                >
+                  {t('auth.details')}
+                </button>
+                {showDetails && (
+                  <p className="mt-1 font-code text-caption">{serverError.detailCode}</p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -195,7 +217,14 @@ export function LoginPage() {
                 enterKeyHint="next"
                 placeholder="e.g. ramesh_shop"
                 required
-                {...ownerForm.register('username')}
+                {...ownerForm.register('username', {
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                    const cleaned = normalizeUsername(e.target.value);
+                    if (cleaned !== e.target.value) {
+                      ownerForm.setValue('username', cleaned, { shouldValidate: true });
+                    }
+                  },
+                })}
                 className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
               />
               {ownerForm.formState.errors.username && (
@@ -232,17 +261,21 @@ export function LoginPage() {
                 </button>
               </div>
               {ownerForm.formState.errors.password && (
-                <p className="mt-1 text-caption text-danger">{t('auth.errors.invalidCredentials')}</p>
+                <p className="mt-1 text-caption text-danger">{t('auth.errors.passwordShort')}</p>
               )}
             </div>
 
             <button
               type="submit"
               disabled={ownerForm.formState.isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[48px] px-4 text-body font-semibold text-on-accent transition-colors disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[48px] px-4 text-body font-semibold text-on-accent transition-colors disabled:opacity-60"
             >
-              <UserCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-              <span>{t('auth.signIn')}</span>
+              {ownerForm.formState.isSubmitting ? (
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              ) : (
+                <UserCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{t('auth.logIn')}</span>
             </button>
 
             <div className="text-center">
@@ -292,7 +325,14 @@ export function LoginPage() {
                 spellCheck={false}
                 enterKeyHint="next"
                 required
-                {...staffForm.register('username')}
+                {...staffForm.register('username', {
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                    const cleaned = normalizeUsername(e.target.value);
+                    if (cleaned !== e.target.value) {
+                      staffForm.setValue('username', cleaned, { shouldValidate: true });
+                    }
+                  },
+                })}
                 className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
               />
               {staffForm.formState.errors.username && (
@@ -322,10 +362,14 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={staffForm.formState.isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[48px] px-4 text-body font-semibold text-on-accent transition-colors disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[48px] px-4 text-body font-semibold text-on-accent transition-colors disabled:opacity-60"
             >
-              <KeyRound className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-              <span>{t('auth.signIn')}</span>
+              {staffForm.formState.isSubmitting ? (
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              ) : (
+                <KeyRound className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{t('auth.logIn')}</span>
             </button>
           </form>
         )}
@@ -335,7 +379,7 @@ export function LoginPage() {
             to="/signup"
             className="inline-flex items-center justify-center min-h-touch text-label text-accent font-medium"
           >
-            {t('auth.createShop')}
+            {t('auth.createMyShop')}
           </Link>
         </div>
       </div>
@@ -353,7 +397,7 @@ export function LoginPage() {
             type="text"
             placeholder={t('auth.username')}
             value={recUsername}
-            onChange={(e) => setRecUsername(e.target.value)}
+            onChange={(e) => setRecUsername(normalizeUsername(e.target.value))}
             className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
           />
           <button

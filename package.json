@@ -17,7 +17,9 @@
     "test:rls": "node supabase/tests/rls.mjs",
     "test:e2e": "pnpm --filter @tillivo/web test:e2e",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "check:brand": "node scripts/check-brand.mjs"
+    "check:brand": "node scripts/check-brand.mjs",
+    "check:env": "node scripts/check-env.mjs",
+    "smoke:auth": "node scripts/smoke-auth.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",

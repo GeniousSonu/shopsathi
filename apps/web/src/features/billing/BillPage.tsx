@@ -30,6 +30,7 @@ import {
   type SupportedLanguage,
 } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
+import { RecoveryBannerCard } from '../auth/RecoveryBannerCard';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import { billRepo, type CompletedBillBundle } from '../../data/repos/billRepo';
 import { customerRepo } from '../../data/repos/customerRepo';
@@ -750,6 +751,7 @@ export function BillPage() {
 
   return (
     <section className="mx-auto max-w-[1280px] space-y-3 pb-24">
+      <RecoveryBannerCard />
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"

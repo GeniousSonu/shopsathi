@@ -39,3 +39,9 @@
 - **Centralization:** Created `packages/shared/src/brand.ts` (`BRAND`, `getPublicBaseUrl`) and `docs/BRAND.md`. All UI/i18n strings use `BRAND.name` or `{{brand}}` interpolation in Latin script (never transliterated).
 - **Local Data Safety:** Renamed Dexie DB to `tillivo_local` and `localStorage` language key to `tillivo_language`, with `migrateLegacyLocalData()` copying all tables including unsynced outbox rows and verifying counts before deleting the legacy DB.
 - **Unchanged by Rule:** Applied SQL migrations (`00000000000000_init.sql` allow-listed in `scripts/brand-allowlist.json`), `@shop.local` synthetic login domain, and neutral default coin name (`Coins`).
+
+## 2026-12-08 — Simplified Auth & Incognito Hydration
+
+- **Single Normalization Source:** Standardized username rules (`NFKC -> trim -> lowercase -> [a-z0-9._]`, 3–20 chars) and `AUTH_EMAIL_DOMAIN = 'shop.local'` in `packages/shared/src/auth.ts` and `supabase/functions/_shared/auth.ts`.
+- **Server-Only Sign-up & Email Confirm Bypass:** Owner sign-up and staff creation always run via Edge Functions using `admin.auth.admin.createUser({ email_confirm: true })` so dashboard `mailer_autoconfirm` cannot block login.
+- **Simplified First-Run Flow:** Reduced sign-up to 3 fields (Shop name, Username, Password min 6) with immediate auto-login, 1-tap business-type onboarding, and a non-blocking dismissible recovery code banner on `/bill`.

@@ -4,16 +4,20 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Check, Copy, Download, Eye, EyeOff, ShieldAlert, Store } from 'lucide-react';
-import { BRAND, SUPPORTED_LANGUAGES, type SupportedLanguage } from '@tillivo/shared';
-import { authRepo } from '../../data/repos/authRepo';
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Store } from 'lucide-react';
+import {
+  SUPPORTED_LANGUAGES,
+  isValidUsername,
+  normalizeUsername,
+  type SupportedLanguage,
+} from '@tillivo/shared';
+import { AuthRepoError, authRepo } from '../../data/repos/authRepo';
 import { useAuth } from './AuthContext';
 
 const signupSchema = z.object({
-  shopName: z.string().min(2),
-  ownerName: z.string().min(2),
-  username: z.string().min(3),
-  password: z.string().min(8),
+  shopName: z.string().trim().min(2),
+  username: z.string().refine((val) => isValidUsername(val), { message: 'invalid_username' }),
+  password: z.string().min(6),
 });
 
 type SignupForm = z.infer<typeof signupSchema>;
@@ -22,20 +26,19 @@ export function SignupPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { refreshSession } = useAuth();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<{ message: string; detailCode?: string } | null>(
+    null,
+  );
+  const [showDetails, setShowDetails] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [recoveryData, setRecoveryData] = useState<{
-    shopCode: string;
-    codes: string[];
-  } | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
-  const [copiedCodes, setCopiedCodes] = useState(false);
-  const [copiedShopCode, setCopiedShopCode] = useState(false);
 
   const form = useForm<SignupForm>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { shopName: '', ownerName: '', username: '', password: '' },
+    defaultValues: { shopName: '', username: '', password: '' },
   });
+
+  const watchedUsername = form.watch('username');
+  const usernameOk = isValidUsername(watchedUsername);
 
   const currentLang: SupportedLanguage = (SUPPORTED_LANGUAGES as readonly string[]).includes(
     i18n.language,
@@ -45,138 +48,25 @@ export function SignupPage() {
 
   const onSubmit = async (values: SignupForm) => {
     setServerError(null);
+    setShowDetails(false);
     try {
-      const result = await authRepo.ownerSignUp({
-        ...values,
+      await authRepo.ownerSignUp({
+        shopName: values.shopName.trim(),
+        username: normalizeUsername(values.username),
+        password: values.password,
         language: currentLang,
       });
-      setRecoveryData({ shopCode: result.shopCode, codes: result.recoveryCodes });
+      await refreshSession();
+      navigate('/onboarding');
     } catch (err) {
       const key = err instanceof Error ? err.message : 'auth.errors.signupFailed';
-      setServerError(t(key));
+      const detailCode = err instanceof AuthRepoError ? err.detailCode : undefined;
+      setServerError({ message: t(key), detailCode });
     }
   };
 
-  if (recoveryData) {
-    const handleContinue = async () => {
-      await refreshSession();
-      navigate('/onboarding');
-    };
-
-    const handleCopyAll = async () => {
-      await navigator.clipboard?.writeText(recoveryData.codes.join('\n')).catch(() => undefined);
-      setCopiedCodes(true);
-      setTimeout(() => setCopiedCodes(false), 2000);
-    };
-
-    const handleDownloadTxt = () => {
-      const content = [
-        `${BRAND.name} — Private Owner Recovery Codes`,
-        'Keep these codes private. Do NOT share them with staff.',
-        '',
-        ...recoveryData.codes,
-      ].join('\n');
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${BRAND.slug}-recovery-codes.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
-    };
-
-    const handleCopyShopCode = async () => {
-      await navigator.clipboard?.writeText(recoveryData.shopCode).catch(() => undefined);
-      setCopiedShopCode(true);
-      setTimeout(() => setCopiedShopCode(false), 2000);
-    };
-
-    return (
-      <section className="mx-auto max-w-[540px] space-y-4">
-        {/* Zone A: Secret Owner Recovery Codes */}
-        <div className="rounded-lg border border-border bg-surface p-5 space-y-4">
-          <div className="space-y-1">
-            <h1 className="text-title text-ink">{t('auth.recoveryTitle')}</h1>
-            <p className="text-label text-ink-2">{t('auth.recoverySubtitle')}</p>
-          </div>
-
-          <div className="flex items-start gap-2.5 rounded-md border border-warning/30 bg-warning-soft p-3 text-caption font-medium text-warning">
-            <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>Keep these recovery codes private — never share them with staff.</span>
-          </div>
-
-          <ul className="grid grid-cols-2 gap-2" aria-label={t('auth.recoveryTitle')}>
-            {recoveryData.codes.map((code) => (
-              <li
-                key={code}
-                className="rounded-md border border-border bg-surface-2 px-3 py-2 text-center text-label font-semibold text-ink font-code"
-              >
-                {code}
-              </li>
-            ))}
-          </ul>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => void handleCopyAll()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 min-h-touch text-label font-medium text-ink"
-            >
-              <Copy className="h-4 w-4 text-ink-2" aria-hidden="true" />
-              <span>{copiedCodes ? 'Copied' : 'Copy all'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadTxt}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 min-h-touch text-label font-medium text-ink"
-            >
-              <Download className="h-4 w-4 text-ink-2" aria-hidden="true" />
-              <span>Download (.txt)</span>
-            </button>
-          </div>
-
-          <label className="flex items-center gap-3 min-h-touch cursor-pointer">
-            <input
-              type="checkbox"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-              className="h-5 w-5 accent-accent"
-            />
-            <span className="text-label text-ink">{t('auth.recoveryConfirm')}</span>
-          </label>
-
-          <button
-            type="button"
-            disabled={!confirmed}
-            onClick={() => void handleContinue()}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[48px] px-4 text-body font-semibold text-on-accent disabled:bg-surface-2 disabled:text-ink-3 transition-colors"
-          >
-            <Check className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t('auth.continue')}</span>
-          </button>
-        </div>
-
-        {/* Zone B: Shareable Staff Shop Code (Separated from private recovery keys) */}
-        <div className="rounded-lg border border-border bg-surface p-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-caption font-medium text-ink-2">{t('auth.recoveryShopCode')}</p>
-            <p className="text-heading font-semibold text-ink font-code">{recoveryData.shopCode}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void handleCopyShopCode()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 min-h-touch text-label font-medium text-ink shrink-0"
-          >
-            <Copy className="h-4 w-4 text-ink-2" aria-hidden="true" />
-            <span>{copiedShopCode ? 'Copied' : 'Copy'}</span>
-          </button>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section className="mx-auto max-w-[480px] space-y-4">
+    <section className="mx-auto max-w-[460px] space-y-4">
       <div>
         <Link
           to="/"
@@ -189,17 +79,31 @@ export function SignupPage() {
 
       <div className="rounded-lg border border-border bg-surface p-5 md:p-6 space-y-4">
         <div>
-          <h1 className="text-title text-ink">{t('auth.signupTitle')}</h1>
+          <h1 className="text-title text-ink">{t('auth.createMyShop')}</h1>
           <p className="text-label text-ink-2">{t('auth.signupSubtitle')}</p>
         </div>
 
         {serverError && (
-          <div role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-label text-danger">
-            {serverError}
+          <div role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-label text-danger space-y-1">
+            <p>{serverError.message}</p>
+            {serverError.detailCode && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowDetails((v) => !v)}
+                  className="text-caption underline font-medium"
+                >
+                  {t('auth.details')}
+                </button>
+                {showDetails && (
+                  <p className="mt-1 font-code text-caption">{serverError.detailCode}</p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3" noValidate>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
           <div>
             <label htmlFor="signup-shop-name" className="block text-label font-medium text-ink mb-1">
               {t('auth.shopName')}
@@ -219,28 +123,17 @@ export function SignupPage() {
           </div>
 
           <div>
-            <label htmlFor="signup-owner-name" className="block text-label font-medium text-ink mb-1">
-              {t('auth.ownerName')}
-            </label>
-            <input
-              id="signup-owner-name"
-              type="text"
-              autoComplete="name"
-              enterKeyHint="next"
-              placeholder="e.g. Ramesh Sharma"
-              required
-              {...form.register('ownerName')}
-              className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
-            />
-            {form.formState.errors.ownerName && (
-              <p className="mt-1 text-caption text-danger">{t('auth.errors.required')}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="signup-username" className="block text-label font-medium text-ink mb-1">
-              {t('auth.username')}
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label htmlFor="signup-username" className="block text-label font-medium text-ink">
+                {t('auth.username')}
+              </label>
+              {watchedUsername.length > 0 && usernameOk && (
+                <span className="inline-flex items-center gap-1 text-caption text-success font-medium">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>OK</span>
+                </span>
+              )}
+            </div>
             <input
               id="signup-username"
               type="text"
@@ -251,9 +144,17 @@ export function SignupPage() {
               enterKeyHint="next"
               placeholder="e.g. ramesh_shop"
               required
-              {...form.register('username')}
+              {...form.register('username', {
+                onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                  const cleaned = normalizeUsername(e.target.value);
+                  if (cleaned !== e.target.value) {
+                    form.setValue('username', cleaned, { shouldValidate: true });
+                  }
+                },
+              })}
               className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
             />
+            <p className="mt-1 text-caption text-ink-2">{t('auth.usernameHint')}</p>
             {form.formState.errors.username && (
               <p className="mt-1 text-caption text-danger">{t('auth.errors.usernameShort')}</p>
             )}
@@ -295,10 +196,14 @@ export function SignupPage() {
           <button
             type="submit"
             disabled={form.formState.isSubmitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[48px] px-4 text-body font-semibold text-on-accent transition-colors disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[48px] px-4 text-body font-semibold text-on-accent transition-colors disabled:opacity-60"
           >
-            <Store className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t('auth.createShop')}</span>
+            {form.formState.isSubmitting ? (
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Store className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span>{t('auth.createMyShop')}</span>
           </button>
         </form>
 

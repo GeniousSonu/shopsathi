@@ -58,20 +58,28 @@
     "recoveryConfirm": "I have saved these recovery codes safely",
     "continue": "Continue",
     "errors": {
-      "usernameShort": "Username must be at least 3 characters",
+      "usernameShort": "Username must be 3 to 20 characters",
       "usernameTaken": "This username is already used on this device",
-      "passwordShort": "Password must be at least 8 characters",
+      "passwordShort": "Password must be at least 6 characters",
       "required": "This field is required",
       "pinFormat": "Enter a 6-digit PIN",
-      "invalidCredentials": "Wrong username or password",
+      "invalidCredentials": "Username or password is wrong. Username has no spaces or capital letters.",
       "invalidPin": "Wrong shop code, username, or PIN",
-      "accountLocked": "Too many wrong attempts. Try again after 10 minutes.",
+      "accountLocked": "Too many tries. Try again in 10 minutes.",
       "rateLimited": "Too many requests. Please wait a moment and try again.",
       "signupFailed": "Could not create account. Please try again.",
       "staffCreateFailed": "Could not create staff account.",
       "noBusiness": "No shop found for this account",
-      "noSession": "Session expired. Please sign in again."
-    }
+      "noSession": "Session expired. Please sign in again.",
+      "offlineFirstLogin": "Internet is needed to log in on this phone the first time.",
+      "offlineSignup": "Internet is needed to create your shop.",
+      "serverUnreachable": "Cannot reach the server. Try again in a minute.",
+      "missingShopData": "Your shop data is missing. Contact support."
+    },
+    "createMyShop": "Create my shop",
+    "logIn": "Log in",
+    "usernameHint": "Small letters, numbers, . or _ only (3–20 characters)",
+    "details": "Details"
   },
   "onboarding": {
     "stepOf": "Step {{step}} of 4",
@@ -98,7 +106,14 @@
       "cosmetics": "Cosmetics & imitation",
       "general": "General store",
       "other": "Other / Custom"
-    }
+    },
+    "simpleTitle": "What kind of shop is this?",
+    "simpleHint": "Tap one to set up your categories and start billing.",
+    "recoveryBannerTitle": "Save your recovery code",
+    "recoveryBannerDesc": "Keep this private. You can use it if you ever forget your password.",
+    "recoveryBannerSaved": "I saved it",
+    "checklistTitle": "Finish setup",
+    "doLater": "Do later"
   },
   "placeholder": {
     "billReady": "Billing screen ready. Shop code: {{code}}",

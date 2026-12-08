@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { generateRecoveryCodes, sha256Hex } from '../_shared/crypto.ts';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '../_shared/rateLimit.ts';
+import { normalizeUsername, toAuthEmail } from '../_shared/auth.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -16,17 +17,15 @@ Deno.serve(async (req) => {
     }
 
     const { shopName, ownerName, username, password, language = 'en' } = await req.json();
+    const resolvedOwnerName = String(ownerName || shopName || '').trim();
 
-    if (!shopName || !ownerName || !username || !password || String(password).length < 8) {
+    if (!shopName || !resolvedOwnerName || !username || !password || String(password).length < 6) {
       return jsonResponse({ error: 'Invalid sign-up fields' }, 400);
     }
 
-    const cleanUsername = String(username)
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]/g, '');
+    const cleanUsername = normalizeUsername(String(username));
     if (cleanUsername.length < 3) {
-      return jsonResponse({ error: 'Username must be at least 3 characters' }, 400);
+      return jsonResponse({ error: 'Username must be 3 to 20 characters' }, 400);
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -35,7 +34,7 @@ Deno.serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const syntheticEmail = `${cleanUsername}@shop.local`;
+    const syntheticEmail = toAuthEmail(cleanUsername);
     const { data: userData, error: userErr } = await admin.auth.admin.createUser({
       email: syntheticEmail,
       password: String(password),
@@ -93,7 +92,7 @@ Deno.serve(async (req) => {
     const { error: profileErr } = await admin.from('profiles').insert({
       user_id: userId,
       org_id: org.id,
-      display_name: String(ownerName).trim(),
+      display_name: resolvedOwnerName,
       username: cleanUsername,
       language,
     });

@@ -158,3 +158,16 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
 - Generated temporary `"T"` monogram SVG & PNG icons (`192`, `512`, `maskable`) via `scripts/generate-icons.mjs`.
 - Added `pnpm check:brand` guardrail (`scripts/check-brand.mjs` + `scripts/brand-allowlist.json`) wired into CI.
 - Renamed GitHub repository to `GeniousSonu/tillivo` and documented external dashboard renames in `docs/MANUAL_STEPS.md`.
+
+## Auth Fix & Simplified Auth Flow (2026-12-08)
+
+- **Confirmed Root Cause:** `authRepo.ownerLogin` and `authRepo.staffLogin` required a pre-existing row in local Dexie (`db.authAccounts`). On a fresh/incognito browser or cleared storage, `supabase.auth.signInWithPassword` (and `staff-login`) succeeded against Supabase, then immediately fell through and threw `auth.errors.invalidCredentials` / `auth.errors.invalidPin`. Additionally, `GET /auth/v1/settings` showed `mailer_autoconfirm: false` on the Supabase project, and username normalization was duplicated across client and Edge Functions.
+- **Fixes Applied:**
+  - Centralized `normalizeUsername`, `toAuthEmail`, `AUTH_EMAIL_DOMAIN = 'shop.local'`, and `mapAuthError` in `packages/shared/src/auth.ts` (and mirrored in `supabase/functions/_shared/auth.ts`).
+  - Updated `owner-signup` (v4), `staff-create` (v2), and `staff-login` (v3) Edge Functions with `email_confirm: true`, shared normalization, atomic rollbacks, and full org/business/profile payload return on `staff-login`.
+  - Updated `authRepo.ts` to hydrate `organizations`, `businesses`, `authAccounts`, and `sessions` from Supabase on new-device/incognito login, never claim wrong password when shop data is missing (`missingShopData`), require internet for sign-up and first-time device login, and auto-sign-in after `ownerSignUp`.
+  - Simplified Welcome, Signup (3 fields, min 6 password, live username normalization), Login (unified Owner/Staff tabs, eye toggle, specific errors + Details code), 1-tap Onboarding, and non-blocking dismissible Recovery Banner on `/bill`.
+- **Supabase Audit & Settings Verified:**
+  - `GET https://lbjmacztqjsubvqxkont.supabase.co/auth/v1/settings`: `mailer_autoconfirm: false`, `external.email: true`, `disable_signup: false`. (`owner-signup` and `staff-create` bypass confirmation via `email_confirm: true`).
+  - DB audit counts via `supabase_mcp`: `total_users: 3`, `unconfirmed_users: 0`, `users_without_profile: 0`, `ghost_orgs: 0`.
+  - `pnpm check:env`: passed (`lbjmacztqjsubvqxkont`).

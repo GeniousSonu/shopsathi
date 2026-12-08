@@ -82,14 +82,14 @@ export function HomePage() {
               to="/signup"
               className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover px-4 min-h-[48px] text-body font-semibold text-on-accent transition-colors"
             >
-              <span>{t('auth.createShop')}</span>
+              <span>{t('auth.createMyShop')}</span>
             </Link>
 
             <Link
               to="/login"
               className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface hover:bg-surface-2 px-4 min-h-touch text-body font-medium text-ink transition-colors"
             >
-              <span>{t('auth.signIn')}</span>
+              <span>{t('auth.logIn')}</span>
             </Link>
 
             <button

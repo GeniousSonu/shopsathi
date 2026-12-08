@@ -112,3 +112,12 @@ The GitHub repository has already been renamed to `GeniousSonu/tillivo`. Complet
    - **Linked-device label:** Existing linked WhatsApp devices keep their previous browser label until unlinked and relinked; new links automatically show `Tillivo`.
 5. **Local Folder & Antigravity Workspace:**
    - Optionally rename the local folder `/home/dayshift/Pictures/bill` → `tillivo` and reopen it in Antigravity.
+
+## 11. Auth Dashboard & Audit Script Checks
+
+1. **Supabase Email Confirmation (Optional Belt-and-Braces):**
+   - `owner-signup` and `staff-create` already set `email_confirm: true`, so users are never blocked. To also turn off confirmation in the dashboard:
+   - **Supabase Dashboard → Authentication → Providers → Email →** turn OFF **Confirm email**.
+2. **Auth Data Audit Script (`scripts/audit-auth.ts`):**
+   - Audit only (prints counts, no PII): `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... npx tsx scripts/audit-auth.ts`
+   - Confirm unconfirmed users & delete empty ghost orgs: `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... npx tsx scripts/audit-auth.ts --fix`

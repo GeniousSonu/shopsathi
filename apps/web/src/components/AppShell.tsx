@@ -49,6 +49,13 @@ export function AppShell() {
   const isAuthenticatedShell = Boolean(session) && !isOnboarding;
   const isOwner = session?.role === 'owner';
 
+  const envUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  const showEnvWarning =
+    (import.meta.env.DEV || import.meta.env.MODE === 'preview') &&
+    import.meta.env.MODE !== 'test' &&
+    (!envUrl || !envKey || !/^https:\/\/.+\.supabase\.co/.test(envUrl));
+
   const handleConfirmLogout = async () => {
     setConfirmLogoutOpen(false);
     await logout();
@@ -126,6 +133,25 @@ export function AppShell() {
             {!isOnboarding && <LanguageSwitcher />}
           </div>
         </header>
+
+        {showEnvWarning && (
+          <div
+            role="alert"
+            className="border-b border-danger/30 bg-danger-soft px-4 py-2 text-center text-caption font-medium text-danger"
+          >
+            Configuration warning: VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY is missing or invalid
+            for this build.
+          </div>
+        )}
+
+        {!isOnline && (
+          <div
+            role="alert"
+            className="border-b border-border bg-warning-soft px-4 py-2 text-center text-caption font-medium text-warning"
+          >
+            {t('status.offlineBanner')}
+          </div>
+        )}
 
         <main className="flex-1 px-4 py-6 md:px-6 md:py-10">
           <Outlet />
