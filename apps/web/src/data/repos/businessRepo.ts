@@ -4,7 +4,7 @@ import {
   getPreloadedCategories,
   type BusinessType,
   type CoinRules,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import { db, type LocalBusiness, type LocalCategory } from '../../lib/db';
 import { enqueueOutbox } from '../sync/syncEngine';
 

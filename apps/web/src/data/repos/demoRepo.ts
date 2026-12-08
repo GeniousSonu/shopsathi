@@ -3,7 +3,7 @@ import {
   ROLE_PRESETS,
   formatBillNumber,
   generateUuidV7,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import {
   db,
   type LocalAuthAccount,

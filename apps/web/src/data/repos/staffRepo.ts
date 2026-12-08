@@ -1,4 +1,4 @@
-import { generateUuidV7, type PermissionSet, type RoleName } from '@shopsathi/shared';
+import { generateUuidV7, type PermissionSet, type RoleName } from '@tillivo/shared';
 import { db, type LocalAuditLog, type LocalAuthAccount } from '../../lib/db';
 import { hashSaltedSecret, randomHex } from '../../lib/crypto';
 import { enqueueOutbox } from '../sync/syncEngine';

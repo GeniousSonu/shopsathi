@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ReceiptModel } from '@shopsathi/shared';
+import type { ReceiptModel } from '@tillivo/shared';
 import {
   chunkBytes,
   encodeEscPosTextReceipt,

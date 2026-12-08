@@ -7,7 +7,7 @@ import {
   nextRetryDelayMs,
   normalizeIndianPhone,
   renderWaTemplate,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import type { Logger } from 'pino';
 import type { SessionManager } from './sessionManager.js';
 import type { GatewayStore, WaOutboxRow } from './store.js';

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { formatINR } from '@shopsathi/shared';
+import { formatINR } from '@tillivo/shared';
 import { supabase } from '../../lib/supabase';
 import { db } from '../../lib/db';
 

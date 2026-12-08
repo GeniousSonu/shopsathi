@@ -1,4 +1,4 @@
-import { calculateReversalCoins, generateUuidV7 } from '@shopsathi/shared';
+import { calculateReversalCoins, generateUuidV7 } from '@tillivo/shared';
 import {
   db,
   type LocalAuditLog,

@@ -1,4 +1,4 @@
-import { formatReceiptTextLines, type ReceiptModel } from '@shopsathi/shared';
+import { formatReceiptTextLines, type ReceiptModel } from '@tillivo/shared';
 
 export interface PrinterTransport {
   sendChunks(chunks: Uint8Array[]): Promise<void>;

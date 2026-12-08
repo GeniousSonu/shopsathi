@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import { MessageCircle, PauseCircle, PlayCircle, QrCode, RefreshCw, Unlink } from 'lucide-react';
-import { formatINR } from '@shopsathi/shared';
+import { formatINR } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { businessRepo } from '../../data/repos/businessRepo';
 import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';

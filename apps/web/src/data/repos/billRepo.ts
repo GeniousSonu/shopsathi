@@ -3,7 +3,7 @@ import {
   validatePaymentsTotal,
   type CalculateBillOutput,
   type PaymentEntryInput,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import {
   db,
   type LocalAuditLog,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCcw, Search, XCircle } from 'lucide-react';
-import { formatINR, hasPermission } from '@shopsathi/shared';
+import { formatINR, hasPermission } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { returnRepo } from '../../data/repos/returnRepo';
 import type { LocalBill, LocalBillItem } from '../../lib/db';

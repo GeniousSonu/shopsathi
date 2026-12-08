@@ -3,7 +3,7 @@ import {
   computeCoinBalance,
   generateUuidV7,
   type CoinBalanceSummary,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import {
   db,
   type LocalAuditLog,

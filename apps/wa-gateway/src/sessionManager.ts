@@ -5,7 +5,7 @@ import {
   reconnectBackoffMs,
   renderWaTemplate,
   toWaDigits,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import type { Logger } from 'pino';
 import type { GatewayStore, WaSessionRow } from './store.js';
 import type { TransportEvent, WhatsAppTransport } from './transport/types.js';

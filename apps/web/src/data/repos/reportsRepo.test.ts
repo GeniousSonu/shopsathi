@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { calculateBill, DEFAULT_COIN_RULES, ROLE_PRESETS } from '@shopsathi/shared';
+import { calculateBill, DEFAULT_COIN_RULES, ROLE_PRESETS } from '@tillivo/shared';
 import { db } from '../../lib/db';
 import { authRepo } from './authRepo';
 import { billRepo } from './billRepo';

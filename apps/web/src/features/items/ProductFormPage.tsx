@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Barcode, Camera, Check, Plus } from 'lucide-react';
-import { hasPermission, rupeesToPaise } from '@shopsathi/shared';
+import { hasPermission, rupeesToPaise } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, generateInternalBarcode } from '../../data/repos/catalogRepo';
 import { compressProductImage } from '../../device/imageCompress';

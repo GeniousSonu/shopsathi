@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Coins, MessageCircle, Trash2 } from 'lucide-react';
-import { formatINR, hasPermission, rupeesToPaise } from '@shopsathi/shared';
+import { formatINR, hasPermission, rupeesToPaise } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { customerRepo, type CustomerSummary } from '../../data/repos/customerRepo';
 import { whatsappRepo, type WaMessageLogItem } from '../../data/repos/whatsappRepo';

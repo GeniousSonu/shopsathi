@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Check, Store } from 'lucide-react';
-import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@shopsathi/shared';
+import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
 import { useAuth } from './AuthContext';
 

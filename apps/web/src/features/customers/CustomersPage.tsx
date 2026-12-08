@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, Search, UserPlus } from 'lucide-react';
-import { formatINR } from '@shopsathi/shared';
+import { formatINR } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { customerRepo } from '../../data/repos/customerRepo';
 import type { LocalCustomer } from '../../lib/db';

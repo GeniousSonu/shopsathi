@@ -1,4 +1,4 @@
-import { buildWhatsAppBillText, type ReceiptModel } from '@shopsathi/shared';
+import { buildWhatsAppBillText, type ReceiptModel } from '@tillivo/shared';
 
 export interface ShareBillResult {
   url: string;

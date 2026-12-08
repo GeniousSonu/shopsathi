@@ -1,4 +1,4 @@
-name = "shopsathi-keepalive"
+name = "tillivo-keepalive"
 main = "src/index.ts"
 compatibility_date = "2026-12-07"
 

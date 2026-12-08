@@ -5,7 +5,7 @@ import type {
   PermissionSet,
   RoleName,
   SupportedLanguage,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 
 export interface LocalPreference {
   key: string;

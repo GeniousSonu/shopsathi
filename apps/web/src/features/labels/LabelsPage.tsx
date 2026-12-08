@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import { Printer } from 'lucide-react';
-import { formatINR, hasPermission } from '@shopsathi/shared';
+import { formatINR, hasPermission } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 

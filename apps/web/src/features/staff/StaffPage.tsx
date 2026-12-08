@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, UserPlus } from 'lucide-react';
-import { DEFAULT_MAX_DISCOUNT_PERCENT } from '@shopsathi/shared';
+import { DEFAULT_MAX_DISCOUNT_PERCENT } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { authRepo } from '../../data/repos/authRepo';
 import { staffRepo } from '../../data/repos/staffRepo';

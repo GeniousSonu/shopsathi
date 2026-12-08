@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@shopsathi/shared';
+import { generateUuidV7 } from '@tillivo/shared';
 import {
   db,
   type LocalCategory,

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, ScanBarcode, Search } from 'lucide-react';
-import { formatINR, hasPermission } from '@shopsathi/shared';
+import { formatINR, hasPermission } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import type { LocalCategory } from '../../lib/db';

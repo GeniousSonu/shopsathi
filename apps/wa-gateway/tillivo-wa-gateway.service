@@ -1,13 +1,13 @@
 [Unit]
-Description=ShopSathi WhatsApp Gateway (Baileys)
+Description=Tillivo WhatsApp Gateway (Baileys)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=shopsathi
-WorkingDirectory=/opt/shopsathi/apps/wa-gateway
-EnvironmentFile=/opt/shopsathi/apps/wa-gateway/.env
+User=tillivo
+WorkingDirectory=/opt/tillivo/apps/wa-gateway
+EnvironmentFile=/opt/tillivo/apps/wa-gateway/.env
 ExecStart=/usr/bin/node dist/index.js
 Restart=always
 RestartSec=5
@@ -16,4 +16,3 @@ TimeoutStopSec=15
 
 [Install]
 WantedBy=multi-user.target
-

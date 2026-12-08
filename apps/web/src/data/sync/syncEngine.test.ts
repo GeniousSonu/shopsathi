@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { generateUuidV7 } from '@shopsathi/shared';
+import { generateUuidV7 } from '@tillivo/shared';
 import { ShopSathiDB, type SyncTableName } from '../../lib/db';
 import {
   enqueueOutbox,

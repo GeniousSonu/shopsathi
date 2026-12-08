@@ -1,4 +1,4 @@
-import { formatBillNumber, generateUuidV7 } from '@shopsathi/shared';
+import { formatBillNumber, generateUuidV7 } from '@tillivo/shared';
 import type { Table } from 'dexie';
 import type { OutboxEntry, ShopSathiDB, SyncTableName } from '../../lib/db';
 

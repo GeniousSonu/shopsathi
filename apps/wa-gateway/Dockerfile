@@ -4,10 +4,10 @@ RUN corepack enable
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/wa-gateway/package.json apps/wa-gateway/
-RUN pnpm install --frozen-lockfile --filter @shopsathi/wa-gateway...
+RUN pnpm install --frozen-lockfile --filter @tillivo/wa-gateway...
 COPY packages/shared packages/shared
 COPY apps/wa-gateway apps/wa-gateway
-RUN pnpm --filter @shopsathi/wa-gateway build
+RUN pnpm --filter @tillivo/wa-gateway build
 
 FROM node:22-alpine
 WORKDIR /app

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, Check, Plus } from 'lucide-react';
-import { BUSINESS_TYPES, type BusinessType } from '@shopsathi/shared';
+import { BUSINESS_TYPES, type BusinessType } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { businessRepo } from '../../data/repos/businessRepo';
 import type { LocalBusiness } from '../../lib/db';

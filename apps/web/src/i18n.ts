@@ -1,6 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@shopsathi/shared';
+import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@tillivo/shared';
 import en from './locales/en.json';
 import hi from './locales/hi.json';
 import bn from './locales/bn.json';

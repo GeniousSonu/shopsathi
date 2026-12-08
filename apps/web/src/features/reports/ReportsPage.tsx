@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Printer } from 'lucide-react';
-import { formatINR, hasPermission, rupeesToPaise } from '@shopsathi/shared';
+import { formatINR, hasPermission, rupeesToPaise } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { reportsRepo, type DashboardReport } from '../../data/repos/reportsRepo';
 import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';

@@ -8,7 +8,7 @@ import {
   type CoinRules,
   type RoleName,
   type SupportedLanguage,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import {
   db,
   type LocalAuthAccount,

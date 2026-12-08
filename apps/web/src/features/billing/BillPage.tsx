@@ -26,7 +26,7 @@ import {
   type PaymentEntryInput,
   type ReceiptModel,
   type SupportedLanguage,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import { billRepo, type CompletedBillBundle } from '../../data/repos/billRepo';

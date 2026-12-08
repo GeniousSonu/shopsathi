@@ -1,4 +1,4 @@
-import { toWaDigits } from '@shopsathi/shared';
+import { toWaDigits } from '@tillivo/shared';
 import type {
   NumberCheckResult,
   SendTextResult,

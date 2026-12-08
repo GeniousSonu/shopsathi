@@ -7,7 +7,7 @@ import {
   type WaOutboxKind,
   type WaSessionStatus,
   type WaTemplateKey,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
 export interface WaSessionView {

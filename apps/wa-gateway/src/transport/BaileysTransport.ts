@@ -5,7 +5,7 @@ import makeWASocket, {
   type WASocket,
 } from '@whiskeysockets/baileys';
 import { Boom } from '@hapi/boom';
-import { toWaDigits } from '@shopsathi/shared';
+import { toWaDigits } from '@tillivo/shared';
 import type { Logger } from 'pino';
 import type { PostgresAuthState } from '../authState.js';
 import type {

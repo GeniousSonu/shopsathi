@@ -1,6 +1,6 @@
 import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@shopsathi/shared';
+import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@tillivo/shared';
 import { setAppLanguage } from '../i18n';
 import { preferencesRepo } from '../data/repos/preferencesRepo';
 

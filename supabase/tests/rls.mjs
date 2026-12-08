@@ -6,7 +6,7 @@ import pg from 'pg';
 const { Client } = pg;
 
 const DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:54329/shopsathi_test';
+  process.env.TEST_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:54329/tillivo_test';
 
 async function main() {
   const client = new Client({ connectionString: DATABASE_URL });

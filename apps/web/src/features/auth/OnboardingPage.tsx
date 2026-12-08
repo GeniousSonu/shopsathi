@@ -9,7 +9,7 @@ import {
   getPreloadedCategories,
   type BusinessType,
   type SupportedLanguage,
-} from '@shopsathi/shared';
+} from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
 import { setAppLanguage } from '../../i18n';
 import { useAuth } from './AuthContext';

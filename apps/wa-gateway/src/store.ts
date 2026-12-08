@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { WaLang, WaOutboxKind, WaSessionStatus, WaTemplateKey } from '@shopsathi/shared';
-import { maskPhone } from '@shopsathi/shared';
+import type { WaLang, WaOutboxKind, WaSessionStatus, WaTemplateKey } from '@tillivo/shared';
+import { maskPhone } from '@tillivo/shared';
 import { hmacSha256Hex } from './crypto.js';
 
 export interface WaSessionRow {

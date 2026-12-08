@@ -1,5 +1,5 @@
 {
-  "name": "@shopsathi/wa-gateway",
+  "name": "@tillivo/wa-gateway",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@hapi/boom": "10.0.1",
-    "@shopsathi/shared": "workspace:*",
+    "@tillivo/shared": "workspace:*",
     "@supabase/supabase-js": "2.49.1",
     "@whiskeysockets/baileys": "7.1.1",
     "pino": "9.6.0",
