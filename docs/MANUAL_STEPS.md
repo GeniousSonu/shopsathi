@@ -39,3 +39,10 @@ pnpm admin:reset-data --confirm lbjmacztqjsubvqxkont
 - `DEFAULT_TRIAL_DAYS` (Edge Function env, defaults to `30`)
 - `VITE_SUPPORT_CONTACT` (Frontend env, shown in the read-only plan-ended banner)
 - `VITE_APP_STAGE` (`beta` | `live`, defaults to `beta`)
+
+## 5. Strict Deployment Order
+Always deploy in this order to avoid client/server schema drift:
+1. Apply database migrations (`supabase db push`)
+2. Deploy Supabase Edge Functions
+3. Verify schema & sync contracts (`pnpm audit:schema && pnpm test:rls:matrix && pnpm test:sync:contract`)
+4. Build and deploy `apps/web` to Cloudflare Pages (`pnpm build`)

@@ -126,3 +126,8 @@ Every agent MUST follow these rules in every session. If a rule blocks the task,
 8. Unapproved paid services or restrictive-license dependencies.
 9. Marking work complete without running tests.
 10. Guessing on open questions.
+
+## 12. Schema & Sync Integrity Rules
+- Every synced Dexie field MUST exist in `packages/shared/src/database.types.ts` / `SERVER_TABLE_COLUMNS` or be explicitly listed in `LOCAL_ONLY_FIELDS` (`pnpm audit:schema` enforces this in CI).
+- Every new synced table MUST have matrix coverage in `supabase/tests/rls-matrix.mjs` and a round-trip entry in `supabase/tests/sync-contract.mjs`.
+- Environment/schema errors (`42703`, `42P01`, `401`, `5xx`, timeouts) and owner/manager RLS rejections MUST NEVER be quarantined; keep them `pending` with backoff and raise a `sync_schema_error` alert.

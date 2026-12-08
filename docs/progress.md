@@ -194,3 +194,17 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
   - `pnpm build`: passed (`apps/web/dist` built cleanly)
   - Playwright E2E (`m1.spec.ts` + `sync-safety.spec.ts`): 5/5 passed in 13.8s (note: legacy `m3`/`m5`/`m7`–`m12`/`m16` specs still reference the pre-task-#9 4-step signup UI)
   - Live `pnpm smoke:sync`: PASS in 3926ms against `lbjmacztqjsubvqxkont`
+
+## 2026-12-08: Sync Rejection Root-Cause Reproduction (`supabase/tests/repro_sync_errors.mjs`)
+- **Baseline quality gate:** `check:i18n` (409/409), `check:brand` (216 files), `check:env` (`lbjmacztqjsubvqxkont`), `eslint`, `typecheck`, `pnpm test` (41+3+17 passed). `pnpm test:rls` failed on local Postgres (port 54329) due to missing `anon` role in test shim.
+- **Root Cause 1 (`products` & `variants` RLS violation):** Client repos (`catalogRepo.ts`, etc.) enqueue `camelCase` Dexie objects (`businessId`, `productId`, `mrpPaise`, `pricePaise`, etc.) into `db.outbox`, and `silentSync.ts` sent `item.payload` raw to `public.sync_push` without converting to `snake_case` server columns. In `sync_push`, `(v_payload->>'business_id')::uuid` evaluated to `NULL`, so `WITH CHECK (can_biz_permission(business_id, 'can_edit_products'))` ran with `NULL` before `NOT NULL` constraints and failed with `42501: new row violates row-level security policy for table "products"` / `"variants"`.
+- **Root Cause 2 (`stock_movements`: column `"kind"` does not exist):** `sync_push` in `20261208000002_sync_seq_access_wipe.sql` & `20261208000003_fix_sync_push_products_variants.sql` inserted `(kind, ref_type)` into `public.stock_movements`, whereas the real table columns (per `20261207000002_m2_full_schema.sql` and `PRD.md` §7) are `(reason, ref_id, note, created_by, device_id)`.
+- **Additional drift identified:** `products` has `image_path` (client had `imageDataUrl` with no mapping), `variants` has `sku` (`NOT NULL`), `bills` has `cashier_id`/`approver_id`/`coin_earned`/`coin_redeemed`, etc. — requiring a single generated schema source of truth and `toServerRow(table, row)` mapper.
+- **Permanent Fix & Verification (2026-12-08):**
+  - Applied `20261208000004_central_rls_sync_v2.sql` and `20261208000005_devices_sync_seq.sql` to local Postgres and live Supabase (`lbjmacztqjsubvqxkont`).
+  - Generated `packages/shared/src/database.types.ts` and `packages/shared/src/generatedSchema.ts` (`pnpm db:types`); added `toServerRow` / `fromServerRow` (`syncMapper.ts`) and Dexie v5 `kind -> reason` upgrade.
+  - Added smart error classification (`classifySyncError`), parent-child hold, `schema_version` handshake, and auto-requeue (`silentSync.ts`, `SyncStatusPage.tsx`).
+  - `pnpm audit:schema`: 15 synced tables verified across Postgres, `database.types.ts`, `generatedSchema`, and Dexie.
+  - `pnpm test:rls:matrix`: 15 tables × 6 actors × 4 ops = 360 assertions passed.
+  - `pnpm test:sync:contract`: 15 owner rows + cashier allow/deny + unknown-key drift counter verified.
+  - `apps/web` unit tests include 3-row quarantine recovery verification (`quarantinedCount = 0`).

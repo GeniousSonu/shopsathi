@@ -202,3 +202,12 @@ Storage safety: request persistent storage (`navigator.storage.persist()`) and s
 - Official WhatsApp Business API behind `shareBill()`.
 - Custom domain and branded sender when going commercial.
 - Cross-owner coin network (requires a new trust model; not in v1).
+
+---
+
+## 8. Schema Source of Truth, Centralized RLS & Deployment Order
+
+- **Schema Source of Truth:** SQL migrations (`supabase/migrations/`) are the single source of truth. `pnpm db:types` generates `packages/shared/src/generatedSchema.ts` (`SERVER_TABLE_COLUMNS`) alongside `packages/shared/src/database.types.ts`. `packages/shared/src/syncMapper.ts` (`toServerRow`, `fromServerRow`) maps all `camelCase` Dexie fields and legacy aliases (`kind -> reason`, `imageDataUrl -> image_path`) and strips local-only/unknown keys before `sync_push`.
+- **Centralized RLS & Verification Triggers:** All 15 synced tables use `SECURITY DEFINER` helpers (`is_org_member`, `is_org_owner`, `has_business_access`, `has_permission`) with `SET search_path = public` and an index on `memberships(user_id, org_id, active, business_id)`. `BEFORE INSERT` triggers (`sync_verify_parent_tenant`) fill `created_by`/`actor` and reject cross-tenant parent mismatches with `TENANT_MISMATCH`.
+- **Error Classification & Version Handshake:** `schema_version` + `sync_push` / `sync_pull` handshake prevents quarantining rows when client/server versions differ. Environment errors (`42703`, `42P01`, `401`, `5xx`, timeouts, rate limits) and owner/manager `42501` RLS errors remain queued (`pending`) and emit `sync_schema_error` telemetry; only genuine data/cashier-permission errors go to `quarantine` with `errorCode` (`S-<code>` or `PERMISSION_DENIED`). Failed parents hold child rows (`blocked_by_parent`).
+- **Deployment Order:** Always deploy in strict order: (1) apply SQL migrations (`supabase db push`), (2) deploy Edge Functions, (3) run `pnpm audit:schema`, `pnpm test:rls:matrix`, and `pnpm test:sync:contract`, (4) build & deploy `apps/web` to Cloudflare Pages.
