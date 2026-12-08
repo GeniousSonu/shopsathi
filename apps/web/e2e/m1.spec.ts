@@ -25,10 +25,9 @@ test('M1: Simplified owner signup, 1-tap onboarding, logout, and login failure/s
   await expect(page.getByText('Save your recovery code')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
 
-  // Logout via More -> Log out -> Confirm
+  // Logout via More -> Log out (online auto-flushes and signs out directly)
   await page.getByRole('link', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Log out' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 
   // Failure path: wrong password

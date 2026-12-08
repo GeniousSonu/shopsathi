@@ -65,11 +65,9 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 
 ## 6. Current status
 
-- Phase: M16 — WhatsApp Automation & OTP (Baileys)
-- Last completed milestone: M15 + Live Supabase & Cloudflare Pages/Worker setup
-- Current milestone: M16 (WhatsApp Automation & OTP)
-- Blockers: `git push` to `origin main` failed with HTTP 403 (`sahinur-islam` lacks permission on `GeniousSonu/tillivo.git`); will retry or document at FINAL STEP.
-- Preview URL: pending manual Cloudflare Pages setup
+- Phase: Silent instant sync, per-org Dexie isolation, demo removal, access control, and safe data reset
+- Last completed milestone: Silent sync + Access control + Demo removal + Safe wipe
+- Preview URL: https://tillivo.pages.dev
 
 ## 7. Known issues and risks
 
@@ -87,6 +85,6 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 
 Format: date, who, what was done, what is next, anything the next agent must know.
 
-- 2026-12-08 | antigravity | Done: Fixed incognito/new-device login hydration bug in `authRepo.ts` + `staff-login`, centralized `normalizeUsername`/`toAuthEmail`/`mapAuthError` in `@tillivo/shared`, simplified Welcome/Signup/Login/1-tap Onboarding, added `check:env`, `audit-auth.ts`, `smoke:auth`, and permanent Playwright incognito/E2E tests. | Next: Monitor live pilot usage on `https://tillivo.pages.dev`. | Notes: `owner-signup` & `staff-create` use `email_confirm: true` independent of dashboard `mailer_autoconfirm: false`.
+- 2026-12-08 | antigravity | Done: Removed demo mode (`demoRepo`, `seed-demo`, `Try demo`), added `APP_STAGE=beta`, implemented silent instant sync (`sync_seq`, `sync_push`/`sync_pull`, Web Locks + BroadcastChannel, Realtime + 30s polling), per-org Dexie DBs (`tillivo_org_<orgId>`), safe online/offline logout, `subscriptions` + `platform_admins` access control (`read_only` enforcement, `/platform`, `grant-access`, `payment-webhook` 501 stub, `pnpm admin:*`), and `data_epoch` safe wipe (`pnpm admin:reset-data`). | Next: Monitor live pilot on `https://tillivo.pages.dev`. | Notes: `smoke:sync` passed against live Supabase in 3926ms; `20261208000003_fix_sync_push_products_variants.sql` fixed `products` (`image_path`, `quick_sell`) and `variants.sku` fallback in `sync_push`.
 - 2026-12-07 | antigravity | Done: M16 WhatsApp automation & OTP (Baileys 7.1.1 gateway, encrypted auth state, OTP Edge Functions, PWA UI, fallbacks, RLS/unit/E2E tests). | Next: Deploy apps/wa-gateway & link shop phone per docs/MANUAL_STEPS.md. | Notes: All automated tests pass without a real WhatsApp account via FakeTransport.
 - 2026-12-07 | antigravity | Done: M0 monorepo, shared money/coin logic + tests, Vite PWA shell, i18n (en/hi/bn/or), ESLint/Prettier/Vitest/Playwright/CI. | Next: Align DESIGN.md tokens & self-hosted fonts, add MANUAL_STEPS.md, then execute M1-M15. | Notes: Docker available for local Postgres RLS testing.

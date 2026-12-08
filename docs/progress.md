@@ -171,3 +171,26 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
   - `GET https://lbjmacztqjsubvqxkont.supabase.co/auth/v1/settings`: `mailer_autoconfirm: false`, `external.email: true`, `disable_signup: false`. (`owner-signup` and `staff-create` bypass confirmation via `email_confirm: true`).
   - DB audit counts via `supabase_mcp`: `total_users: 3`, `unconfirmed_users: 0`, `users_without_profile: 0`, `ghost_orgs: 0`.
   - `pnpm check:env`: passed (`lbjmacztqjsubvqxkont`).
+
+## Silent Sync & Access Control Baseline (2026-12-08)
+
+- `pnpm check:i18n`: passed (`hi`, `bn`, `or` 398/398 keys)
+- `pnpm check:brand`: passed (`206` tracked files clean)
+- `pnpm check:env`: passed (`lbjmacztqjsubvqxkont`)
+- `pnpm lint` & `pnpm -r typecheck`: passed
+- `pnpm -r test`: passed (`packages/shared` 37, `apps/wa-gateway` 3, `apps/web` 16)
+
+## 2026-12-08: Silent Sync, Safe Logout, Demo Removal, Access Control & Safe Reset
+- **Demo Mode Removal:** Deleted `demoRepo.ts`, `demoRepo.test.ts`, `m13.spec.ts`, `supabase/functions/seed-demo/`, and `Try demo` button on `HomePage`. Added `BRAND.appStage = 'beta'` badge in Settings > About.
+- **Database & Edge Functions:** Applied `20261208000002_sync_seq_access_wipe.sql` and `20261208000003_fix_sync_push_products_variants.sql` (`sync_seq`, `sync_push`, `sync_pull`, `platform_config`, `platform_admins`, `subscriptions`, `sync_can_write_org`). Redeployed `owner-signup` (v5) and `staff-create` (v3); deployed `grant-access` (v1) and `payment-webhook` (v1, 501 stub).
+- **Frontend & CLI:** Implemented per-org Dexie DB (`tillivo_org_<orgId>` + `tillivo_meta`), `silentSync.ts`, clean top bar + >10s calm offline line, safe auto-flush logout / gentle offline confirm, `read_only` enforcement on `BillPage` and `ProductFormPage`, `/platform` admin page, `pnpm admin:*`, `pnpm admin:reset-data`, and `pnpm smoke:sync`.
+- **Verification:**
+  - `pnpm check:i18n`: 409/409 keys (100% `hi`, `bn`, `or`)
+  - `pnpm check:brand`: passed (206 tracked files)
+  - `pnpm check:env`: passed (`lbjmacztqjsubvqxkont`)
+  - `pnpm lint`: 0 errors, 0 warnings
+  - `pnpm typecheck`: passed across all workspaces
+  - `pnpm test`: passed (`@tillivo/shared` 9 files / 41 tests; `wa-gateway` 1 file / 3 tests; `web` 13 files / 17 tests)
+  - `pnpm build`: passed (`apps/web/dist` built cleanly)
+  - Playwright E2E (`m1.spec.ts` + `sync-safety.spec.ts`): 5/5 passed in 13.8s (note: legacy `m3`/`m5`/`m7`–`m12`/`m16` specs still reference the pre-task-#9 4-step signup UI)
+  - Live `pnpm smoke:sync`: PASS in 3926ms against `lbjmacztqjsubvqxkont`

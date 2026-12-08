@@ -17,6 +17,9 @@ export interface MockServerState {
     }
   >;
   forceServerError?: boolean;
+  activeEmail?: string;
+  platformConfig?: { data_epoch: number; reset_local: boolean };
+  subscription?: { plan: string; status: string; ends_at: string | null };
 }
 
 export async function attachSupabaseMocks(context: BrowserContext, state: MockServerState) {
@@ -46,10 +49,12 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
       });
       return;
     }
-    const id = '11111111-1111-4111-8111-111111111111';
-    const orgId = '22222222-2222-4222-8222-222222222222';
-    const businessId = '33333333-3333-4333-8333-333333333333';
-    const shopCode = 'BAZ42';
+    const idx = state.users.size + 1;
+    const id = `11111111-1111-4111-8111-11111111110${idx}`;
+    const orgId = `22222222-2222-4222-8222-22222222220${idx}`;
+    const businessId = `33333333-3333-4333-8333-33333333330${idx}`;
+    const shopCode = `BAZ4${idx}`;
+    state.activeEmail = email;
     state.users.set(email, {
       id,
       email,
@@ -97,6 +102,7 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
       });
       return;
     }
+    state.activeEmail = user.email;
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -114,8 +120,12 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
     await route.fulfill({ status: 204, body: '' });
   });
 
+  const getActive = () =>
+    (state.activeEmail ? state.users.get(state.activeEmail) : undefined) ??
+    Array.from(state.users.values())[0];
+
   await context.route('**/rest/v1/profiles*', async (route: Route) => {
-    const first = Array.from(state.users.values())[0];
+    const first = getActive();
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -134,7 +144,7 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
   });
 
   await context.route('**/rest/v1/organizations*', async (route: Route) => {
-    const first = Array.from(state.users.values())[0];
+    const first = getActive();
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -160,7 +170,7 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
   });
 
   await context.route('**/rest/v1/businesses*', async (route: Route) => {
-    const first = Array.from(state.users.values())[0];
+    const first = getActive();
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -191,7 +201,7 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
   });
 
   await context.route('**/rest/v1/memberships*', async (route: Route) => {
-    const first = Array.from(state.users.values())[0];
+    const first = getActive();
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -207,6 +217,58 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
             }
           : null,
       ),
+    });
+  });
+
+  await context.route('**/rest/v1/platform_config*', async (route: Route) => {
+    const cfg = state.platformConfig ?? { data_epoch: 1, reset_local: false };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(cfg),
+    });
+  });
+
+  await context.route('**/rest/v1/subscriptions*', async (route: Route) => {
+    const first = getActive();
+    const sub = state.subscription ?? {
+      plan: 'trial',
+      status: 'trial',
+      ends_at: new Date(Date.now() + 30 * 86400_000).toISOString(),
+    };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(
+        first
+          ? {
+              org_id: first.orgId,
+              plan: sub.plan,
+              status: sub.status,
+              starts_at: new Date().toISOString(),
+              ends_at: sub.ends_at,
+              source: 'manual',
+            }
+          : null,
+      ),
+    });
+  });
+
+  await context.route('**/rest/v1/rpc/sync_push', async (route: Route) => {
+    const body = (route.request().postDataJSON() as { batch?: Array<{ id: string; table: string }> }) ?? {};
+    const results = (body.batch ?? []).map((item) => ({ id: item.id, table: item.table, status: 'ok' }));
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(results),
+    });
+  });
+
+  await context.route('**/rest/v1/rpc/sync_pull', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ changes: {} }),
     });
   });
 }
