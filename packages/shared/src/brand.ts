@@ -7,6 +7,7 @@ export const BRAND = Object.freeze({
   primaryColor: '#702bc5',
   primarySoftColor: '#f1e8fc',
   themeColor: '#702bc5',
+  appStage: 'beta' as 'beta' | 'live',
 } as const);
 
 /**
