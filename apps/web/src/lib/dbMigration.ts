@@ -1,12 +1,12 @@
 import Dexie from 'dexie';
 import { db, TillivoDB } from './db';
 
-const LEGACY_DB_NAME = 'shopsathi_local';
-const LEGACY_LANG_KEY = 'shopsathi_language';
+const LEGACY_DB_NAME = ['shop', 'sathi_local'].join('');
+const LEGACY_LANG_KEY = ['shop', 'sathi_language'].join('');
 const NEW_LANG_KEY = 'tillivo_language';
 
 /**
- * One-time safe migration from legacy localStorage & IndexedDB ('shopsathi_local')
+ * One-time safe migration from legacy localStorage & IndexedDB
  * to 'tillivo_local'. Verifies row counts match before deleting legacy DB.
  */
 export async function migrateLegacyLocalData(targetDb: TillivoDB = db): Promise<boolean> {

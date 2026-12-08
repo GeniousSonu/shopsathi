@@ -11,7 +11,7 @@ If `git push` failed due to credential mismatch (`sahinur-islam` vs `GeniousSonu
 
 ## 2. Supabase Project Setup (Dev & Prod)
 
-1. Go to https://supabase.com and create a free-tier project (e.g. `shopsathi-prod`).
+1. Go to https://supabase.com and create a free-tier project (e.g. `tillivo-prod`).
 2. In **Authentication → Providers → Email**: disable **Confirm email** (so synthetic `{username}@shop.local` accounts sign up immediately without email verification).
 3. Link the local project and push migrations:
    ```bash
@@ -79,7 +79,7 @@ Have native speakers review the AI-drafted translations in:
    - `WA_PLATFORM_SESSION_ENABLED` = `false` (set `true` only if you link a dedicated platform WhatsApp number for owner password recovery)
 3. **Run the gateway** on an always-on machine (Oracle Cloud Always Free ARM VM, a spare PC/laptop, or an old Android phone with Termux):
    - Copy `apps/wa-gateway/.env.example` to `apps/wa-gateway/.env` and fill `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `WA_AUTH_ENC_KEY`, `OTP_HMAC_SECRET`, `GATEWAY_ID`.
-   - Start with Docker (`docker compose up -d` in `apps/wa-gateway`) or systemd (`apps/wa-gateway/shopsathi-wa-gateway.service`). No inbound firewall ports are needed.
+   - Start with Docker (`docker compose up -d` in `apps/wa-gateway`) or systemd (`apps/wa-gateway/tillivo-wa-gateway.service`). No inbound firewall ports are needed.
 4. **Link your shop's WhatsApp number** (use a **separate shop number**, not your personal primary number):
    - In the app: **Settings → WhatsApp → Link WhatsApp**.
    - Enter the 10-digit shop number and tap **Get Pairing Code**.
@@ -90,3 +90,25 @@ Have native speakers review the AI-drafted translations in:
    - To recover from a ban: unlink in Settings, appeal or switch to a fresh shop SIM, and link again.
 6. **Switching to Official WhatsApp Business Cloud API later**:
    - Implement `WhatsAppTransport` in `apps/wa-gateway/src/transport/CloudApiTransport.ts` using Meta's Graph API, swap it in `apps/wa-gateway/src/index.ts`, and keep all Supabase tables, Edge Functions, templates, and PWA UI unchanged.
+
+---
+
+## 10. Post-Rebrand Manual Dashboard Renames (`Tillivo`)
+
+The GitHub repository has already been renamed to `GeniousSonu/tillivo`. Complete these manual dashboard renames to finish aligning external services:
+
+1. **Cloudflare Pages & Workers:**
+   - **Pages:** In Cloudflare Dashboard → **Workers & Pages**, create or rename the Pages project to `tillivo` (target URL `https://tillivo.pages.dev`). Update `VITE_PUBLIC_BASE_URL=https://tillivo.pages.dev` in Pages environment variables.
+   - **Important origin-change note:** Changing from `*.pages.dev` to `tillivo.pages.dev` changes the web origin. Any PWA installed on the old origin must be reinstalled, and IndexedDB/localStorage data on the old origin does not move automatically (there are no live users yet; if the old URL was shared, keep the old project up temporarily with a redirect notice).
+   - **Keep-alive Worker:** Redeploy `infra/keepalive-worker` under `tillivo-keepalive` (`wrangler.toml` already updated).
+2. **Supabase:**
+   - **Project Settings → General:** Update display name to `tillivo-prod` (Project Reference ID stays unchanged).
+   - **Authentication → URL Configuration:** Set **Site URL** to `https://tillivo.pages.dev` and add `https://tillivo.pages.dev/**` to **Redirect URLs** (and CORS allow-lists if configured).
+   - **Edge Functions:** Redeploy `wa-otp-request` and `owner-recovery-otp` so OTP brand fallback uses `Tillivo`.
+3. **PostHog & Sentry:**
+   - Rename project display names to `Tillivo` in PostHog and Sentry dashboards.
+4. **WhatsApp Gateway Host (`apps/wa-gateway`):**
+   - Update systemd unit to `apps/wa-gateway/tillivo-wa-gateway.service` (`/opt/tillivo/apps/wa-gateway`) or rebuild Docker Compose.
+   - **Linked-device label:** Existing linked WhatsApp devices keep their previous browser label until unlinked and relinked; new links automatically show `Tillivo`.
+5. **Local Folder & Antigravity Workspace:**
+   - Optionally rename the local folder `/home/dayshift/Pictures/bill` → `tillivo` and reopen it in Antigravity.

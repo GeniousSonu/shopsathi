@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { formatINR } from '@tillivo/shared';
+import { BRAND, formatINR } from '@tillivo/shared';
 import { supabase } from '../../lib/supabase';
 import { db } from '../../lib/db';
 
@@ -72,7 +72,7 @@ export function PublicBillPage() {
               coin_redeemed: localBill.coinRedeemed,
               coin_discount_paise: localBill.coinDiscountPaise,
               business: {
-                name: biz?.name ?? 'ShopSathi',
+                name: biz?.name ?? BRAND.name,
                 address: biz?.address ?? '',
                 phone: biz?.phone ?? '',
                 gstin: biz?.gstin ?? null,

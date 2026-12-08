@@ -1,4 +1,4 @@
-# ARCHITECTURE: ShopSathi
+# ARCHITECTURE: Tillivo
 
 Companion to `PRD.md`. The PRD says what to build. This file says how the system works and how data moves. If this file and the PRD disagree, stop and ask the product owner.
 

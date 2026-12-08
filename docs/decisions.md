@@ -1,4 +1,4 @@
-# ShopSathi — Decisions Log
+# Tillivo — Decisions Log
 
 ## 2026-12-07 — M0 Foundation
 
@@ -23,7 +23,6 @@
 - **Transport Abstraction:** All gateway business logic depends only on `WhatsAppTransport` (`BaileysTransport` for production, `FakeTransport` for tests), enabling future migration to the official WhatsApp Business Cloud API.
 - **M16 Templates (`en`, `hi`, `bn`, `or`):** AI-drafted WhatsApp OTP, bill, coin update, due reminder, owner alert, daily summary, campaign, and opt-out confirmation templates marked `needs native review`.
 
-
 ## 2026-12-07 — Design System Specification (`DESIGN.md`)
 
 - **Two Flat Directions Defined:** Direction A ("Bazaar Teal", `#0F766E` primary — **recommended**) and Direction B ("Ink and Vermilion", `#C2410C` primary), both strictly flat with WCAG AA contrast (≥ 5.18:1 text, ≥ 4.76:1 UI boundaries).
@@ -33,3 +32,10 @@
   2. Font choice (free Inter + Anek vs licensed Suisse Int'l / Graphik WOFF2 files + PWA embedding licence confirmation).
   3. Whether a licensed Indic UI family exists or Anek + Noto is final.
   4. Final product name/logo, native-script reviewers (`hi`/`bn`/`or`), and target 58mm/80mm printer model.
+
+## 2026-12-08 — Rebrand to Tillivo
+
+- **Final Brand:** Renamed project from working name to **Tillivo** (`NEW_NAME = Tillivo`, `NEW_SLUG = tillivo`, `NEW_CONST = TILLIVO`).
+- **Centralization:** Created `packages/shared/src/brand.ts` (`BRAND`, `getPublicBaseUrl`) and `docs/BRAND.md`. All UI/i18n strings use `BRAND.name` or `{{brand}}` interpolation in Latin script (never transliterated).
+- **Local Data Safety:** Renamed Dexie DB to `tillivo_local` and `localStorage` language key to `tillivo_language`, with `migrateLegacyLocalData()` copying all tables including unsynced outbox rows and verifying counts before deleting the legacy DB.
+- **Unchanged by Rule:** Applied SQL migrations (`00000000000000_init.sql` allow-listed in `scripts/brand-allowlist.json`), `@shop.local` synthetic login domain, and neutral default coin name (`Coins`).

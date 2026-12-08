@@ -186,9 +186,21 @@ Current milestone: **Complete (M0-M15)**
 
 ---
 
+## Rebrand to Tillivo
+
+- [x] Step 0: Baseline quality gate recorded in `docs/progress.md`
+- [x] Step 1: Inventory completed (`docs/rename-inventory.md`, summarized in `docs/progress.md`)
+- [x] Step 2: Centralized `BRAND` in `@tillivo/shared` + `docs/BRAND.md` + `{{brand}}` i18n interpolation
+- [x] Step 3: Renamed packages, imports, files (`git mv`), Dexie/localStorage migration shim, T-monogram icons, docs
+- [x] Step 4: Added `pnpm check:brand` guardrail + `scripts/brand-allowlist.json` + CI integration
+- [x] Step 5: Renamed GitHub repo to `tillivo` and documented dashboard renames in `docs/MANUAL_STEPS.md`
+- [x] Step 6: Clean verification, dist grep, E2E, and final push
+
+---
+
 ## Blocked / waiting on owner
 
-- Final name and logo (default: ShopSathi)
+- Final name and logo (default: Tillivo)
 - Coin expiry decision (default: none)
 - Tax lines decision (default: none, optional GSTIN print)
 - Printer model (default: generic 58mm ESC/POS)

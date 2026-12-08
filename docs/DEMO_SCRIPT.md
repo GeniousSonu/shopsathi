@@ -1,7 +1,7 @@
-# ShopSathi — 2-Minute Live Demo Script
+# Tillivo — 2-Minute Live Demo Script
 
 1. **Open App & Switch Language (0:00 – 0:20):**
-   - Open ShopSathi on a phone. Tap **Language** at the top right and switch to **हिन्दी / বাংলা / ଓଡ଼ିଆ** to show instant offline translation.
+   - Open Tillivo on a phone. Tap **Language** at the top right and switch to **हिन्दी / বাংলা / ଓଡ଼ିଆ** to show instant offline translation.
 2. **One-Tap Demo Mode (0:20 – 0:40):**
    - Tap **Try demo**. Within 2 seconds, the app loads **Station Shoe Store**, **Green Nursery**, and **Roop Jewellery** with sample products and 30 days of bills.
 3. **30-Second Offline Billing (0:40 – 1:20):**

@@ -84,3 +84,4 @@ if (errors.length > 0) {
 }
 
 console.log(`BRAND_CHECK_PASSED: ${tracked.length} tracked files verified clean`);
+

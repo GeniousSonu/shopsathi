@@ -1,4 +1,4 @@
-# ShopSathi — Milestone Progress
+# Tillivo — Milestone Progress
 
 ## M0 — Foundation
 
@@ -123,7 +123,7 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
 - Clean install (`rm -rf node_modules && pnpm install --frozen-lockfile`): PASS
 - `pnpm check:i18n` (306/306 keys across `hi`, `bn`, `or`): PASS
 - `pnpm lint` & `pnpm format:check` & `pnpm typecheck`: PASS (0 errors, 0 warnings)
-- `pnpm test`: 21 `@shopsathi/shared` + 10 `@shopsathi/web` unit tests PASS
+- `pnpm test`: 21 `@tillivo/shared` + 10 `@tillivo/web` unit tests PASS
 - `pnpm test:rls`: Postgres 16 RLS & `get_public_bill` RPC tests PASS
 - `pnpm build`: Initial JS `229.97 kB` gzipped (< 250 KB), PWA `sw.js` generated PASS
 - `pnpm test:e2e`: 11/11 Playwright E2E specs PASS
@@ -141,10 +141,20 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
 - **Gaps / Manual:** Real WhatsApp number pairing and live OTP phone delivery require deploying `apps/wa-gateway` with secrets (`docs/MANUAL_STEPS.md` §9).
 
 ## Rebrand baseline (2026-12-08)
+
 - `pnpm install --frozen-lockfile`: passed
 - `pnpm typecheck`: passed (`packages/shared`, `apps/wa-gateway`, `apps/web`)
 - `pnpm lint`: passed (0 errors)
 - `pnpm format:check`: 2 files (`DESIGN.md`, `docs/decisions.md` from prior DESIGN.md task)
 - `pnpm test`: passed (`packages/shared` 33/33, `apps/wa-gateway` 3/3, `apps/web` 15/15)
-- `pnpm test:rls`: passed (after starting `shopsathi-pg` container)
+- `pnpm test:rls`: passed (after starting `tillivo-pg` container)
 - `pnpm check:i18n`: passed (`hi`, `bn`, `or` 377/377 keys)
+
+## Rebrand to Tillivo Summary (2026-12-08)
+
+- Centralized `BRAND` in `packages/shared/src/brand.ts` (`@tillivo/shared`) and added `docs/BRAND.md`.
+- Renamed workspace packages (`@tillivo/shared`, `@tillivo/web`, `@tillivo/wa-gateway`), service unit (`tillivo-wa-gateway.service`), Wrangler worker (`tillivo-keepalive`), CI Pages target (`tillivo`), and regenerated `pnpm-lock.yaml`.
+- Added `migrateLegacyLocalData()` Dexie + `localStorage` migration shim with unit test (`dbMigration.test.ts`) ensuring zero loss of unsynced outbox bills.
+- Generated temporary `"T"` monogram SVG & PNG icons (`192`, `512`, `maskable`) via `scripts/generate-icons.mjs`.
+- Added `pnpm check:brand` guardrail (`scripts/check-brand.mjs` + `scripts/brand-allowlist.json`) wired into CI.
+- Renamed GitHub repository to `GeniousSonu/tillivo` and documented external dashboard renames in `docs/MANUAL_STEPS.md`.

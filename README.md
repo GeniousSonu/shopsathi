@@ -1,4 +1,4 @@
-# ShopSathi
+# Tillivo
 
 Offline-first PWA for small Indian shops: barcode billing, inventory, cross-shop loyalty coins, Bluetooth ESC/POS printing, and WhatsApp bills.
 
@@ -12,8 +12,8 @@ Offline-first PWA for small Indian shops: barcode billing, inventory, cross-shop
 
 ## Monorepo Layout
 
-- `apps/web` — React 18 + Vite + TypeScript strict PWA (`@shopsathi/web`)
-- `packages/shared` — Pure money (integer paise), loyalty coin, permission, and billing domain logic (`@shopsathi/shared`)
+- `apps/web` — React 18 + Vite + TypeScript strict PWA (`@tillivo/web`)
+- `packages/shared` — Pure money (integer paise), loyalty coin, permission, and billing domain logic (`@tillivo/shared`)
 - `supabase/migrations` — Postgres schema + Row-Level Security (RLS) + `get_public_bill` RPC
 - `supabase/functions` — Edge Functions (`owner-signup`, `staff-create`, `staff-login`, `recovery-codes`, `seed-demo`)
 - `infra/keepalive-worker` — Cloudflare Worker cron to keep Supabase free tier awake
@@ -30,7 +30,7 @@ pnpm dev
 
 - `pnpm dev` — Start Vite dev server
 - `pnpm build` — Typecheck and build production PWA (`apps/web/dist`)
-- `pnpm test` — Run all Vitest unit tests (`@shopsathi/shared` + `@shopsathi/web`)
+- `pnpm test` — Run all Vitest unit tests (`@tillivo/shared` + `@tillivo/web`)
 - `pnpm test:rls` — Run Postgres RLS tests (`supabase/tests/rls.mjs`)
 - `pnpm test:e2e` — Run Playwright E2E suite
 - `pnpm check:i18n` — Verify 100% key coverage across `en`, `hi`, `bn`, `or`

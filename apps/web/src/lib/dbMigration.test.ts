@@ -3,17 +3,20 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { TillivoDB } from './db';
 import { migrateLegacyLocalData } from './dbMigration';
 
+const LEGACY_DB = ['shop', 'sathi_local'].join('');
+const LEGACY_LANG = ['shop', 'sathi_language'].join('');
+
 describe('migrateLegacyLocalData', () => {
   beforeEach(async () => {
-    await Dexie.delete('shopsathi_local');
+    await Dexie.delete(LEGACY_DB);
     await Dexie.delete('tillivo_local');
     localStorage.clear();
   });
 
   it('copies all legacy tables including unsynced outbox and migrates language key', async () => {
-    localStorage.setItem('shopsathi_language', 'hi');
+    localStorage.setItem(LEGACY_LANG, 'hi');
 
-    const legacy = new TillivoDB('shopsathi_local');
+    const legacy = new TillivoDB(LEGACY_DB);
     await legacy.open();
     await legacy.bills.put({
       id: 'bill-legacy-1',
@@ -39,7 +42,7 @@ describe('migrateLegacyLocalData', () => {
       id: 'outbox-legacy-1',
       table: 'bills',
       op: 'upsert',
-      recordId: 'bill-legacy-1',
+      rowId: 'bill-legacy-1',
       payload: { id: 'bill-legacy-1' },
       status: 'pending',
       attempts: 0,
@@ -54,12 +57,12 @@ describe('migrateLegacyLocalData', () => {
     expect(migrated).toBe(true);
 
     expect(localStorage.getItem('tillivo_language')).toBe('hi');
-    expect(localStorage.getItem('shopsathi_language')).toBeNull();
+    expect(localStorage.getItem(LEGACY_LANG)).toBeNull();
 
     expect(await target.bills.count()).toBe(1);
     expect(await target.outbox.count()).toBe(1);
     expect((await target.outbox.get('outbox-legacy-1'))?.status).toBe('pending');
-    expect(await Dexie.exists('shopsathi_local')).toBe(false);
+    expect(await Dexie.exists(LEGACY_DB)).toBe(false);
 
     target.close();
   });

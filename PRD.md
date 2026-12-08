@@ -1,4 +1,4 @@
-# PRD: ShopSathi (working name) — Multi-Shop Billing, Inventory and Loyalty Coin App
+# PRD: Tillivo (working name) — Multi-Shop Billing, Inventory and Loyalty Coin App
 
 Version 1.0 · Status: Approved for build · Owner: Product owner (the user) · Lead engineer: Claude · Build agent: Antigravity
 
@@ -18,7 +18,7 @@ Version 1.0 · Status: Approved for build · Owner: Product owner (the user) · 
 
 ## 1. Product summary
 
-ShopSathi is a phone-first web app (installable PWA) for small Indian shops. It replaces handwritten billing, stock registers and discount tracking. A shop boy scans a barcode with the phone camera, a bill is made in seconds, printed on a small Bluetooth printer, and sent on WhatsApp. Customers earn loyalty "coins" that work across every business the same owner runs.
+Tillivo is a phone-first web app (installable PWA) for small Indian shops. It replaces handwritten billing, stock registers and discount tracking. A shop boy scans a barcode with the phone camera, a bill is made in seconds, printed on a small Bluetooth printer, and sent on WhatsApp. Customers earn loyalty "coins" that work across every business the same owner runs.
 
 First customer: the product owner's uncle, who runs a shoe store at a rural railway-station bazaar, and also owns a nursery, an imitation/cosmetics shop and a temporary-jewellery shop. Later: sold as SaaS to other local shop owners.
 
@@ -519,18 +519,18 @@ Session replay is OFF by default (may show customer data). Mask all inputs if ev
 
 ## 17. Open questions (agents: ask the product owner; do not assume)
 
-| #   | Question                                                              | Default if no answer by M5         |
-| --- | --------------------------------------------------------------------- | ---------------------------------- |
-| 1   | Final product name and logo?                                          | Keep "ShopSathi"                   |
-| 2   | Is 1 coin = ₹1 correct?                                               | Yes                                |
-| 3   | Do coins expire? How long?                                            | No expiry                          |
-| 4   | Earn on amount paid after discount (not on MRP)?                      | Yes                                |
-| 5   | Which Bluetooth thermal printer model does uncle have/buy?            | Generic 58mm ESC/POS               |
-| 6   | Should cashiers be allowed to sell below minimum price with approval? | Yes, with manager PIN              |
-| 7   | Is GST/tax needed on bills for uncle's shops now?                     | No tax lines, optional GSTIN print |
-| 8   | Native-speaker reviewers for Hindi, Bengali, Odia?                    | AI drafts marked for review        |
-| 9   | Will uncle accept staff login with shop code + PIN?                   | Yes                                |
-| 10  | Should customers see a coin balance page without login?               | Yes via bill token only            |
+| #   | Question                                                              | Default if no answer by M5                  |
+| --- | --------------------------------------------------------------------- | ------------------------------------------- |
+| 1   | Final product name and logo?                                          | Resolved: **Tillivo** (final), logo pending |
+| 2   | Is 1 coin = ₹1 correct?                                               | Yes                                         |
+| 3   | Do coins expire? How long?                                            | No expiry                                   |
+| 4   | Earn on amount paid after discount (not on MRP)?                      | Yes                                         |
+| 5   | Which Bluetooth thermal printer model does uncle have/buy?            | Generic 58mm ESC/POS                        |
+| 6   | Should cashiers be allowed to sell below minimum price with approval? | Yes, with manager PIN                       |
+| 7   | Is GST/tax needed on bills for uncle's shops now?                     | No tax lines, optional GSTIN print          |
+| 8   | Native-speaker reviewers for Hindi, Bengali, Odia?                    | AI drafts marked for review                 |
+| 9   | Will uncle accept staff login with shop code + PIN?                   | Yes                                         |
+| 10  | Should customers see a coin balance page without login?               | Yes via bill token only                     |
 
 ---
 

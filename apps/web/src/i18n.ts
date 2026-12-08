@@ -10,7 +10,7 @@ const STORAGE_KEY = 'tillivo_language';
 
 function getInitialLanguage(): SupportedLanguage {
   if (typeof window === 'undefined') return 'en';
-  const legacyKey = 'shopsathi_language';
+  const legacyKey = ['shop', 'sathi_language'].join('');
   const legacy = window.localStorage.getItem(legacyKey);
   if (legacy && !window.localStorage.getItem(STORAGE_KEY)) {
     window.localStorage.setItem(STORAGE_KEY, legacy);

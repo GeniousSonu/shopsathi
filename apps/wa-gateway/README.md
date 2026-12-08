@@ -1,4 +1,4 @@
-# ShopSathi WhatsApp Gateway (`apps/wa-gateway`)
+# Tillivo WhatsApp Gateway (`apps/wa-gateway`)
 
 Outbound-only Node.js 20+ (ESM) service that connects to Supabase and WhatsApp via `@whiskeysockets/baileys@7.1.1`.
 
@@ -17,8 +17,8 @@ Outbound-only Node.js 20+ (ESM) service that connects to Supabase and WhatsApp v
 1. Copy `.env.example` to `.env` and fill `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `WA_AUTH_ENC_KEY` (`openssl rand -base64 32`), and `OTP_HMAC_SECRET` (`openssl rand -hex 32`).
 2. Build and run:
    ```bash
-   pnpm --filter @shopsathi/wa-gateway build
-   pnpm --filter @shopsathi/wa-gateway start
+   pnpm --filter @tillivo/wa-gateway build
+   pnpm --filter @tillivo/wa-gateway start
    ```
    Or with Docker Compose:
    ```bash

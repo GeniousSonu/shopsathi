@@ -6,7 +6,7 @@ Read this file at the start of every session. Update it at the end of every sess
 
 ## 1. Project snapshot
 
-- **Name:** ShopSathi (working name, may change)
+- **Name:** Tillivo (FINAL name. Old working name retired.)
 - **What:** Offline-first PWA for small Indian shops: barcode billing, stock, shared loyalty coins, WhatsApp bills.
 - **First user:** Product owner's uncle, rural railway-station bazaar. Shoe store first. Later nursery, imitation/cosmetics, temporary jewellery shops under the same owner.
 - **Goal path:** pilot with uncle → demo to other local shops → SaaS. Spend money only after the product is proven.
@@ -52,7 +52,7 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 
 | #   | Question                                   | Default Applied                    | Date       |
 | --- | ------------------------------------------ | ---------------------------------- | ---------- |
-| 1   | Final name and logo                        | Keep "ShopSathi"                   | 2026-12-07 |
+| 1   | Final name and logo                        | Keep "Tillivo"                     | 2026-12-07 |
 | 2   | 1 coin = ₹1?                               | Yes                                | 2026-12-07 |
 | 3   | Coin expiry                                | No expiry                          | 2026-12-07 |
 | 4   | Earn on amount paid after discount         | Yes                                | 2026-12-07 |
@@ -68,7 +68,7 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 - Phase: M16 — WhatsApp Automation & OTP (Baileys)
 - Last completed milestone: M15 + Live Supabase & Cloudflare Pages/Worker setup
 - Current milestone: M16 (WhatsApp Automation & OTP)
-- Blockers: `git push` to `origin main` failed with HTTP 403 (`sahinur-islam` lacks permission on `GeniousSonu/shopsathi.git`); will retry or document at FINAL STEP.
+- Blockers: `git push` to `origin main` failed with HTTP 403 (`sahinur-islam` lacks permission on `GeniousSonu/tillivo.git`); will retry or document at FINAL STEP.
 - Preview URL: pending manual Cloudflare Pages setup
 
 ## 7. Known issues and risks
@@ -81,11 +81,12 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 - WhatsApp automation uses `@whiskeysockets/baileys@7.1.1` (unofficial, reverse-engineered; ban risk; LID/PN JID handling in v7).
 - License exception: `@whiskeysockets/baileys` is MIT, but its Signal dependency (`libsignal`) has a GPLv3 license; kept strictly in server-side `apps/wa-gateway` (never bundled in `apps/web`).
 - New env vars for `apps/wa-gateway` & Edge Functions: `WA_AUTH_ENC_KEY`, `OTP_HMAC_SECRET`, `GATEWAY_ID`, `MAX_SESSIONS`, `LOG_LEVEL`, `WA_PLATFORM_SESSION_ENABLED`, `WA_KILL_SWITCH`.
-- Git push to `https://github.com/GeniousSonu/shopsathi.git` returned 403 for local credential `sahinur-islam`.
+- Git push to `https://github.com/GeniousSonu/tillivo.git` returned 403 for local credential `sahinur-islam`.
 
 ## 8. Session log (newest first)
 
 Format: date, who, what was done, what is next, anything the next agent must know.
 
+- 2026-12-08 | antigravity | Done: Rebranded entire project to Tillivo (BRAND constant, @tillivo/* packages, Dexie migration shim, T-monogram icons, check:brand guardrail, gh repo rename to tillivo, full verification). | Next: Complete dashboard renames in docs/MANUAL_STEPS.md §10. | Notes: Final name is Tillivo; old working name retired.
 - 2026-12-07 | antigravity | Done: M16 WhatsApp automation & OTP (Baileys 7.1.1 gateway, encrypted auth state, OTP Edge Functions, PWA UI, fallbacks, RLS/unit/E2E tests). | Next: Deploy apps/wa-gateway & link shop phone per docs/MANUAL_STEPS.md. | Notes: All automated tests pass without a real WhatsApp account via FakeTransport.
 - 2026-12-07 | antigravity | Done: M0 monorepo, shared money/coin logic + tests, Vite PWA shell, i18n (en/hi/bn/or), ESLint/Prettier/Vitest/Playwright/CI. | Next: Align DESIGN.md tokens & self-hosted fonts, add MANUAL_STEPS.md, then execute M1-M15. | Notes: Docker available for local Postgres RLS testing.
