@@ -30,3 +30,4 @@ export async function extractEdgeError(error: unknown): Promise<ExtractedEdgeErr
 
   return { message: errObj.message };
 }
+
