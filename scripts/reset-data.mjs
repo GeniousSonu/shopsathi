@@ -76,8 +76,27 @@ async function main() {
     process.exit(0);
   }
 
-  // Delete all organizations (cascades to businesses, products, bills, subscriptions, etc.)
+  // Delete product-images bucket objects before wiping orgs (counts only)
+  const imgs = await rest('product_images?select=path,thumb_path');
+  const paths = imgs.flatMap((i) => [i.path, i.thumb_path]).filter(Boolean);
+  let removedObjects = 0;
+  for (let i = 0; i < paths.length; i += 100) {
+    const chunk = paths.slice(i, i + 100);
+    const delRes = await fetch(`${supabaseUrl}/storage/v1/object/product-images`, {
+      method: 'DELETE',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ prefixes: chunk }),
+    });
+    if (delRes.ok) removedObjects += chunk.length;
+  }
+
+  // Delete all organizations (cascades to businesses, products, bills, subscriptions, storage_usage, etc.)
   await rest('organizations?id=not.is.null', { method: 'DELETE' });
+  console.log(`Removed ${removedObjects} storage objects.`);
 
   // Bump data_epoch and mark reset_local=true so stale devices wipe IndexedDB on next connect
   const nextEpoch = currentEpoch + 1;
