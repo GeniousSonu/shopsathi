@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardCheck, Download, PackageMinus, PackagePlus, Upload } from 'lucide-react';
-import { hasPermission } from '@tillivo/shared';
+import { BRAND, hasPermission } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import { STOCK_CSV_TEMPLATE, stockRepo } from '../../data/repos/stockRepo';
@@ -96,7 +96,7 @@ export function StockPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'shopsathi-opening-stock.csv';
+    a.download = `${BRAND.slug}-opening-stock.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

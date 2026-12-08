@@ -15,9 +15,12 @@ import '@fontsource/noto-sans-oriya/600.css';
 import './i18n';
 import './styles/index.css';
 import App from './App';
+import { migrateLegacyLocalData } from './lib/dbMigration';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+void migrateLegacyLocalData().finally(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});

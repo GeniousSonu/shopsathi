@@ -18,7 +18,7 @@ const baseModel: ReceiptModel = {
   totalPaise: 60000,
   paymentSummary: 'Cash: ₹600',
   footer: 'Visit again',
-  publicUrl: 'https://shopsathi.pages.dev/b/abc123',
+  publicUrl: 'https://tillivo.pages.dev/b/abc123',
   language: 'en',
 };
 
@@ -31,7 +31,7 @@ describe('receipt & WhatsApp formatting', () => {
 
       const wa = buildWhatsAppBillText(model);
       expect(wa).toContain('Station Shoes');
-      expect(wa).toContain('https://shopsathi.pages.dev/b/abc123');
+      expect(wa).toContain('https://tillivo.pages.dev/b/abc123');
     }
   });
 });

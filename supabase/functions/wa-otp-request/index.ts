@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
       kind: 'otp',
       priority: 0,
       template_key: 'otp',
-      params: { brand: biz?.name ?? 'ShopSathi', code },
+      params: { brand: biz?.name ?? 'Tillivo', code },
       lang: ['en', 'hi', 'bn', 'or'].includes(String(lang)) ? lang : 'en',
       dedupe_key: `otp-${purpose}-${phoneHash.slice(0, 12)}-${Date.now()}`,
     });

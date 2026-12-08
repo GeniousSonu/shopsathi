@@ -15,11 +15,13 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
+  BRAND,
   DEFAULT_COIN_RULES,
   SUPPORTED_LANGUAGES,
   buildUpiUri,
   calculateBill,
   formatINR,
+  getPublicBaseUrl,
   hasPermission,
   rupeesToPaise,
   type CartLineInput,
@@ -465,7 +467,7 @@ export function BillPage() {
       ? (i18n.language as SupportedLanguage)
       : 'en';
     const receiptModel: ReceiptModel = {
-      businessName: business?.name ?? 'ShopSathi',
+      businessName: business?.name ?? BRAND.name,
       businessAddress: business?.address ?? '',
       businessPhone: business?.phone ?? '',
       gstin: business?.gstin ?? null,
@@ -489,10 +491,7 @@ export function BillPage() {
         .map((p) => `${p.method.toUpperCase()}: ${formatINR(p.amountPaise, { locale: lang })}`)
         .join(' + '),
       footer: business?.receiptFooter ?? '',
-      publicUrl:
-        typeof window !== 'undefined'
-          ? `${window.location.origin}/b/${completedBundle.bill.publicToken}`
-          : null,
+      publicUrl: `${getPublicBaseUrl(import.meta.env.VITE_PUBLIC_BASE_URL as string | undefined)}/b/${completedBundle.bill.publicToken}`,
       language: lang,
     };
 

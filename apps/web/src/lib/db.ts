@@ -321,7 +321,7 @@ export interface SyncStateEntry {
   lastPulledAt: string;
 }
 
-export class ShopSathiDB extends Dexie {
+export class TillivoDB extends Dexie {
   preferences!: Table<LocalPreference, string>;
   organizations!: Table<LocalOrganization, string>;
   businesses!: Table<LocalBusiness, string>;
@@ -345,7 +345,7 @@ export class ShopSathiDB extends Dexie {
   outbox!: Table<OutboxEntry, string>;
   syncState!: Table<SyncStateEntry, SyncTableName>;
 
-  constructor(name = 'shopsathi_local') {
+  constructor(name = 'tillivo_local') {
     super(name);
     this.version(1).stores({
       preferences: 'key, updatedAt',
@@ -385,4 +385,4 @@ export class ShopSathiDB extends Dexie {
   }
 }
 
-export const db = new ShopSathiDB();
+export const db = new TillivoDB();

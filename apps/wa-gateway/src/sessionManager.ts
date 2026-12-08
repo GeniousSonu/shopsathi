@@ -1,4 +1,5 @@
 import {
+  BRAND,
   isOptOutMessage,
   maskPhone,
   normalizeIndianPhone,
@@ -270,7 +271,7 @@ export class SessionManager {
 
     await this.store.recordOptOut(managed.row.org_id, e164);
     try {
-      const reply = renderWaTemplate('optout_confirm', 'en', { shopName: 'ShopSathi' });
+      const reply = renderWaTemplate('optout_confirm', 'en', { shopName: BRAND.name });
       await managed.transport.sendText(remoteJid, reply);
     } catch {
       // ignore if confirmation send fails

@@ -1,11 +1,12 @@
 import makeWASocket, {
+  Browsers,
   DisconnectReason,
   type WAMessageContent,
   type WAMessageKey,
   type WASocket,
 } from '@whiskeysockets/baileys';
 import { Boom } from '@hapi/boom';
-import { toWaDigits } from '@tillivo/shared';
+import { BRAND, toWaDigits } from '@tillivo/shared';
 import type { Logger } from 'pino';
 import type { PostgresAuthState } from '../authState.js';
 import type {
@@ -38,7 +39,7 @@ export class BaileysTransport implements WhatsAppTransport {
       logger: quietLogger,
       markOnlineOnConnect: false,
       printQRInTerminal: false,
-      browser: ['ShopSathi', 'Chrome', '1.0.0'],
+      browser: Browsers.ubuntu(BRAND.name),
       getMessage: async (key: WAMessageKey) => {
         if (!key.id) return undefined;
         return this.messageCache.get(key.id);

@@ -5,17 +5,17 @@ import './i18n';
 import App from './App';
 
 describe('App M0 smoke', () => {
-  it('renders ShopSathi title and switches languages', async () => {
+  it('renders Tillivo title and switches languages', async () => {
     render(<App />);
-    expect(await screen.findByText('Welcome to ShopSathi')).toBeInTheDocument();
-    expect(screen.getByText('ShopSathi')).toBeInTheDocument();
+    expect(await screen.findByText('Welcome to Tillivo')).toBeInTheDocument();
+    expect(screen.getByText('Tillivo')).toBeInTheDocument();
 
     const select = screen.getByLabelText('Language');
     fireEvent.change(select, { target: { value: 'hi' } });
 
-    expect(await screen.findByText('ShopSathi में आपका स्वागत है')).toBeInTheDocument();
+    expect(await screen.findByText('Tillivo में आपका स्वागत है')).toBeInTheDocument();
 
     fireEvent.change(select, { target: { value: 'en' } });
-    expect(await screen.findByText('Welcome to ShopSathi')).toBeInTheDocument();
+    expect(await screen.findByText('Welcome to Tillivo')).toBeInTheDocument();
   });
 });

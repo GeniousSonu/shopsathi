@@ -257,8 +257,8 @@ describe('WhatsApp templates in all 4 languages', () => {
       }
     }
 
-    const rendered = renderWaTemplate('otp', 'hi', { brand: 'ShopSathi', code: '123456' });
+    const rendered = renderWaTemplate('otp', 'hi', { brand: 'Tillivo', code: '123456' });
     expect(rendered).toContain('123456');
-    expect(rendered).toContain('ShopSathi');
+    expect(rendered).toContain('Tillivo');
   });
 });

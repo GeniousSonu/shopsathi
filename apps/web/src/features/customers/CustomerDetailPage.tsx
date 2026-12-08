@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Coins, MessageCircle, Trash2 } from 'lucide-react';
-import { formatINR, hasPermission, rupeesToPaise } from '@tillivo/shared';
+import { BRAND, formatINR, hasPermission, rupeesToPaise } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { customerRepo, type CustomerSummary } from '../../data/repos/customerRepo';
 import { whatsappRepo, type WaMessageLogItem } from '../../data/repos/whatsappRepo';
@@ -130,7 +130,7 @@ export function CustomerDetailPage() {
     }
     const digits = summary.customer.phone.replace(/\D/g, '');
     const msg = t('customers.udhaarReminderText', {
-      shop: business?.name ?? 'ShopSathi',
+      shop: business?.name ?? BRAND.name,
       amount: formatINR(summary.creditDuePaise, { locale: i18n.language }),
     });
     window.open(

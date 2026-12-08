@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Download } from 'lucide-react';
+import { BRAND } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { businessRepo } from '../../data/repos/businessRepo';
 import { db } from '../../lib/db';
@@ -57,7 +58,7 @@ export function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `shopsathi-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${BRAND.slug}-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -172,6 +173,11 @@ export function SettingsPage() {
         </button>
 
         <p className="text-caption text-ink-2">{t('settings.privacyNotice')}</p>
+      </div>
+
+      <div className="rounded-md border border-border bg-surface p-4 space-y-1">
+        <h2 className="text-heading text-ink">{t('settings.aboutTitle')}</h2>
+        <p className="text-caption text-ink-2">{t('settings.aboutText')}</p>
       </div>
 
       <WhatsAppSettingsCard />

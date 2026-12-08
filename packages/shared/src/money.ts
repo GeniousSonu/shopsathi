@@ -1,5 +1,5 @@
 /**
- * Pure money utilities for ShopSathi.
+ * Pure money utilities for Tillivo.
  * All money values are integer paise (₹1 = 100 paise).
  * Floating-point arithmetic is avoided for money calculations.
  */

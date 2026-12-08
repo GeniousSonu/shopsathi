@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generateUuidV7 } from '@tillivo/shared';
-import { ShopSathiDB, type SyncTableName } from '../../lib/db';
+import { TillivoDB, type SyncTableName } from '../../lib/db';
 import {
   enqueueOutbox,
   ensureDeviceAndNextBillNo,
@@ -40,13 +40,13 @@ class InMemoryServerTransport implements SyncTransport {
 }
 
 describe('syncEngine offline convergence', () => {
-  let dbA: ShopSathiDB;
-  let dbB: ShopSathiDB;
+  let dbA: TillivoDB;
+  let dbB: TillivoDB;
   let server: InMemoryServerTransport;
 
   beforeEach(async () => {
-    dbA = new ShopSathiDB(`test_client_a_${Date.now()}`);
-    dbB = new ShopSathiDB(`test_client_b_${Date.now()}`);
+    dbA = new TillivoDB(`test_client_a_${Date.now()}`);
+    dbB = new TillivoDB(`test_client_b_${Date.now()}`);
     await dbA.open();
     await dbB.open();
     server = new InMemoryServerTransport();

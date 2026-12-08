@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "ShopSathi",
+    "name": "{{brand}}",
     "tagline": "Scan, bill, send. Even offline.",
     "loading": "Loading..."
   },
@@ -19,12 +19,12 @@
   },
   "offline": {
     "title": "You are offline",
-    "description": "ShopSathi works without internet. You can keep using saved data on this device.",
+    "description": "{{brand}} works without internet. You can keep using saved data on this device.",
     "retry": "Try again",
     "goHome": "Go to home"
   },
   "home": {
-    "welcome": "Welcome to ShopSathi",
+    "welcome": "Welcome to {{brand}}",
     "subtitle": "Offline-first billing, stock, and loyalty coins for your shop.",
     "pwaReady": "Install this app on your phone for one-tap access, even without internet.",
     "installButton": "Install app",
@@ -38,7 +38,7 @@
     "logout": "Log out"
   },
   "auth": {
-    "loginTitle": "Sign in to ShopSathi",
+    "loginTitle": "Sign in to {{brand}}",
     "ownerTab": "Owner",
     "staffTab": "Staff PIN",
     "shopName": "Shop name",
@@ -342,7 +342,9 @@
     "save": "Save settings",
     "saved": "Saved",
     "exportBackup": "Export full JSON backup",
-    "privacyNotice": "Privacy: Customer phone numbers are stored only for bills and loyalty coins with consent."
+    "privacyNotice": "Privacy: Customer phone numbers are stored only for bills and loyalty coins with consent.",
+    "aboutTitle": "About {{brand}}",
+    "aboutText": "{{brand}} · Offline-first billing & loyalty"
   },
   "reports": {
     "days1": "Today",

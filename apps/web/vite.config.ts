@@ -7,18 +7,43 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/icon-192.svg', 'icons/icon-512.svg'],
+      includeAssets: [
+        'icons/icon-192.svg',
+        'icons/icon-512.svg',
+        'icons/icon-192.png',
+        'icons/icon-512.png',
+        'icons/icon-maskable-512.png',
+      ],
       manifest: {
-        name: 'ShopSathi',
-        short_name: 'ShopSathi',
+        id: '/',
+        name: 'Tillivo',
+        short_name: 'Tillivo',
         description: 'Offline-first multi-shop billing, inventory, and loyalty coin app',
-        theme_color: '#1e3a8a',
-        background_color: '#f8fafc',
+        theme_color: '#0f172a',
+        background_color: '#f4f6f8',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
         scope: '/',
         icons: [
+          {
+            src: '/icons/icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
           {
             src: '/icons/icon-192.svg',
             sizes: '192x192',
@@ -34,6 +59,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cacheId: 'tillivo-pwa',
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],

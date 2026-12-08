@@ -37,7 +37,7 @@ test('M1: Owner signup, recovery codes, onboarding, logout, and login failure/su
 
   // Logout
   await page.getByRole('button', { name: 'Log out' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in to ShopSathi' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in to Tillivo' })).toBeVisible();
 
   // Failure path: wrong password
   await page.getByLabel('Username').fill('ramesh1');

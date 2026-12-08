@@ -219,7 +219,7 @@ describe('SessionManager & OutboxWorker integration with FakeTransport', () => {
         billNo: 'SH1-001',
         total: '₹600',
         coinsLine: 'Coins: +10',
-        billUrl: 'https://shopsathi-722.pages.dev/b/tok',
+        billUrl: 'https://tillivo.pages.dev/b/tok',
       },
       lang: 'en',
       status: 'queued',

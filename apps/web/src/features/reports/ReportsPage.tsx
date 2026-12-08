@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Printer } from 'lucide-react';
-import { formatINR, hasPermission, rupeesToPaise } from '@tillivo/shared';
+import { BRAND, formatINR, hasPermission, rupeesToPaise } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { reportsRepo, type DashboardReport } from '../../data/repos/reportsRepo';
 import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';
@@ -76,7 +76,7 @@ export function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `shopsathi-sales-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${BRAND.slug}-sales-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

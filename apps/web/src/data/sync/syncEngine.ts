@@ -1,6 +1,6 @@
 import { formatBillNumber, generateUuidV7 } from '@tillivo/shared';
 import type { Table } from 'dexie';
-import type { OutboxEntry, ShopSathiDB, SyncTableName } from '../../lib/db';
+import type { OutboxEntry, TillivoDB, SyncTableName } from '../../lib/db';
 
 const APPEND_ONLY_TABLES = new Set<SyncTableName>([
   'stock_movements',
@@ -51,7 +51,7 @@ export interface SyncTransport {
 }
 
 function getDexieTable(
-  database: ShopSathiDB,
+  database: TillivoDB,
   table: SyncTableName,
 ): Table<Record<string, unknown>, string> {
   const map: Record<SyncTableName, Table<unknown, string>> = {
@@ -75,7 +75,7 @@ function getDexieTable(
 }
 
 export async function enqueueOutbox(
-  database: ShopSathiDB,
+  database: TillivoDB,
   table: SyncTableName,
   op: 'upsert' | 'insert',
   rowId: string,
@@ -103,7 +103,7 @@ export function computeBackoffMs(attempts: number): number {
 }
 
 export async function pushOutbox(
-  database: ShopSathiDB,
+  database: TillivoDB,
   transport: SyncTransport,
   nowMs = Date.now(),
 ): Promise<{ pushed: number; failed: number; retried: number }> {
@@ -172,7 +172,7 @@ export async function pushOutbox(
 }
 
 export async function pullChanges(
-  database: ShopSathiDB,
+  database: TillivoDB,
   transport: SyncTransport,
 ): Promise<{ pulled: number }> {
   let pulled = 0;
@@ -247,7 +247,7 @@ export async function pullChanges(
 }
 
 export async function ensureDeviceAndNextBillNo(
-  database: ShopSathiDB,
+  database: TillivoDB,
   businessId: string,
   businessCode: string,
   deviceCode = 'D1',
@@ -300,7 +300,7 @@ export async function requestPersistentStorage(): Promise<boolean> {
   return false;
 }
 
-export async function getUnsyncedStats(database: ShopSathiDB): Promise<{
+export async function getUnsyncedStats(database: TillivoDB): Promise<{
   pendingCount: number;
   failedCount: number;
   hasOldUnsynced: boolean;

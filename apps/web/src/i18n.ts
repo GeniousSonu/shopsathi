@@ -1,15 +1,21 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@tillivo/shared';
+import { BRAND, SUPPORTED_LANGUAGES, type SupportedLanguage } from '@tillivo/shared';
 import en from './locales/en.json';
 import hi from './locales/hi.json';
 import bn from './locales/bn.json';
 import or from './locales/or.json';
 
-const STORAGE_KEY = 'shopsathi_language';
+const STORAGE_KEY = 'tillivo_language';
 
 function getInitialLanguage(): SupportedLanguage {
   if (typeof window === 'undefined') return 'en';
+  const legacyKey = 'shopsathi_language';
+  const legacy = window.localStorage.getItem(legacyKey);
+  if (legacy && !window.localStorage.getItem(STORAGE_KEY)) {
+    window.localStorage.setItem(STORAGE_KEY, legacy);
+    window.localStorage.removeItem(legacyKey);
+  }
   const stored = window.localStorage.getItem(STORAGE_KEY);
   if (stored && (SUPPORTED_LANGUAGES as readonly string[]).includes(stored)) {
     return stored as SupportedLanguage;
@@ -41,6 +47,7 @@ void i18n.use(initReactI18next).init({
   fallbackLng: 'en',
   interpolation: {
     escapeValue: false,
+    defaultVariables: { brand: BRAND.name },
   },
 });
 
