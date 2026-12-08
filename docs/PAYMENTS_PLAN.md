@@ -20,3 +20,4 @@ This document outlines how to wire a payment gateway (Razorpay, PhonePe, or Cash
 4. **Constraints:**
    - Never embed gateway secret keys in `apps/web`.
    - Never trust client-side payment callbacks without server-side webhook verification.
+
