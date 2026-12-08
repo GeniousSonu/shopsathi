@@ -139,3 +139,12 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
   - Supabase Edge Functions: `wa-otp-request`, `wa-otp-verify`, `owner-recovery-otp` deployed and active.
   - `apps/web`: `whatsappRepo`, `WhatsAppSettingsCard`, `BillPage` Done status chips + OTP redemption UI with automatic Manager PIN fallback, `CustomerDetailPage` badges & status history, `ReportsPage` gateway health card, `LoginPage` owner password recovery, 100% i18n coverage (376 keys across en/hi/bn/or), Playwright E2E tests (`m16-whatsapp-otp.spec.ts`).
 - **Gaps / Manual:** Real WhatsApp number pairing and live OTP phone delivery require deploying `apps/wa-gateway` with secrets (`docs/MANUAL_STEPS.md` §9).
+
+## Rebrand baseline (2026-12-08)
+- `pnpm install --frozen-lockfile`: passed
+- `pnpm typecheck`: passed (`packages/shared`, `apps/wa-gateway`, `apps/web`)
+- `pnpm lint`: passed (0 errors)
+- `pnpm format:check`: 2 files (`DESIGN.md`, `docs/decisions.md` from prior DESIGN.md task)
+- `pnpm test`: passed (`packages/shared` 33/33, `apps/wa-gateway` 3/3, `apps/web` 15/15)
+- `pnpm test:rls`: passed (after starting `shopsathi-pg` container)
+- `pnpm check:i18n`: passed (`hi`, `bn`, `or` 377/377 keys)

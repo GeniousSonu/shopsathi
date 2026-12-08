@@ -1,0 +1,16 @@
+{
+  "allowFiles": [
+    {
+      "path": "supabase/migrations/00000000000000_init.sql",
+      "reason": "Already-applied initial SQL migration file must never be edited."
+    },
+    {
+      "path": "scripts/check-brand.mjs",
+      "reason": "Brand guardrail script defines banned patterns to scan for."
+    },
+    {
+      "path": "scripts/brand-allowlist.json",
+      "reason": "Allow-list metadata file."
+    }
+  ]
+}

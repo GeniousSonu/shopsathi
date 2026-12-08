@@ -1,5 +1,5 @@
 {
-  "name": "shopsathi",
+  "name": "tillivo",
   "private": true,
   "version": "0.1.0",
   "packageManager": "pnpm@12.16.1",
@@ -7,7 +7,7 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @shopsathi/web dev",
+    "dev": "pnpm --filter @tillivo/web dev",
     "build": "pnpm -r build",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -15,8 +15,9 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "test:rls": "node supabase/tests/rls.mjs",
-    "test:e2e": "pnpm --filter @shopsathi/web test:e2e",
-    "check:i18n": "node scripts/check-i18n.mjs"
+    "test:e2e": "pnpm --filter @tillivo/web test:e2e",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:brand": "node scripts/check-brand.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
