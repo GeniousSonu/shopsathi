@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, ChevronRight, Download, ShieldCheck, Trash2 } from 'lucide-react';
 import { BRAND } from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
+import { imageRepo } from '../../data/repos/imageRepo';
 import { useAuth } from '../auth/AuthContext';
 import { businessRepo } from '../../data/repos/businessRepo';
 import { db } from '../../lib/db';
@@ -15,6 +16,19 @@ export function SettingsPage() {
   const { session, business, accessEvaluation, supportContact, refreshSession } = useAuth();
   const [removeError, setRemoveError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
+  const [storageStats, setStorageStats] = useState<{
+    usedBytes: number;
+    quotaBytes: number;
+    percent: number;
+    nearLimit: boolean;
+    full: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (session?.role === 'owner') {
+      void imageRepo.getStorageQuotaStatus().then(setStorageStats);
+    }
+  }, [session?.role]);
 
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
@@ -262,6 +276,23 @@ export function SettingsPage() {
       </div>
 
       <WhatsAppSettingsCard />
+
+      {session?.role === 'owner' && storageStats && (
+        <div className="rounded-md border border-border bg-surface p-4 space-y-1.5">
+          <h2 className="text-heading text-ink">{t('settings.storageTitle')}</h2>
+          <p className="text-body text-ink tabular-nums">
+            {t('settings.photosUsage', {
+              usedMb: (storageStats.usedBytes / (1024 * 1024)).toFixed(1),
+              quotaMb: Math.round(storageStats.quotaBytes / (1024 * 1024)),
+            })}
+          </p>
+          {storageStats.full ? (
+            <p className="text-caption text-danger">{t('settings.photoStorageFull')}</p>
+          ) : storageStats.nearLimit ? (
+            <p className="text-caption text-warning">{t('settings.photoStorageNear')}</p>
+          ) : null}
+        </div>
+      )}
     </section>
   );
 }

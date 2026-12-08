@@ -5,7 +5,10 @@ import { Barcode, Camera, Check, Plus } from 'lucide-react';
 import { hasPermission, rupeesToPaise } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, generateInternalBarcode } from '../../data/repos/catalogRepo';
-import { compressProductImage } from '../../device/imageCompress';
+import { imageRepo } from '../../data/repos/imageRepo';
+import type { ProcessedProductImage } from '../../device/imageProcessor';
+import { LivePhotoCameraModal } from './LivePhotoCameraModal';
+import { ProductThumbnail } from './ProductThumbnail';
 import type { LocalCategory } from '../../lib/db';
 
 export function ProductFormPage() {
@@ -32,6 +35,10 @@ export function ProductFormPage() {
   const [reorderLevel, setReorderLevel] = useState('5');
   const [quickSell, setQuickSell] = useState(false);
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
+  const [imageId, setImageId] = useState<string | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [quotaFull, setQuotaFull] = useState(false);
+  const [afterSavePrompt, setAfterSavePrompt] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -44,20 +51,61 @@ export function ProductFormPage() {
       }
     : null;
   const canViewCost = hasPermission(membership, 'can_view_cost_profit');
+  const canEditProducts = hasPermission(membership, 'can_edit_products');
 
   useEffect(() => {
     if (!session) return;
     void catalogRepo.listCategories(session.activeBusinessId).then(setCategories);
+    void imageRepo.getStorageQuotaStatus().then((q) => setQuotaFull(q.full));
   }, [session]);
 
-  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const compressed = await compressProductImage(file);
-      setImageDataUrl(compressed);
-    } catch {
-      setError(t('items.errors.imageFailed'));
+  const handleCameraCaptured = async (processed: ProcessedProductImage) => {
+    if (!session) return;
+    const prevId = imageId;
+    const saved = await imageRepo.saveProcessedImage({
+      orgId: session.orgId,
+      businessId: session.activeBusinessId,
+      productId: productId ?? null,
+      variantId: null,
+      userId: session.userId,
+      processed,
+    });
+    setImageId(saved.id);
+    if (prevId && prevId !== saved.id) {
+      await imageRepo.orphanImageIfUnused(prevId);
+    }
+    if (afterSavePrompt && productId) {
+      await catalogRepo.saveProductAndVariant({
+        businessId: session.activeBusinessId,
+        userId: session.userId,
+        productId,
+        categoryId: categoryId || null,
+        name,
+        brand,
+        imageDataUrl,
+        imageId: saved.id,
+        quickSell,
+        sku: '',
+        barcode,
+        size,
+        color,
+        mrpPaise: rupeesToPaise(mrp || price || '0'),
+        pricePaise: rupeesToPaise(price || '0'),
+        minPricePaise: rupeesToPaise(minPrice || '0'),
+        costPaise: canViewCost && cost ? rupeesToPaise(cost) : 0,
+        reorderLevel: Math.max(0, Number.parseInt(reorderLevel || '5', 10) || 0),
+        openingStock: 0,
+      });
+      navigate('/items');
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    const prevId = imageId;
+    setImageId(null);
+    setImageDataUrl(null);
+    if (prevId) {
+      await imageRepo.orphanImageIfUnused(prevId);
     }
   };
 
@@ -97,6 +145,7 @@ export function ProductFormPage() {
         name,
         brand,
         imageDataUrl,
+        imageId,
         quickSell,
         sku: '',
         barcode,
@@ -115,6 +164,9 @@ export function ProductFormPage() {
         setBarcode('');
         setSize('');
         setOpeningStock('0');
+      } else if (!productId && !imageId && canEditProducts && !quotaFull && !isReadOnly) {
+        setProductId(saved.product.id);
+        setAfterSavePrompt(true);
       } else {
         navigate('/items');
       }
@@ -134,6 +186,67 @@ export function ProductFormPage() {
         {error && (
           <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-label text-danger">
             {error}
+          </div>
+        )}
+
+        {canEditProducts && (
+          <div className="rounded-md border border-border bg-surface-2 p-3 flex items-center gap-3">
+            <ProductThumbnail
+              imageId={imageId}
+              legacyUrl={imageDataUrl}
+              name={name || t('items.title')}
+              size={80}
+              variant="main"
+            />
+            <div className="flex-1 min-w-0 space-y-1.5">
+              {quotaFull ? (
+                <p className="text-caption text-danger">{t('settings.photoStorageFull')}</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={isReadOnly}
+                    onClick={() => setCameraOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 min-h-touch text-label font-medium text-ink disabled:opacity-50"
+                  >
+                    <Camera className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{imageId || imageDataUrl ? t('items.changePhoto') : t('items.addPhoto')}</span>
+                  </button>
+                  {(imageId || imageDataUrl) && (
+                    <button
+                      type="button"
+                      disabled={isReadOnly}
+                      onClick={() => void handleRemovePhoto()}
+                      className="inline-flex items-center rounded-md border border-border bg-surface px-3 min-h-touch text-label text-danger disabled:opacity-50"
+                    >
+                      {t('items.removePhoto')}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {afterSavePrompt && (
+          <div className="rounded-md border border-accent-border bg-accent-soft p-3 flex items-center justify-between gap-2">
+            <span className="text-label text-ink">{t('items.addPhotoPrompt')}</span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/items')}
+                className="rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink"
+              >
+                {t('items.skipPhoto')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCameraOpen(true)}
+                className="rounded-md bg-accent px-3 min-h-touch text-label font-semibold text-on-accent"
+              >
+                {t('items.addPhoto')}
+              </button>
+            </div>
           </div>
         )}
 
@@ -333,26 +446,6 @@ export function ProductFormPage() {
           <span className="text-label text-ink">{t('items.quickSellPin')}</span>
         </label>
 
-        <div>
-          <label className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink cursor-pointer">
-            <Camera className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t('items.addPhoto')}</span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => void handlePhotoChange(e)}
-              className="sr-only"
-            />
-          </label>
-          {imageDataUrl && (
-            <img
-              src={imageDataUrl}
-              alt={name || t('items.title')}
-              className="mt-2 h-20 w-20 rounded-md object-cover border border-border"
-            />
-          )}
-        </div>
-
         <div className="flex flex-col gap-2 pt-2">
           <button
             type="button"
@@ -375,6 +468,12 @@ export function ProductFormPage() {
           </button>
         </div>
       </div>
+
+      <LivePhotoCameraModal
+        open={cameraOpen}
+        onCapture={handleCameraCaptured}
+        onClose={() => setCameraOpen(false)}
+      />
     </section>
   );
 }

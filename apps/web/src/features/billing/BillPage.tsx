@@ -38,6 +38,7 @@ import { printReceipt } from '../../device/printer';
 import { shareBill } from '../../device/whatsapp';
 import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';
 import { BarcodeScannerModal } from '../items/BarcodeScannerModal';
+import { ProductThumbnail } from '../items/ProductThumbnail';
 import type { LocalCustomer, LocalHeldBill } from '../../lib/db';
 import { db } from '../../lib/db';
 
@@ -879,11 +880,19 @@ export function BillPage() {
         <div className="rounded-md border border-border bg-surface divide-y divide-border">
           {billCalc.lines.map((line, idx) => {
             const raw = cart[idx];
+            const catItem = catalog.find((c) => c.variant.id === line.variantId);
             const outOfStock = (raw?.onHand ?? 0) < line.qty;
             return (
               <div key={line.variantId} className="p-3 space-y-2">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <ProductThumbnail
+                      imageId={catItem?.variant.imageId ?? catItem?.product.imageId}
+                      legacyUrl={catItem?.product.imageDataUrl}
+                      name={line.name}
+                      size={40}
+                    />
+                    <div className="min-w-0">
                     <p className="text-body font-medium text-ink truncate">{line.name}</p>
                     <p className="text-caption text-ink-2">
                       {[line.size, line.color, line.barcode].filter(Boolean).join(' · ')}
@@ -891,6 +900,7 @@ export function BillPage() {
                     {outOfStock && (
                       <p className="text-caption text-warning">{t('bill.lowStockWarning')}</p>
                     )}
+                    </div>
                   </div>
                   <div className="text-right shrink-0">
                     {line.mrpPaise > line.unitPricePaise && (

@@ -173,7 +173,18 @@
       "invalidAmount": "সঠিক টাকা লিখুন",
       "imageFailed": "ছবি প্রসেস করা যায়নি",
       "saveFailed": "জিনিস সেভ করা যায়নি"
-    }
+    },
+    "changePhoto": "ছবি পরিবর্তন করুন",
+    "removePhoto": "ছবি সরান",
+    "addPhotoPrompt": "এই পণ্যে একটি ছবি যোগ করবেন?",
+    "skipPhoto": "বাদ দিন",
+    "noPhoto": "ছবি নেই",
+    "switchCamera": "ক্যামেরা পরিবর্তন",
+    "gallery": "গ্যালারি",
+    "takePhoto": "ছবি তুলুন",
+    "chooseFromGallery": "গ্যালারি থেকে বেছে নিন",
+    "retakePhoto": "আবার তুলুন",
+    "usePhoto": "ছবি ব্যবহার করুন"
   },
   "scanner": {
     "title": "বারকোড স্ক্যান করুন",
@@ -370,7 +381,11 @@
     "privacyNotice": "গোপনীয়তা: গ্রাহকদের ফোন নম্বর শুধুমাত্র বিল এবং লয়্যালটি কয়েনের জন্য সম্মতিসহ সংরক্ষণ করা হয়।",
     "aboutTitle": "{{brand}} সম্পর্কে",
     "aboutText": "{{brand}} · অফলাইন বিলিং ও লয়্যালটি",
-    "dataStatusTitle": "ডেটার অবস্থা"
+    "dataStatusTitle": "ডেটার অবস্থা",
+    "storageTitle": "স্টোরেজ",
+    "photosUsage": "ছবি: {{usedMb}} MB / {{quotaMb}} MB",
+    "photoStorageNear": "ছবির স্টোরেজ প্রায় পূর্ণ।",
+    "photoStorageFull": "ছবির স্টোরেজ পূর্ণ। সহায়তায় যোগাযোগ করুন।"
   },
   "reports": {
     "days1": "আজ",

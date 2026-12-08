@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import type { LocalCategory } from '../../lib/db';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
+import { ProductThumbnail } from './ProductThumbnail';
 
 export function ItemsPage() {
   const { t, i18n } = useTranslation();
@@ -18,6 +19,7 @@ export function ItemsPage() {
   const [search, setSearch] = useState('');
   const [selectedCat, setSelectedCat] = useState('');
   const [lowStockOnly, setLowStockOnly] = useState(false);
+  const [noPhotoOnly, setNoPhotoOnly] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
 
   const membership = session
@@ -56,10 +58,14 @@ export function ItemsPage() {
     };
   }, [session, canViewCost, search, selectedCat]);
 
-  const visibleItems = useMemo(
-    () => (lowStockOnly ? items.filter((i) => i.onHand <= i.variant.reorderLevel) : items),
-    [items, lowStockOnly],
-  );
+  const visibleItems = useMemo(() => {
+    let list = items;
+    if (lowStockOnly) list = list.filter((i) => i.onHand <= i.variant.reorderLevel);
+    if (noPhotoOnly) {
+      list = list.filter((i) => !(i.variant.imageId ?? i.product.imageId ?? i.product.imageDataUrl));
+    }
+    return list;
+  }, [items, lowStockOnly, noPhotoOnly]);
 
   const handleScanLookup = async (code: string) => {
     if (!session) return;
@@ -135,9 +141,10 @@ export function ItemsPage() {
           onClick={() => {
             setSelectedCat('');
             setLowStockOnly(false);
+            setNoPhotoOnly(false);
           }}
           className={`shrink-0 rounded-full border px-3.5 h-9 text-label font-medium transition-colors ${
-            selectedCat === '' && !lowStockOnly
+            selectedCat === '' && !lowStockOnly && !noPhotoOnly
               ? 'border-accent-border bg-accent-soft text-accent font-semibold'
               : 'border-border bg-surface text-ink-2 hover:text-ink'
           }`}
@@ -155,6 +162,18 @@ export function ItemsPage() {
           }`}
         >
           Low stock
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setNoPhotoOnly((v) => !v)}
+          className={`shrink-0 rounded-full border px-3.5 h-9 text-label font-medium transition-colors ${
+            noPhotoOnly
+              ? 'border-accent-border bg-accent-soft text-accent font-semibold'
+              : 'border-border bg-surface text-ink-2 hover:text-ink'
+          }`}
+        >
+          {t('items.noPhoto')}
         </button>
 
         {categories.map((cat) => (
@@ -215,7 +234,14 @@ export function ItemsPage() {
                 key={variant.id}
                 className="p-3.5 flex items-center justify-between gap-3 min-h-[60px]"
               >
-                <div className="min-w-0 space-y-0.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <ProductThumbnail
+                    imageId={variant.imageId ?? product.imageId}
+                    legacyUrl={product.imageDataUrl}
+                    name={product.name}
+                    size={48}
+                  />
+                  <div className="min-w-0 space-y-0.5">
                   <p className="text-body font-medium text-ink truncate">{product.name}</p>
                   <p className="text-caption text-ink-2 truncate">
                     {[
@@ -230,6 +256,7 @@ export function ItemsPage() {
                       <span className="font-code text-ink-3"> · {variant.barcode}</span>
                     )}
                   </p>
+                  </div>
                 </div>
 
                 <div className="text-right shrink-0 space-y-1">

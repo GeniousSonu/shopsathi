@@ -173,7 +173,18 @@
       "invalidAmount": "Enter a valid amount in rupees",
       "imageFailed": "Could not process photo",
       "saveFailed": "Could not save item"
-    }
+    },
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "addPhotoPrompt": "Add a photo to this product?",
+    "skipPhoto": "Skip",
+    "noPhoto": "No photo",
+    "switchCamera": "Switch camera",
+    "gallery": "Gallery",
+    "takePhoto": "Take photo",
+    "chooseFromGallery": "Choose from gallery",
+    "retakePhoto": "Retake",
+    "usePhoto": "Use photo"
   },
   "scanner": {
     "title": "Scan barcode",
@@ -370,7 +381,11 @@
     "privacyNotice": "Privacy: Customer phone numbers are stored only for bills and loyalty coins with consent.",
     "aboutTitle": "About {{brand}}",
     "aboutText": "{{brand}} · Offline-first billing & loyalty",
-    "dataStatusTitle": "Data status"
+    "dataStatusTitle": "Data status",
+    "storageTitle": "Storage",
+    "photosUsage": "Photos: {{usedMb}} MB of {{quotaMb}} MB",
+    "photoStorageNear": "Photo storage is almost full.",
+    "photoStorageFull": "Photo storage is full. Contact support."
   },
   "reports": {
     "days1": "Today",

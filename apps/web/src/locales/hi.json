@@ -173,7 +173,18 @@
       "invalidAmount": "सही राशि (₹) दर्ज करें",
       "imageFailed": "फ़ोटो प्रोसेस नहीं हो सकी",
       "saveFailed": "सामान सेव नहीं हो सका"
-    }
+    },
+    "changePhoto": "फ़ोटो बदलें",
+    "removePhoto": "फ़ोटो हटाएँ",
+    "addPhotoPrompt": "इस उत्पाद में फ़ोटो जोड़ें?",
+    "skipPhoto": "छोड़ें",
+    "noPhoto": "बिना फ़ोटो",
+    "switchCamera": "कैमरा बदलें",
+    "gallery": "गैलरी",
+    "takePhoto": "फ़ोटो लें",
+    "chooseFromGallery": "गैलरी से चुनें",
+    "retakePhoto": "फिर से लें",
+    "usePhoto": "फ़ोटो उपयोग करें"
   },
   "scanner": {
     "title": "बारकोड स्कैन करें",
@@ -370,7 +381,11 @@
     "privacyNotice": "गोपनीयता: ग्राहकों के फ़ोन नंबर केवल बिल और लॉयल्टी कॉइन के लिए सहमति से सेव किए जाते हैं।",
     "aboutTitle": "{{brand}} के बारे में",
     "aboutText": "{{brand}} · ऑफलाइन बिलिंग और लॉयल्टी",
-    "dataStatusTitle": "डेटा स्थिति"
+    "dataStatusTitle": "डेटा स्थिति",
+    "storageTitle": "स्टोरेज",
+    "photosUsage": "फ़ोटो: {{usedMb}} MB / {{quotaMb}} MB",
+    "photoStorageNear": "फ़ोटो स्टोरेज लगभग भर गया है।",
+    "photoStorageFull": "फ़ोटो स्टोरेज भर गया है। सहायता से संपर्क करें।"
   },
   "reports": {
     "days1": "आज",

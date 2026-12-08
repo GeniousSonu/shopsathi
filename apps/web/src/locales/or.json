@@ -173,7 +173,18 @@
       "invalidAmount": "ସଠିକ୍ ଟଙ୍କା ଲେଖନ୍ତୁ",
       "imageFailed": "ଫଟୋ ପ୍ରୋସେସ୍ ହୋଇପାରିଲା ନାହିଁ",
       "saveFailed": "ସାମଗ୍ରୀ ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ"
-    }
+    },
+    "changePhoto": "ଫଟୋ ବଦଳାନ୍ତୁ",
+    "removePhoto": "ଫଟୋ ହଟାନ୍ତୁ",
+    "addPhotoPrompt": "ଏହି ଉତ୍ପାଦରେ ଫଟୋ ଯୋଡ଼ିବେ କି?",
+    "skipPhoto": "ଛାଡ଼ନ୍ତୁ",
+    "noPhoto": "ଫଟୋ ନାହିଁ",
+    "switchCamera": "କ୍ୟାମେରା ବଦଳାନ୍ତୁ",
+    "gallery": "ଗ୍ୟାଲେରୀ",
+    "takePhoto": "ଫଟୋ ନିଅନ୍ତୁ",
+    "chooseFromGallery": "ଗ୍ୟାଲେରୀରୁ ବାଛନ୍ତୁ",
+    "retakePhoto": "ପୁଣି ନିଅନ୍ତୁ",
+    "usePhoto": "ଫଟୋ ବ୍ୟବହାର କରନ୍ତୁ"
   },
   "scanner": {
     "title": "ବାରକୋଡ୍ ସ୍କାନ୍ କରନ୍ତୁ",
@@ -370,7 +381,11 @@
     "privacyNotice": "ଗୋପନୀୟତା: ଗ୍ରାହକଙ୍କ ଫୋନ୍ ନମ୍ବର କେବଳ ବିଲ୍ ଏବଂ ଲୟାଲଟି କଏନ୍ ପାଇଁ ସମ୍ମତି ସହିତ ରଖାଯାଏ।",
     "aboutTitle": "{{brand}} ବିଷୟରେ",
     "aboutText": "{{brand}} · ଅଫଲାଇନ୍ ବିଲିଂ ଏବଂ ଲୟାଲ୍ଟି",
-    "dataStatusTitle": "ଡାଟା ସ୍ଥିତି"
+    "dataStatusTitle": "ଡାଟା ସ୍ଥିତି",
+    "storageTitle": "ଷ୍ଟୋରେଜ୍",
+    "photosUsage": "ଫଟୋ: {{usedMb}} MB / {{quotaMb}} MB",
+    "photoStorageNear": "ଫଟୋ ଷ୍ଟୋରେଜ୍ ପ୍ରାୟ ପୂର୍ଣ୍ଣ।",
+    "photoStorageFull": "ଫଟୋ ଷ୍ଟୋରେଜ୍ ପୂର୍ଣ୍ଣ। ସହାୟତା ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।"
   },
   "reports": {
     "days1": "ଆଜି",
