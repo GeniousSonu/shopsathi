@@ -1,3 +1,5 @@
+import { acquireCameraStream, releaseCameraStream } from './camera';
+
 export interface BarcodeDetectorLike {
   detect(source: ImageBitmapSource): Promise<Array<{ rawValue: string }>>;
 }
@@ -77,9 +79,7 @@ export async function startCameraScanner(
       zxingControls = null;
     }
     if (stream) {
-      for (const track of stream.getTracks()) {
-        track.stop();
-      }
+      releaseCameraStream('scanner');
       stream = null;
     }
   };
@@ -90,7 +90,7 @@ export async function startCameraScanner(
       return { stop, setTorch: async () => false };
     }
 
-    stream = await navigator.mediaDevices.getUserMedia({
+    stream = await acquireCameraStream('scanner', {
       video: { facingMode: { ideal: 'environment' } },
       audio: false,
     });

@@ -1,10 +1,13 @@
 import {
   CLIENT_SCHEMA_VERSION,
+  fromServerRow,
   getAccessState,
   toServerRow,
   type RoleName,
   type SubscriptionSnapshot,
 } from '@tillivo/shared';
+import { imageRepo } from '../repos/imageRepo';
+import { ImageUploadError, imageStore } from '../storage/supabaseImageStore';
 import {
   deleteOrgDb,
   getActiveOrgId,
@@ -68,6 +71,7 @@ const SYNC_ORDER: SyncTableName[] = [
   'businesses',
   'categories',
   'devices',
+  'product_images',
   'products',
   'variants',
   'customers',
@@ -444,6 +448,10 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
       for (const r of rows) {
         const seq = Number(r.sync_seq ?? 0);
         if (seq > maxSeq) maxSeq = seq;
+        const localRow = fromServerRow(tbl as SyncTableName, r);
+        if (tbl === 'product_images') await database.productImages.put(localRow as never);
+        else if (tbl === 'products') await database.products.put(localRow as never);
+        else if (tbl === 'variants') await database.variants.put(localRow as never);
       }
       await database.syncState.put({
         table: tbl as SyncTableName,
@@ -453,12 +461,83 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
     }
   }
 
+  // 5. Ordered binary upload lane for product_images (metadata already pushed above)
+  await uploadPendingProductImages(database, nowIso);
+
   await database.syncMeta.put({
     key: 'last_synced_at',
     value: nowIso,
     updatedAt: nowIso,
   });
   broadcastAuthSync({ type: 'data_updated', orgId });
+}
+
+export async function uploadPendingProductImages(
+  database: TillivoDB,
+  nowIso = new Date().toISOString(),
+): Promise<void> {
+  const pendingBlobs = await database.localImages.where('status').equals('local').toArray();
+  for (const blobRow of pendingBlobs) {
+    const meta = await database.productImages.get(blobRow.id);
+    if (!meta) continue;
+    if (meta.status === 'ready') {
+      await database.localImages.update(blobRow.id, { status: 'uploaded', lastError: null });
+      continue;
+    }
+    if (!blobRow.mainBlob) continue;
+
+    try {
+      const signed = await imageStore.requestUploadUrls({
+        imageId: meta.id,
+        businessId: meta.businessId,
+        bytes: blobRow.mainBlob.size,
+        thumbBytes: blobRow.thumbBlob.size,
+        mime: meta.mime,
+      });
+      await imageStore.uploadToSignedUrl(signed.mainUploadUrl, blobRow.mainBlob, meta.mime);
+      await imageStore.uploadToSignedUrl(signed.thumbUploadUrl, blobRow.thumbBlob, meta.mime);
+      const confirm = await imageStore.confirmUpload(meta.id);
+
+      await database.localImages.update(blobRow.id, { status: 'uploaded', lastError: null });
+      await database.productImages.update(meta.id, { status: 'ready', updatedAt: nowIso });
+      if (typeof confirm.orgUsedBytes === 'number') {
+        await database.syncMeta.put({
+          key: 'org_storage_bytes',
+          value: String(confirm.orgUsedBytes),
+          updatedAt: nowIso,
+        });
+      }
+      await imageRepo.evictOldMainBlobs();
+    } catch (err) {
+      const isEnv = err instanceof ImageUploadError ? err.isEnvironment : true;
+      const code = err instanceof ImageUploadError ? err.code : 'UPLOAD_NET_ERROR';
+      const msg = err instanceof Error ? err.message : 'Upload failed';
+      if (isEnv) {
+        // Environment/storage/network error: keep 'local' so it retries, NEVER quarantine
+        await database.localImages.update(blobRow.id, {
+          attempts: blobRow.attempts + 1,
+          lastError: `${code}: ${msg}`,
+        });
+      } else {
+        await database.localImages.update(blobRow.id, {
+          status: 'failed',
+          attempts: blobRow.attempts + 1,
+          lastError: `${code}: ${msg}`,
+        });
+        await database.quarantine.put({
+          id: `img:${blobRow.id}`,
+          table: 'product_images',
+          rowId: blobRow.id,
+          reason: msg,
+          errorCode: code,
+          appVersion: `v${CLIENT_SCHEMA_VERSION}`,
+          blockedByParent: null,
+          payload: { id: meta.id, businessId: meta.businessId },
+          createdAt: nowIso,
+        });
+      }
+    }
+  }
 }
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;

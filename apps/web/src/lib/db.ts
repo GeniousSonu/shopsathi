@@ -105,10 +105,43 @@ export interface LocalProduct {
   name: string;
   brand: string;
   imageDataUrl: string | null;
+  imageId?: string | null;
   quickSell: boolean;
   active: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface LocalProductImage {
+  id: string;
+  orgId: string;
+  businessId: string;
+  productId: string | null;
+  variantId: string | null;
+  path: string;
+  thumbPath: string;
+  bytes: number;
+  width: number;
+  height: number;
+  mime: 'image/webp' | 'image/jpeg';
+  sha256: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  status: 'pending' | 'ready' | 'orphaned' | 'rejected';
+}
+
+export interface LocalImageBlob {
+  id: string;
+  orgId: string;
+  businessId: string;
+  productId: string | null;
+  mainBlob: Blob | null;
+  thumbBlob: Blob;
+  status: 'local' | 'uploading' | 'uploaded' | 'failed';
+  attempts: number;
+  lastError: string | null;
+  createdAt: string;
 }
 
 export interface LocalVariant {
@@ -123,6 +156,7 @@ export interface LocalVariant {
   minPricePaise: number;
   costPaise?: number; // omitted when cached for cashier
   reorderLevel: number;
+  imageId?: string | null;
   active: boolean;
   createdAt: string;
   updatedAt: string;
@@ -290,6 +324,7 @@ export type SyncTableName =
   | 'businesses'
   | 'categories'
   | 'devices'
+  | 'product_images'
   | 'products'
   | 'variants'
   | 'stock_movements'
@@ -363,6 +398,8 @@ export class TillivoDB extends Dexie {
   authAccounts!: Table<LocalAuthAccount, string>;
   sessions!: Table<LocalSession, string>;
   devices!: Table<LocalDevice, string>;
+  productImages!: Table<LocalProductImage, string>;
+  localImages!: Table<LocalImageBlob, string>;
   products!: Table<LocalProduct, string>;
   variants!: Table<LocalVariant, string>;
   stockMovements!: Table<LocalStockMovement, string>;
@@ -520,6 +557,34 @@ export class TillivoDB extends Dexie {
           });
         }
       });
+    this.version(6).stores({
+      preferences: 'key, updatedAt',
+      organizations: 'id, updatedAt',
+      businesses: 'id, orgId, code, updatedAt',
+      categories: 'id, businessId, name, updatedAt',
+      authAccounts: 'id, orgId, [shopCode+username], username',
+      sessions: 'key',
+      devices: 'id, businessId, code, updatedAt',
+      productImages: 'id, businessId, [businessId+sha256], productId, variantId, status, updatedAt',
+      localImages: 'id, orgId, businessId, productId, status, createdAt',
+      products: 'id, businessId, categoryId, name, imageId, updatedAt',
+      variants: 'id, productId, businessId, [businessId+barcode], barcode, sku, imageId, updatedAt',
+      stockMovements: 'id, businessId, variantId, createdAt, updatedAt',
+      customers: 'id, orgId, [orgId+phone], phone, updatedAt',
+      bills: 'id, businessId, billNo, customerId, publicToken, createdAt, updatedAt',
+      billItems: 'id, billId, businessId, variantId, updatedAt',
+      payments: 'id, billId, businessId, method, updatedAt',
+      coinLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+      creditLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+      returns: 'id, businessId, originalBillId, createdAt, updatedAt',
+      returnItems: 'id, returnId, businessId, billItemId, updatedAt',
+      auditLog: 'id, orgId, businessId, createdAt, updatedAt',
+      heldBills: 'id, businessId, createdAt',
+      outbox: 'id, status, table, createdAt, nextRetryAt',
+      syncState: 'table',
+      quarantine: 'id, table, rowId, createdAt',
+      syncMeta: 'key, updatedAt',
+    });
   }
 }
 

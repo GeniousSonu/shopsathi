@@ -24,6 +24,8 @@ export interface SaveProductVariantInput {
   name: string;
   brand: string;
   imageDataUrl: string | null;
+  imageId?: string | null;
+  variantImageId?: string | null;
   quickSell: boolean;
   sku: string;
   barcode: string;
@@ -190,6 +192,7 @@ export const catalogRepo = {
       name: input.name.trim(),
       brand: input.brand.trim(),
       imageDataUrl: input.imageDataUrl,
+      imageId: input.imageId ?? null,
       quickSell: input.quickSell,
       active: true,
       createdAt: now,
@@ -211,6 +214,7 @@ export const catalogRepo = {
       minPricePaise: input.minPricePaise,
       costPaise: input.costPaise,
       reorderLevel: input.reorderLevel,
+      imageId: input.variantImageId ?? null,
       active: true,
       createdAt: now,
       updatedAt: now,

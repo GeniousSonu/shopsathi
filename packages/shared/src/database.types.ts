@@ -567,6 +567,7 @@ export type Database = {
           id: string
           last_sequence: number
           name: string
+          sync_seq: number
           updated_at: string
         }
         ComputedFields: never
@@ -577,6 +578,7 @@ export type Database = {
           id?: string
           last_sequence?: number
           name: string
+          sync_seq?: number
           updated_at?: string
         }
         Update: {
@@ -586,6 +588,7 @@ export type Database = {
           id?: string
           last_sequence?: number
           name?: string
+          sync_seq?: number
           updated_at?: string
         }
         Relationships: [
@@ -795,6 +798,103 @@ export type Database = {
         }
         Relationships: []
       }
+      product_images: {
+        Row: {
+          business_id: string
+          bytes: number
+          created_at: string
+          created_by: string
+          height: number
+          id: string
+          mime: string
+          org_id: string
+          path: string
+          product_id: string | null
+          sha256: string
+          status: string
+          sync_seq: number
+          thumb_path: string
+          updated_at: string
+          variant_id: string | null
+          width: number
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          bytes: number
+          created_at?: string
+          created_by: string
+          height: number
+          id?: string
+          mime: string
+          org_id: string
+          path: string
+          product_id?: string | null
+          sha256: string
+          status?: string
+          sync_seq?: number
+          thumb_path: string
+          updated_at?: string
+          variant_id?: string | null
+          width: number
+        }
+        Update: {
+          business_id?: string
+          bytes?: number
+          created_at?: string
+          created_by?: string
+          height?: number
+          id?: string
+          mime?: string
+          org_id?: string
+          path?: string
+          product_id?: string | null
+          sha256?: string
+          status?: string
+          sync_seq?: number
+          thumb_path?: string
+          updated_at?: string
+          variant_id?: string | null
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants_cashier"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           active: boolean
@@ -803,6 +903,7 @@ export type Database = {
           category_id: string | null
           created_at: string
           id: string
+          image_id: string | null
           image_path: string | null
           name: string
           quick_sell: boolean
@@ -817,6 +918,7 @@ export type Database = {
           category_id?: string | null
           created_at?: string
           id?: string
+          image_id?: string | null
           image_path?: string | null
           name: string
           quick_sell?: boolean
@@ -830,6 +932,7 @@ export type Database = {
           category_id?: string | null
           created_at?: string
           id?: string
+          image_id?: string | null
           image_path?: string | null
           name?: string
           quick_sell?: boolean
@@ -849,6 +952,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "product_images"
             referencedColumns: ["id"]
           },
         ]
@@ -1068,6 +1178,28 @@ export type Database = {
           },
         ]
       }
+      schema_version: {
+        Row: {
+          current_version: number
+          id: number
+          min_supported_client_version: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          current_version?: number
+          id?: number
+          min_supported_client_version?: number
+          updated_at?: string
+        }
+        Update: {
+          current_version?: number
+          id?: number
+          min_supported_client_version?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       staff_pin_auth: {
         Row: {
           created_at: string
@@ -1184,6 +1316,33 @@ export type Database = {
           },
         ]
       }
+      storage_usage: {
+        Row: {
+          bytes: number
+          org_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bytes?: number
+          org_id: string
+          updated_at?: string
+        }
+        Update: {
+          bytes?: number
+          org_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storage_usage_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           created_at: string
@@ -1238,6 +1397,28 @@ export type Database = {
           },
         ]
       }
+      sync_drift_counters: {
+        Row: {
+          hit_count: number
+          key_name: string
+          last_seen_at: string
+          table_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          hit_count?: number
+          key_name: string
+          last_seen_at?: string
+          table_name: string
+        }
+        Update: {
+          hit_count?: number
+          key_name?: string
+          last_seen_at?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
       variants: {
         Row: {
           active: boolean
@@ -1247,6 +1428,7 @@ export type Database = {
           cost_paise: number
           created_at: string
           id: string
+          image_id: string | null
           min_price_paise: number
           mrp_paise: number
           price_paise: number
@@ -1265,6 +1447,7 @@ export type Database = {
           cost_paise?: number
           created_at?: string
           id?: string
+          image_id?: string | null
           min_price_paise?: number
           mrp_paise: number
           price_paise: number
@@ -1282,6 +1465,7 @@ export type Database = {
           cost_paise?: number
           created_at?: string
           id?: string
+          image_id?: string | null
           min_price_paise?: number
           mrp_paise?: number
           price_paise?: number
@@ -1297,6 +1481,13 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "variants_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "product_images"
             referencedColumns: ["id"]
           },
           {
@@ -1783,14 +1974,18 @@ export type Database = {
       }
       get_public_bill: { Args: { p_token: string }; Returns: Json }
       get_wa_session_status: { Args: { p_org_id: string }; Returns: Json }
-      has_business_access: {
-        Args: { p_business_id: string; p_org_id: string }
-        Returns: boolean
-      }
-      has_permission: {
-        Args: { p_business_id: string; p_key: string; p_org_id: string }
-        Returns: boolean
-      }
+      has_business_access:
+        | { Args: { p_business_id: string }; Returns: boolean }
+        | {
+            Args: { p_business_id: string; p_org_id: string }
+            Returns: boolean
+          }
+      has_permission:
+        | { Args: { p_business_id: string; p_key: string }; Returns: boolean }
+        | {
+            Args: { p_business_id: string; p_key: string; p_org_id: string }
+            Returns: boolean
+          }
       is_org_member: { Args: { p_org_id: string }; Returns: boolean }
       is_org_owner: { Args: { p_org_id: string }; Returns: boolean }
       request_wa_link: {
@@ -1826,10 +2021,21 @@ export type Database = {
         Returns: string
       }
       sync_pull: {
-        Args: { cursors?: Json; page_limit?: number }
+        Args: {
+          client_schema_version?: number
+          cursors?: Json
+          page_limit?: number
+        }
         Returns: Json
       }
-      sync_push: { Args: { batch: Json }; Returns: Json }
+      sync_push: {
+        Args: { batch: Json; client_schema_version?: number }
+        Returns: Json
+      }
+      sync_record_drift: {
+        Args: { p_keys: string[]; p_table: string }
+        Returns: undefined
+      }
       toggle_wa_kill_switch: {
         Args: { p_org_id: string; p_paused: boolean }
         Returns: undefined

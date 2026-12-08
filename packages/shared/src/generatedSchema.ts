@@ -3,6 +3,7 @@ export const SYNCED_TABLES = [
   "businesses",
   "categories",
   "devices",
+  "product_images",
   "products",
   "variants",
   "customers",
@@ -57,6 +58,24 @@ export const SERVER_TABLE_COLUMNS: Record<SyncedTableName, readonly string[]> = 
     "created_at",
     "updated_at"
   ],
+  "product_images": [
+    "id",
+    "org_id",
+    "business_id",
+    "product_id",
+    "variant_id",
+    "path",
+    "thumb_path",
+    "bytes",
+    "width",
+    "height",
+    "mime",
+    "sha256",
+    "created_by",
+    "created_at",
+    "updated_at",
+    "status"
+  ],
   "products": [
     "id",
     "business_id",
@@ -67,7 +86,8 @@ export const SERVER_TABLE_COLUMNS: Record<SyncedTableName, readonly string[]> = 
     "quick_sell",
     "active",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "image_id"
   ],
   "variants": [
     "id",
@@ -83,7 +103,8 @@ export const SERVER_TABLE_COLUMNS: Record<SyncedTableName, readonly string[]> = 
     "reorder_level",
     "active",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "image_id"
   ],
   "customers": [
     "id",
@@ -391,6 +412,88 @@ export const SERVER_COLUMN_META: Record<SyncedTableName, Record<string, ServerCo
       "hasDefault": true
     }
   },
+  "product_images": {
+    "id": {
+      "dataType": "uuid",
+      "nullable": false,
+      "hasDefault": true
+    },
+    "org_id": {
+      "dataType": "uuid",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "business_id": {
+      "dataType": "uuid",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "product_id": {
+      "dataType": "uuid",
+      "nullable": true,
+      "hasDefault": false
+    },
+    "variant_id": {
+      "dataType": "uuid",
+      "nullable": true,
+      "hasDefault": false
+    },
+    "path": {
+      "dataType": "text",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "thumb_path": {
+      "dataType": "text",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "bytes": {
+      "dataType": "integer",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "width": {
+      "dataType": "integer",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "height": {
+      "dataType": "integer",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "mime": {
+      "dataType": "text",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "sha256": {
+      "dataType": "text",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "created_by": {
+      "dataType": "uuid",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "created_at": {
+      "dataType": "timestamp with time zone",
+      "nullable": false,
+      "hasDefault": true
+    },
+    "updated_at": {
+      "dataType": "timestamp with time zone",
+      "nullable": false,
+      "hasDefault": true
+    },
+    "status": {
+      "dataType": "text",
+      "nullable": false,
+      "hasDefault": true
+    }
+  },
   "products": {
     "id": {
       "dataType": "uuid",
@@ -441,6 +544,11 @@ export const SERVER_COLUMN_META: Record<SyncedTableName, Record<string, ServerCo
       "dataType": "timestamp with time zone",
       "nullable": false,
       "hasDefault": true
+    },
+    "image_id": {
+      "dataType": "uuid",
+      "nullable": true,
+      "hasDefault": false
     }
   },
   "variants": {
@@ -513,6 +621,11 @@ export const SERVER_COLUMN_META: Record<SyncedTableName, Record<string, ServerCo
       "dataType": "timestamp with time zone",
       "nullable": false,
       "hasDefault": true
+    },
+    "image_id": {
+      "dataType": "uuid",
+      "nullable": true,
+      "hasDefault": false
     }
   },
   "customers": {
