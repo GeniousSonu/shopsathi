@@ -798,6 +798,42 @@ export type Database = {
         }
         Relationships: []
       }
+      business_vocab: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          kind: string
+          org_id: string
+          sync_seq: number
+          updated_at: string
+          uses_count: number
+          value: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          org_id: string
+          sync_seq?: number
+          updated_at?: string
+          uses_count?: number
+          value: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          org_id?: string
+          sync_seq?: number
+          updated_at?: string
+          uses_count?: number
+          value?: string
+        }
+        Relationships: []
+      }
       product_images: {
         Row: {
           business_id: string

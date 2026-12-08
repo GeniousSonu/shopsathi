@@ -11,6 +11,7 @@ export const SYNCED_TABLES = [
   'categories',
   'devices',
   'product_images',
+  'business_vocab',
   'products',
   'variants',
   'customers',

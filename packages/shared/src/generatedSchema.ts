@@ -4,6 +4,7 @@ export const SYNCED_TABLES = [
   "categories",
   "devices",
   "product_images",
+  "business_vocab",
   "products",
   "variants",
   "customers",
@@ -75,6 +76,16 @@ export const SERVER_TABLE_COLUMNS: Record<SyncedTableName, readonly string[]> = 
     "created_at",
     "updated_at",
     "status"
+  ],
+  "business_vocab": [
+    "id",
+    "org_id",
+    "business_id",
+    "kind",
+    "value",
+    "uses_count",
+    "created_at",
+    "updated_at"
   ],
   "products": [
     "id",
@@ -490,6 +501,48 @@ export const SERVER_COLUMN_META: Record<SyncedTableName, Record<string, ServerCo
     },
     "status": {
       "dataType": "text",
+      "nullable": false,
+      "hasDefault": true
+    }
+  },
+  "business_vocab": {
+    "id": {
+      "dataType": "uuid",
+      "nullable": false,
+      "hasDefault": true
+    },
+    "org_id": {
+      "dataType": "uuid",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "business_id": {
+      "dataType": "uuid",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "kind": {
+      "dataType": "text",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "value": {
+      "dataType": "text",
+      "nullable": false,
+      "hasDefault": false
+    },
+    "uses_count": {
+      "dataType": "integer",
+      "nullable": false,
+      "hasDefault": true
+    },
+    "created_at": {
+      "dataType": "timestamp with time zone",
+      "nullable": false,
+      "hasDefault": true
+    },
+    "updated_at": {
+      "dataType": "timestamp with time zone",
       "nullable": false,
       "hasDefault": true
     }

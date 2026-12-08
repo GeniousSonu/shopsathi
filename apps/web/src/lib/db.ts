@@ -131,6 +131,17 @@ export interface LocalProductImage {
   status: 'pending' | 'ready' | 'orphaned' | 'rejected';
 }
 
+export interface LocalBusinessVocab {
+  id: string;
+  orgId: string;
+  businessId: string;
+  kind: 'brand' | 'model' | 'category' | 'color';
+  value: string;
+  usesCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface LocalImageBlob {
   id: string;
   orgId: string;
@@ -325,6 +336,7 @@ export type SyncTableName =
   | 'categories'
   | 'devices'
   | 'product_images'
+  | 'business_vocab'
   | 'products'
   | 'variants'
   | 'stock_movements'
@@ -400,6 +412,7 @@ export class TillivoDB extends Dexie {
   devices!: Table<LocalDevice, string>;
   productImages!: Table<LocalProductImage, string>;
   localImages!: Table<LocalImageBlob, string>;
+  businessVocab!: Table<LocalBusinessVocab, string>;
   products!: Table<LocalProduct, string>;
   variants!: Table<LocalVariant, string>;
   stockMovements!: Table<LocalStockMovement, string>;
@@ -567,6 +580,35 @@ export class TillivoDB extends Dexie {
       devices: 'id, businessId, code, updatedAt',
       productImages: 'id, businessId, [businessId+sha256], productId, variantId, status, updatedAt',
       localImages: 'id, orgId, businessId, productId, status, createdAt',
+      products: 'id, businessId, categoryId, name, imageId, updatedAt',
+      variants: 'id, productId, businessId, [businessId+barcode], barcode, sku, imageId, updatedAt',
+      stockMovements: 'id, businessId, variantId, createdAt, updatedAt',
+      customers: 'id, orgId, [orgId+phone], phone, updatedAt',
+      bills: 'id, businessId, billNo, customerId, publicToken, createdAt, updatedAt',
+      billItems: 'id, billId, businessId, variantId, updatedAt',
+      payments: 'id, billId, businessId, method, updatedAt',
+      coinLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+      creditLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+      returns: 'id, businessId, originalBillId, createdAt, updatedAt',
+      returnItems: 'id, returnId, businessId, billItemId, updatedAt',
+      auditLog: 'id, orgId, businessId, createdAt, updatedAt',
+      heldBills: 'id, businessId, createdAt',
+      outbox: 'id, status, table, createdAt, nextRetryAt',
+      syncState: 'table',
+      quarantine: 'id, table, rowId, createdAt',
+      syncMeta: 'key, updatedAt',
+    });
+    this.version(7).stores({
+      preferences: 'key, updatedAt',
+      organizations: 'id, updatedAt',
+      businesses: 'id, orgId, code, updatedAt',
+      categories: 'id, businessId, name, updatedAt',
+      authAccounts: 'id, orgId, [shopCode+username], username',
+      sessions: 'key',
+      devices: 'id, businessId, code, updatedAt',
+      productImages: 'id, businessId, [businessId+sha256], productId, variantId, status, updatedAt',
+      localImages: 'id, orgId, businessId, productId, status, createdAt',
+      businessVocab: 'id, orgId, businessId, [businessId+kind], usesCount, updatedAt',
       products: 'id, businessId, categoryId, name, imageId, updatedAt',
       variants: 'id, productId, businessId, [businessId+barcode], barcode, sku, imageId, updatedAt',
       stockMovements: 'id, businessId, variantId, createdAt, updatedAt',

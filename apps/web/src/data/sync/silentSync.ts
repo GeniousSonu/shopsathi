@@ -72,6 +72,7 @@ const SYNC_ORDER: SyncTableName[] = [
   'categories',
   'devices',
   'product_images',
+  'business_vocab',
   'products',
   'variants',
   'customers',
@@ -450,6 +451,7 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
         if (seq > maxSeq) maxSeq = seq;
         const localRow = fromServerRow(tbl as SyncTableName, r);
         if (tbl === 'product_images') await database.productImages.put(localRow as never);
+        else if (tbl === 'business_vocab') await database.businessVocab.put(localRow as never);
         else if (tbl === 'products') await database.products.put(localRow as never);
         else if (tbl === 'variants') await database.variants.put(localRow as never);
       }

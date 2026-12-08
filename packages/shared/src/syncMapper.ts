@@ -56,6 +56,7 @@ export const LOCAL_ONLY_FIELDS: Record<SyncedTableName, readonly string[]> = {
   categories: [],
   devices: [],
   product_images: [],
+  business_vocab: [],
   products: [],
   variants: [],
   customers: [],
@@ -97,6 +98,7 @@ export const DEXIE_FIELDS_BY_TABLE: Record<SyncedTableName, readonly string[]> =
     'updatedAt',
   ],
   categories: ['id', 'businessId', 'name', 'createdAt', 'updatedAt'],
+  business_vocab: ['id', 'orgId', 'businessId', 'kind', 'value', 'usesCount', 'createdAt', 'updatedAt'],
   devices: ['id', 'businessId', 'name', 'code', 'lastSequence', 'createdAt', 'updatedAt'],
   product_images: [
     'id',
