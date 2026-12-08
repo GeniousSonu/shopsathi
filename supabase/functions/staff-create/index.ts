@@ -52,6 +52,21 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!ownerCheck) return jsonResponse({ error: 'Forbidden: owner only' }, 403);
 
+    const { data: subRow } = await admin
+      .from('subscriptions')
+      .select('status, ends_at')
+      .eq('org_id', orgId)
+      .maybeSingle();
+    if (subRow) {
+      const expired =
+        subRow.status === 'suspended' ||
+        subRow.status === 'expired' ||
+        (subRow.ends_at && Date.now() > Date.parse(subRow.ends_at) + 7 * 86400_000);
+      if (expired) {
+        return jsonResponse({ error: 'Plan ended. Contact support to activate.', code: 'plan_expired' }, 403);
+      }
+    }
+
     const cleanUsername = normalizeUsername(String(username));
     if (cleanUsername.length < 3) {
       return jsonResponse({ error: 'Username must be 3 to 20 characters' }, 400);

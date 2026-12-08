@@ -12,7 +12,8 @@ export function ProductFormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { session } = useAuth();
+  const { session, accessEvaluation } = useAuth();
+  const isReadOnly = accessEvaluation.state === 'read_only';
 
   const [categories, setCategories] = useState<LocalCategory[]>([]);
   const [productId, setProductId] = useState<string | undefined>(undefined);
@@ -62,6 +63,10 @@ export function ProductFormPage() {
 
   const handleSave = async (addAnotherSize: boolean) => {
     if (!session) return;
+    if (isReadOnly) {
+      setError(t('access.readOnlyActionBlocked'));
+      return;
+    }
     setError(null);
     if (!name.trim()) {
       setError(t('auth.errors.required'));
@@ -351,9 +356,9 @@ export function ProductFormPage() {
         <div className="flex flex-col gap-2 pt-2">
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || isReadOnly}
             onClick={() => void handleSave(false)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-50 min-h-[56px] px-4 text-body font-semibold text-on-accent"
           >
             <Check className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('items.save')}</span>
@@ -361,9 +366,9 @@ export function ProductFormPage() {
 
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || isReadOnly}
             onClick={() => void handleSave(true)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch px-4 text-body font-medium text-ink"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface disabled:opacity-50 min-h-touch px-4 text-body font-medium text-ink"
           >
             <Plus className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('items.saveAndAddSize')}</span>

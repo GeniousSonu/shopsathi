@@ -124,6 +124,21 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: rcErr.message }, 500);
     }
 
+    const trialDays = Math.max(1, Number(Deno.env.get('DEFAULT_TRIAL_DAYS') ?? 30));
+    const trialEndsAt = new Date(Date.now() + trialDays * 86400_000).toISOString();
+    const { error: subErr } = await admin.from('subscriptions').insert({
+      org_id: org.id,
+      plan: 'trial',
+      status: 'trial',
+      starts_at: new Date().toISOString(),
+      ends_at: trialEndsAt,
+      source: 'manual',
+    });
+    if (subErr) {
+      await rollback();
+      return jsonResponse({ error: subErr.message }, 500);
+    }
+
     return jsonResponse({
       userId,
       orgId: org.id,
