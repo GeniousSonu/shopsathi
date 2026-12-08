@@ -1,4 +1,10 @@
-import { getAccessState, type SubscriptionSnapshot } from '@tillivo/shared';
+import {
+  CLIENT_SCHEMA_VERSION,
+  getAccessState,
+  toServerRow,
+  type RoleName,
+  type SubscriptionSnapshot,
+} from '@tillivo/shared';
 import {
   deleteOrgDb,
   getActiveOrgId,
@@ -102,6 +108,58 @@ export async function registerBackgroundSync(): Promise<void> {
   }
 }
 
+export type SyncErrorClass = 'environment' | 'permission_bug' | 'permission_denied' | 'data';
+
+export function classifySyncError(
+  sqlstate: string | undefined,
+  reason: string | undefined,
+  role: RoleName,
+): { kind: SyncErrorClass; code: string } {
+  const codeRaw = (sqlstate ?? '').toUpperCase();
+  const msg = reason ?? '';
+  if (
+    codeRaw === '42703' ||
+    codeRaw === '42P01' ||
+    /column .* does not exist|relation .* does not exist|schema/i.test(msg)
+  ) {
+    return { kind: 'environment', code: `S-${codeRaw || 'SCHEMA'}` };
+  }
+  if (/timeout|connection|deadlock|rate.?limit|429|5\d\d|401|jwt|expired/i.test(msg)) {
+    return { kind: 'environment', code: `S-${codeRaw || 'NET'}` };
+  }
+  if (codeRaw === '42501' || /row-level security|permission|forbidden/i.test(msg)) {
+    if (role === 'owner' || role === 'manager') {
+      return { kind: 'permission_bug', code: 'S-42501' };
+    }
+    return { kind: 'permission_denied', code: 'PERMISSION_DENIED' };
+  }
+  return { kind: 'data', code: `S-${codeRaw || 'DATA'}` };
+}
+
+export async function requeueQuarantinedRows(database: TillivoDB): Promise<number> {
+  const rows = await database.quarantine.toArray();
+  if (rows.length === 0) return 0;
+  const nowIso = new Date().toISOString();
+  await database.transaction('rw', [database.outbox, database.quarantine], async () => {
+    for (const q of rows) {
+      await database.outbox.update(q.id, {
+        status: 'pending',
+        attempts: 0,
+        nextRetryAt: nowIso,
+        lastError: null,
+      });
+      await database.quarantine.delete(q.id);
+    }
+  });
+  return rows.length;
+}
+
+export async function requeueAllQuarantined(): Promise<number> {
+  const orgId = getActiveOrgId();
+  if (!orgId || orgId === 'default') return 0;
+  return requeueQuarantinedRows(getOrgDb(orgId));
+}
+
 async function runPushAndPullForOrg(orgId: string): Promise<void> {
   if (!isSupabaseConfigured || !supabase || (typeof navigator !== 'undefined' && !navigator.onLine)) {
     return;
@@ -192,12 +250,26 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
     }
   }
 
+  // Auto-requeue quarantined rows once when client or server schema version changes
+  const appVerKey = `v${CLIENT_SCHEMA_VERSION}`;
+  const lastVerMeta = await database.syncMeta.get('last_requeue_version');
+  if (lastVerMeta?.value !== appVerKey) {
+    await requeueQuarantinedRows(database);
+    await database.syncMeta.put({
+      key: 'last_requeue_version',
+      value: appVerKey,
+      updatedAt: nowIso,
+    });
+  }
+
   // 3. Push pending outbox (batches of up to 100, ordered parents before children)
   const pending = await database.outbox
     .where('status')
     .equals('pending')
     .filter((row) => row.nextRetryAt <= nowIso)
     .toArray();
+
+  const userRole: RoleName = session?.role ?? 'cashier';
 
   if (pending.length > 0) {
     pending.sort((a, b) => {
@@ -207,69 +279,142 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
       return a.createdAt.localeCompare(b.createdAt);
     });
 
-    const batch = pending.slice(0, 100).map((item) => ({
-      id: item.rowId,
-      outboxId: item.id,
-      table: item.table,
-      op: item.op,
-      payload: item.payload,
-    }));
+    const failedParents = new Set<string>();
+    const sendBatch: Array<{
+      entry: (typeof pending)[number];
+      payload: Record<string, unknown>;
+    }> = [];
 
-    let pushRes = await supabase.rpc('sync_push', {
-      batch: batch.map(({ id, table, op, payload }) => ({ id, table, op, payload })),
-    });
-
-    if (pushRes.error && /401|jwt|expired|unauthorized/i.test(pushRes.error.message)) {
-      await supabase.auth.refreshSession().catch(() => undefined);
-      pushRes = await supabase.rpc('sync_push', {
-        batch: batch.map(({ id, table, op, payload }) => ({ id, table, op, payload })),
+    for (const item of pending.slice(0, 100)) {
+      const parentId =
+        item.table === 'variants'
+          ? String(item.payload.productId ?? item.payload.product_id ?? '')
+          : item.table === 'stock_movements' || item.table === 'bill_items'
+            ? String(item.payload.variantId ?? item.payload.variant_id ?? item.payload.billId ?? item.payload.bill_id ?? '')
+            : '';
+      if (parentId && failedParents.has(parentId)) {
+        await database.outbox.update(item.id, {
+          nextRetryAt: new Date(Date.now() + computeBackoffMs(item.attempts + 1)).toISOString(),
+          lastError: `blocked_by_parent:${parentId}`,
+        });
+        continue;
+      }
+      sendBatch.push({
+        entry: item,
+        payload: toServerRow(item.table, item.payload),
       });
     }
 
-    if (pushRes.error) {
-      for (const item of pending.slice(0, 100)) {
-        const nextAttempts = item.attempts + 1;
-        await database.outbox.update(item.id, {
-          attempts: nextAttempts,
-          nextRetryAt: new Date(Date.now() + computeBackoffMs(nextAttempts)).toISOString(),
-          lastError: pushRes.error.message,
+    if (sendBatch.length > 0) {
+      let pushRes = await supabase.rpc('sync_push', {
+        batch: sendBatch.map(({ entry, payload }) => ({
+          id: entry.rowId,
+          table: entry.table,
+          op: entry.op,
+          payload,
+        })),
+        client_schema_version: CLIENT_SCHEMA_VERSION,
+      });
+
+      if (pushRes.error && /401|jwt|expired|unauthorized/i.test(pushRes.error.message)) {
+        await supabase.auth.refreshSession().catch(() => undefined);
+        pushRes = await supabase.rpc('sync_push', {
+          batch: sendBatch.map(({ entry, payload }) => ({
+            id: entry.rowId,
+            table: entry.table,
+            op: entry.op,
+            payload,
+          })),
+          client_schema_version: CLIENT_SCHEMA_VERSION,
         });
       }
-    } else if (Array.isArray(pushRes.data)) {
-      const results = pushRes.data as Array<{
-        id: string;
-        table: SyncTableName;
-        status: 'ok' | 'duplicate' | 'rejected';
-        reason?: string;
-      }>;
-      const byRowId = new Map(results.map((r) => [`${r.table}:${r.id}`, r]));
-      for (const entry of pending.slice(0, 100)) {
-        const res = byRowId.get(`${entry.table}:${entry.rowId}`);
-        if (!res) continue;
-        if (res.status === 'ok' || res.status === 'duplicate') {
-          await database.outbox.update(entry.id, { status: 'done', lastError: null });
-        } else {
-          const isTransient = /timeout|connection|deadlock/i.test(res.reason ?? '');
-          if (isTransient) {
-            const nextAttempts = entry.attempts + 1;
-            await database.outbox.update(entry.id, {
-              attempts: nextAttempts,
-              nextRetryAt: new Date(Date.now() + computeBackoffMs(nextAttempts)).toISOString(),
-              lastError: res.reason ?? 'Transient error',
-            });
+
+      if (pushRes.error) {
+        for (const { entry } of sendBatch) {
+          const nextAttempts = entry.attempts + 1;
+          await database.outbox.update(entry.id, {
+            attempts: nextAttempts,
+            nextRetryAt: new Date(Date.now() + computeBackoffMs(nextAttempts)).toISOString(),
+            lastError: pushRes.error.message,
+          });
+        }
+      } else {
+        const rawData = pushRes.data as
+          | Array<{
+              id: string;
+              table: SyncTableName;
+              status: 'ok' | 'duplicate' | 'rejected';
+              sqlstate?: string;
+              reason?: string;
+            }>
+          | {
+              schema_version?: number;
+              min_supported_version?: number;
+              client_upgrade_required?: boolean;
+              results?: Array<{
+                id: string;
+                table: SyncTableName;
+                status: 'ok' | 'duplicate' | 'rejected';
+                sqlstate?: string;
+                reason?: string;
+              }>;
+            };
+
+        const handshake = !Array.isArray(rawData) ? rawData : null;
+        if (handshake?.client_upgrade_required) {
+          await database.syncMeta.put({
+            key: 'client_upgrade_required',
+            value: '1',
+            updatedAt: nowIso,
+          });
+          return;
+        }
+        if (handshake?.schema_version && handshake.schema_version < CLIENT_SCHEMA_VERSION) {
+          // Server migration not applied yet: hold quietly and retry later
+          return;
+        }
+
+        const results = Array.isArray(rawData) ? rawData : (rawData?.results ?? []);
+        const byRowId = new Map(results.map((r) => [`${r.table}:${r.id}`, r]));
+
+        for (const { entry } of sendBatch) {
+          const res = byRowId.get(`${entry.table}:${entry.rowId}`);
+          if (!res) continue;
+          if (res.status === 'ok' || res.status === 'duplicate') {
+            await database.outbox.update(entry.id, { status: 'done', lastError: null });
           } else {
-            await database.outbox.update(entry.id, {
-              status: 'failed',
-              lastError: res.reason ?? 'Rejected',
-            });
-            await database.quarantine.put({
-              id: entry.id,
-              table: entry.table,
-              rowId: entry.rowId,
-              reason: res.reason ?? 'Rejected by server',
-              payload: entry.payload,
-              createdAt: nowIso,
-            });
+            failedParents.add(entry.rowId);
+            const classified = classifySyncError(res.sqlstate, res.reason, userRole);
+            if (classified.kind === 'environment' || classified.kind === 'permission_bug') {
+              // Never quarantine environment/schema/platform-permission bugs
+              const nextAttempts = entry.attempts + 1;
+              await database.outbox.update(entry.id, {
+                attempts: nextAttempts,
+                nextRetryAt: new Date(Date.now() + computeBackoffMs(nextAttempts)).toISOString(),
+                lastError: `${classified.code}: ${res.reason ?? 'Environment error'}`,
+              });
+              await database.syncMeta.put({
+                key: 'sync_schema_error',
+                value: JSON.stringify({ table: entry.table, code: classified.code, at: nowIso }),
+                updatedAt: nowIso,
+              });
+            } else {
+              await database.outbox.update(entry.id, {
+                status: 'failed',
+                lastError: res.reason ?? 'Rejected',
+              });
+              await database.quarantine.put({
+                id: entry.id,
+                table: entry.table,
+                rowId: entry.rowId,
+                reason: res.reason ?? 'Rejected by server',
+                errorCode: classified.code,
+                appVersion: appVerKey,
+                blockedByParent: null,
+                payload: entry.payload,
+                createdAt: nowIso,
+              });
+            }
           }
         }
       }
@@ -283,7 +428,11 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
     if (s.lastSeq) cursors[s.table] = s.lastSeq;
   }
 
-  const pullRes = await supabase.rpc('sync_pull', { cursors, page_limit: 200 });
+  const pullRes = await supabase.rpc('sync_pull', {
+    cursors,
+    page_limit: 200,
+    client_schema_version: CLIENT_SCHEMA_VERSION,
+  });
   if (!pullRes.error && pullRes.data) {
     const payload = pullRes.data as {
       changes?: Record<string, Array<Record<string, unknown>>>;

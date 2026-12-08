@@ -109,7 +109,8 @@ async function main() {
     }),
   });
   const pushJson = await pushRes.json();
-  if (!pushRes.ok || !Array.isArray(pushJson) || pushJson.some((r) => r.status !== 'ok')) {
+  const results = Array.isArray(pushJson) ? pushJson : pushJson?.results;
+  if (!pushRes.ok || !Array.isArray(results) || results.some((r) => r.status !== 'ok')) {
     throw new Error(`sync_push failed: ${pushRes.status} ${JSON.stringify(pushJson)}`);
   }
 

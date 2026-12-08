@@ -134,7 +134,10 @@
     "allClear": "No sync errors.",
     "retry": "Retry",
     "calmOfflineLine": "Offline — saved on this phone, will sync when online.",
-    "stuckAlert": "Some data is waiting to sync."
+    "stuckAlert": "Some data is waiting to sync.",
+    "errorCodeLine": "Could not save this item. Code {{code}}",
+    "permissionDenied": "Not allowed for your role.",
+    "clientUpgradeReady": "New version ready — please restart the app."
   },
   "items": {
     "title": "Items",

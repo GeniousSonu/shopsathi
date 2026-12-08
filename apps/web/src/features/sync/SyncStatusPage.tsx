@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { Copy, RefreshCw } from 'lucide-react';
 import { db } from '../../lib/db';
-import { triggerSilentSync } from '../../data/sync/silentSync';
+import { requeueAllQuarantined, triggerSilentSync } from '../../data/sync/silentSync';
 
 export function SyncStatusPage() {
   const { t } = useTranslation();
@@ -18,6 +18,7 @@ export function SyncStatusPage() {
   const handleRetry = async () => {
     setRetrying(true);
     try {
+      await requeueAllQuarantined();
       await triggerSilentSync();
     } finally {
       setRetrying(false);
@@ -29,7 +30,11 @@ export function SyncStatusPage() {
       lastUploadedAt: lastSyncedRow?.value ?? null,
       waitingItems: pendingCount,
       quarantinedCount: quarantined.length,
-      quarantinedReasons: quarantined.map((q) => ({ table: q.table, reason: q.reason })),
+      quarantinedReasons: quarantined.map((q) => ({
+        table: q.table,
+        errorCode: q.errorCode ?? 'S-DATA',
+        reason: q.reason,
+      })),
     };
     await navigator.clipboard?.writeText(JSON.stringify(diag, null, 2)).catch(() => undefined);
     setCopied(true);
@@ -87,7 +92,11 @@ export function SyncStatusPage() {
             {quarantined.map((q) => (
               <li key={q.id} className="py-2 text-label flex items-center justify-between gap-2">
                 <span className="font-code text-ink-2">{q.table}</span>
-                <span className="text-danger">{q.reason}</span>
+                <span className="text-danger">
+                  {q.errorCode === 'PERMISSION_DENIED'
+                    ? t('sync.permissionDenied')
+                    : t('sync.errorCodeLine', { code: q.errorCode ?? 'S-DATA' })}
+                </span>
               </li>
             ))}
           </ul>

@@ -1,10 +1,12 @@
 import Dexie, { type Table } from 'dexie';
-import type {
-  BusinessType,
-  CoinRules,
-  PermissionSet,
-  RoleName,
-  SupportedLanguage,
+import {
+  normalizeStockReason,
+  type BusinessType,
+  type CoinRules,
+  type PermissionSet,
+  type RoleName,
+  type StockMovementReason,
+  type SupportedLanguage,
 } from '@tillivo/shared';
 
 export interface LocalPreference {
@@ -126,7 +128,7 @@ export interface LocalVariant {
   updatedAt: string;
 }
 
-export type StockMovementReason = 'opening' | 'purchase' | 'sale' | 'return' | 'adjust' | 'damage';
+export type { StockMovementReason };
 
 export interface LocalStockMovement {
   id: string;
@@ -325,6 +327,9 @@ export interface QuarantineEntry {
   table: SyncTableName;
   rowId: string;
   reason: string;
+  errorCode?: string;
+  appVersion?: string;
+  blockedByParent?: string | null;
   payload: Record<string, unknown>;
   createdAt: string;
 }
@@ -439,6 +444,82 @@ export class TillivoDB extends Dexie {
       quarantine: 'id, table, rowId, createdAt',
       syncMeta: 'key, updatedAt',
     });
+    this.version(5)
+      .stores({
+        preferences: 'key, updatedAt',
+        organizations: 'id, updatedAt',
+        businesses: 'id, orgId, code, updatedAt',
+        categories: 'id, businessId, name, updatedAt',
+        authAccounts: 'id, orgId, [shopCode+username], username',
+        sessions: 'key',
+        devices: 'id, businessId, code, updatedAt',
+        products: 'id, businessId, categoryId, name, updatedAt',
+        variants: 'id, productId, businessId, [businessId+barcode], barcode, sku, updatedAt',
+        stockMovements: 'id, businessId, variantId, createdAt, updatedAt',
+        customers: 'id, orgId, [orgId+phone], phone, updatedAt',
+        bills: 'id, businessId, billNo, customerId, publicToken, createdAt, updatedAt',
+        billItems: 'id, billId, businessId, variantId, updatedAt',
+        payments: 'id, billId, businessId, method, updatedAt',
+        coinLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+        creditLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+        returns: 'id, businessId, originalBillId, createdAt, updatedAt',
+        returnItems: 'id, returnId, businessId, billItemId, updatedAt',
+        auditLog: 'id, orgId, businessId, createdAt, updatedAt',
+        heldBills: 'id, businessId, createdAt',
+        outbox: 'id, status, table, createdAt, nextRetryAt',
+        syncState: 'table',
+        quarantine: 'id, table, rowId, createdAt',
+        syncMeta: 'key, updatedAt',
+      })
+      .upgrade(async (tx) => {
+        const unmappedValues = new Set<string>();
+        const migratePayload = (payload: Record<string, unknown>) => {
+          if (!('kind' in payload) && 'reason' in payload) return payload;
+          const { reason, unmapped } = normalizeStockReason(payload.reason ?? payload.kind);
+          if (unmapped) unmappedValues.add(unmapped);
+          const next: Record<string, unknown> = { ...payload, reason };
+          delete next.kind;
+          return next;
+        };
+
+        await tx
+          .table('stockMovements')
+          .toCollection()
+          .modify((mov: Record<string, unknown>) => {
+            if ('kind' in mov) {
+              const { reason, unmapped } = normalizeStockReason(mov.reason ?? mov.kind);
+              if (unmapped) unmappedValues.add(unmapped);
+              mov.reason = reason;
+              delete mov.kind;
+            }
+          });
+
+        await tx
+          .table('outbox')
+          .toCollection()
+          .modify((entry: OutboxEntry) => {
+            if (entry.table === 'stock_movements' && entry.payload) {
+              entry.payload = migratePayload(entry.payload);
+            }
+          });
+
+        await tx
+          .table('quarantine')
+          .toCollection()
+          .modify((entry: QuarantineEntry) => {
+            if (entry.table === 'stock_movements' && entry.payload) {
+              entry.payload = migratePayload(entry.payload);
+            }
+          });
+
+        if (unmappedValues.size > 0) {
+          await tx.table('syncMeta').put({
+            key: 'unmapped_stock_reasons',
+            value: JSON.stringify([...unmappedValues]),
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      });
   }
 }
 
