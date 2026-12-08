@@ -2,13 +2,6 @@
 
 Offline-first PWA for small Indian shops: barcode billing, inventory, cross-shop loyalty coins, Bluetooth ESC/POS printing, and WhatsApp bills.
 
-## Architecture & Docs
-
-- [PRD.md](PRD.md) — Product requirements & milestones (M0–M15)
-- [ARCHITECTURE.md](ARCHITECTURE.md) — Offline-first Dexie + Outbox sync + Supabase RLS architecture
-- [DESIGN.md](DESIGN.md) — CSS-variable design tokens and layout rules
-- [docs/MANUAL_STEPS.md](docs/MANUAL_STEPS.md) — Human setup steps (Supabase, Cloudflare, real printer & phone)
-- [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) — Verification results & release summary
 
 ## Monorepo Layout
 
