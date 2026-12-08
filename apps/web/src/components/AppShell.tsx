@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { LogOut, MoreHorizontal, Package, ReceiptText, Users } from 'lucide-react';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { TillivoLogo } from './TillivoLogo';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useAuth } from '../features/auth/AuthContext';
 import { businessRepo } from '../data/repos/businessRepo';
@@ -49,6 +50,9 @@ export function AppShell() {
       <header className="sticky top-0 z-10 h-14 border-b border-border bg-surface px-4 flex items-center">
         <div className="mx-auto flex w-full max-w-[560px] items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
+            <Link to={session ? '/bill' : '/'} className="inline-flex items-center shrink-0" aria-label={t('app.name')}>
+              <TillivoLogo size={28} />
+            </Link>
             {session?.role === 'owner' && orgBusinesses.length > 1 ? (
               <select
                 aria-label={t('more.businesses')}

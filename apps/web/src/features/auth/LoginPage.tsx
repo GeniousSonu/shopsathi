@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { KeyRound, Store, UserCheck } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Store, UserCheck, Zap } from 'lucide-react';
 import { authRepo } from '../../data/repos/authRepo';
 import { whatsappRepo } from '../../data/repos/whatsappRepo';
+import { TillivoLogo } from '../../components/TillivoLogo';
 import { useAuth } from './AuthContext';
 
 const ownerLoginSchema = z.object({
@@ -27,7 +28,12 @@ export function LoginPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { refreshSession } = useAuth();
-  const [mode, setMode] = useState<'owner' | 'staff'>('owner');
+  const lastHint = authRepo.getLastSignInHint();
+  const [mode, setMode] = useState<'owner' | 'staff'>(lastHint?.mode ?? 'owner');
+  const [showPassword, setShowPassword] = useState(false);
+  const [localAccounts, setLocalAccounts] = useState<
+    Array<{ id: string; username: string; displayName: string; role: string; shopCode: string }>
+  >([]);
   const [serverError, setServerError] = useState<string | null>(null);
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const [recUsername, setRecUsername] = useState('');
@@ -37,13 +43,38 @@ export function LoginPage() {
 
   const ownerForm = useForm<OwnerLoginForm>({
     resolver: zodResolver(ownerLoginSchema),
-    defaultValues: { username: '', password: '' },
+    defaultValues: {
+      username: lastHint?.mode === 'owner' ? lastHint.username : '',
+      password: '',
+    },
   });
 
   const staffForm = useForm<StaffLoginForm>({
     resolver: zodResolver(staffLoginSchema),
-    defaultValues: { shopCode: '', username: '', pin: '' },
+    defaultValues: {
+      shopCode: lastHint?.shopCode ?? '',
+      username: lastHint?.mode === 'staff' ? lastHint.username : '',
+      pin: '',
+    },
   });
+
+  useEffect(() => {
+    void authRepo.listLocalAccounts().then(setLocalAccounts).catch(() => undefined);
+  }, []);
+
+  const handleQuickFill = (acc: { username: string; role: string; shopCode: string }) => {
+    setServerError(null);
+    if (acc.role === 'owner') {
+      setMode('owner');
+      ownerForm.setValue('username', acc.username);
+      setTimeout(() => document.getElementById('owner-password')?.focus(), 0);
+    } else {
+      setMode('staff');
+      staffForm.setValue('shopCode', acc.shopCode);
+      staffForm.setValue('username', acc.username);
+      setTimeout(() => document.getElementById('staff-pin')?.focus(), 0);
+    }
+  };
 
   const onOwnerSubmit = async (values: OwnerLoginForm) => {
     setServerError(null);
@@ -72,7 +103,30 @@ export function LoginPage() {
   return (
     <section className="mx-auto max-w-[560px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-4">
-        <h1 className="text-title text-ink">{t('auth.loginTitle')}</h1>
+        <div className="flex items-center gap-3">
+          <TillivoLogo size={40} decorative />
+          <h1 className="text-title text-ink">{t('auth.loginTitle')}</h1>
+        </div>
+
+        {localAccounts.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-caption text-ink-2">
+              <Zap className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span>Quick fill:</span>
+            </span>
+            {localAccounts.slice(0, 3).map((acc) => (
+              <button
+                key={acc.id}
+                type="button"
+                onClick={() => handleQuickFill(acc)}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-accent bg-accent-soft px-2.5 py-1 text-caption font-medium text-accent"
+              >
+                <span>{acc.displayName}</span>
+                <span className="opacity-75">@{acc.username}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-2" role="tablist">
           <button
@@ -128,6 +182,11 @@ export function LoginPage() {
                 id="owner-username"
                 type="text"
                 autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="next"
+                required
                 {...ownerForm.register('username')}
                 className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
               />
@@ -140,13 +199,26 @@ export function LoginPage() {
               <label htmlFor="owner-password" className="block text-label text-ink mb-1">
                 {t('auth.password')}
               </label>
-              <input
-                id="owner-password"
-                type="password"
-                autoComplete="current-password"
-                {...ownerForm.register('password')}
-                className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
-              />
+              <div className="relative">
+                <input
+                  id="owner-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  enterKeyHint="done"
+                  required
+                  {...ownerForm.register('password')}
+                  className="w-full h-12 rounded-md border border-border bg-surface pl-3 pr-12 text-body text-ink"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-ink-2"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
+                </button>
+              </div>
               {ownerForm.formState.errors.password && (
                 <p className="mt-1 text-caption text-danger">{t('auth.errors.passwordShort')}</p>
               )}
@@ -200,6 +272,11 @@ export function LoginPage() {
                 id="staff-username"
                 type="text"
                 autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="next"
+                required
                 {...staffForm.register('username')}
                 className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
               />

@@ -8,6 +8,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: [
+        'favicon.ico',
+        'favicon-32x32.png',
+        'apple-touch-icon.png',
+        'icons/logo.svg',
+        'icons/logo-transparent.png',
         'icons/icon-192.svg',
         'icons/icon-512.svg',
         'icons/icon-192.png',
@@ -19,8 +24,8 @@ export default defineConfig({
         name: 'Tillivo',
         short_name: 'Tillivo',
         description: 'Offline-first multi-shop billing, inventory, and loyalty coin app',
-        theme_color: '#0f172a',
-        background_color: '#f4f6f8',
+        theme_color: '#702bc5',
+        background_color: '#f3f3f0',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

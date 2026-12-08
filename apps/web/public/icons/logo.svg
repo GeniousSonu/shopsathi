@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84" fill="none">
+  <defs>
+    <linearGradient id="tillivo-grad" x1="12" y1="8" x2="108" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8c3eff" />
+      <stop offset="55%" stop-color="#702bc5" />
+      <stop offset="100%" stop-color="#531a99" />
+    </linearGradient>
+    <linearGradient id="tillivo-bars" x1="4" y1="40" x2="44" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9e5cff" />
+      <stop offset="100%" stop-color="#702bc5" />
+    </linearGradient>
+  </defs>
+  <!-- Speed lines -->
+  <rect x="13" y="31" width="32" height="7" rx="3.5" fill="url(#tillivo-bars)" />
+  <rect x="5" y="43" width="34" height="7" rx="3.5" fill="url(#tillivo-bars)" />
+  <rect x="19" y="55" width="16" height="7" rx="3.5" fill="url(#tillivo-bars)" />
+  <!-- Commerce T with transparent shopping-bag cutout -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M38 10C34.5 10 31.3 12.1 29.9 15.3L24.5 28H54.5L36.2 71.2C35.4 73.1 36.8 75 38.8 75H73.5C80.4 75 85.8 69.2 84.8 62.4L81.4 48.2C80.9 46.1 79.1 44.7 77 44.7H75.2L79.6 32H94.2C100.3 32 105.8 28.4 108.3 22.8L113.8 11.4C114.2 10.6 113.6 10 112.7 10H38ZM72.2 38.5C68.6 38.5 65.5 41.1 64.8 44.7H61.5L52.6 67H71.2C73.9 67 76.1 65.1 76.6 62.4L79.5 44.7H76.2C76.2 41.1 74.6 38.5 72.2 38.5ZM72.2 41.7C70.4 41.7 68.9 43 68.5 44.7H75.4C75.2 43 73.9 41.7 72.2 41.7Z"
+    fill="url(#tillivo-grad)"
+  />
+</svg>

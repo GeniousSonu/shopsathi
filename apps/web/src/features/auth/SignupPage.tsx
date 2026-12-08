@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Check, Store } from 'lucide-react';
+import { Check, Eye, EyeOff, Store } from 'lucide-react';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
+import { TillivoLogo } from '../../components/TillivoLogo';
 import { useAuth } from './AuthContext';
 
 const signupSchema = z.object({
@@ -23,6 +24,7 @@ export function SignupPage() {
   const navigate = useNavigate();
   const { refreshSession } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const [recoveryData, setRecoveryData] = useState<{
     shopCode: string;
     codes: string[];
@@ -108,9 +110,12 @@ export function SignupPage() {
   return (
     <section className="mx-auto max-w-[560px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-4">
-        <div>
-          <h1 className="text-title text-ink">{t('auth.signupTitle')}</h1>
-          <p className="text-label text-ink-2">{t('auth.signupSubtitle')}</p>
+        <div className="flex items-center gap-3">
+          <TillivoLogo size={40} decorative />
+          <div>
+            <h1 className="text-title text-ink">{t('auth.signupTitle')}</h1>
+            <p className="text-label text-ink-2">{t('auth.signupSubtitle')}</p>
+          </div>
         </div>
 
         {serverError && (
@@ -158,6 +163,11 @@ export function SignupPage() {
               id="signup-username"
               type="text"
               autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="next"
+              required
               {...form.register('username')}
               className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
             />
@@ -170,13 +180,26 @@ export function SignupPage() {
             <label htmlFor="signup-password" className="block text-label text-ink mb-1">
               {t('auth.password')}
             </label>
-            <input
-              id="signup-password"
-              type="password"
-              autoComplete="new-password"
-              {...form.register('password')}
-              className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
-            />
+            <div className="relative">
+              <input
+                id="signup-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                enterKeyHint="done"
+                required
+                {...form.register('password')}
+                className="w-full h-12 rounded-md border border-border bg-surface pl-3 pr-12 text-body text-ink"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-ink-2"
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
+              </button>
+            </div>
             {form.formState.errors.password && (
               <p className="mt-1 text-caption text-danger">{t('auth.errors.passwordShort')}</p>
             )}

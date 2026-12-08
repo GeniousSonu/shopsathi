@@ -1,5 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="82" fill="#0f172a" />
-  <rect x="113" y="113" width="286" height="56" rx="4" fill="#ffffff" />
-  <rect x="226" y="167" width="61" height="232" rx="4" fill="#ffffff" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="t512" x1="56" y1="64" x2="456" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8c3eff" />
+      <stop offset="55%" stop-color="#702bc5" />
+      <stop offset="100%" stop-color="#531a99" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#ffffff" />
+  <g transform="translate(38, 92) scale(3.68)">
+    <rect x="13" y="31" width="32" height="7" rx="3.5" fill="url(#t512)" />
+    <rect x="5" y="43" width="34" height="7" rx="3.5" fill="url(#t512)" />
+    <rect x="19" y="55" width="16" height="7" rx="3.5" fill="url(#t512)" />
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M38 10C34.5 10 31.3 12.1 29.9 15.3L24.5 28H54.5L36.2 71.2C35.4 73.1 36.8 75 38.8 75H73.5C80.4 75 85.8 69.2 84.8 62.4L81.4 48.2C80.9 46.1 79.1 44.7 77 44.7H75.2L79.6 32H94.2C100.3 32 105.8 28.4 108.3 22.8L113.8 11.4C114.2 10.6 113.6 10 112.7 10H38ZM72.2 38.5C68.6 38.5 65.5 41.1 64.8 44.7H61.5L52.6 67H71.2C73.9 67 76.1 65.1 76.6 62.4L79.5 44.7H76.2C76.2 41.1 74.6 38.5 72.2 38.5ZM72.2 41.7C70.4 41.7 68.9 43 68.5 44.7H75.4C75.2 43 73.9 41.7 72.2 41.7Z"
+      fill="url(#t512)"
+    />
+  </g>
 </svg>

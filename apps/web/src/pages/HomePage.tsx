@@ -5,6 +5,7 @@ import { Download, Play, WifiOff } from 'lucide-react';
 import { demoRepo } from '../data/repos/demoRepo';
 import { useAuth } from '../features/auth/AuthContext';
 import { trackEvent } from '../lib/observability';
+import { TillivoLogo } from '../components/TillivoLogo';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -43,7 +44,10 @@ export function HomePage() {
   return (
     <section className="mx-auto max-w-[560px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-3">
-        <h1 className="text-title text-ink">{t('home.welcome')}</h1>
+        <div className="flex items-center gap-3">
+          <TillivoLogo size={44} decorative />
+          <h1 className="text-title text-ink">{t('home.welcome')}</h1>
+        </div>
         <p className="text-body text-ink-2">{t('home.subtitle')}</p>
         <p className="text-label text-ink-2">{t('home.pwaReady')}</p>
 

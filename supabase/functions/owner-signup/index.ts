@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { generateRecoveryCodes, sha256Hex } from '../_shared/crypto.ts';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '../_shared/rateLimit.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -8,6 +9,12 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`owner-signup:${ip}`, 10, 10 * 60_000);
+    if (!rl.allowed) {
+      return rateLimitResponse(rl.retryAfterSeconds);
+    }
+
     const { shopName, ownerName, username, password, language = 'en' } = await req.json();
 
     if (!shopName || !ownerName || !username || !password || String(password).length < 8) {

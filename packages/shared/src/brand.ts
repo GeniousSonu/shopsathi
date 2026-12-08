@@ -4,6 +4,9 @@ export const BRAND = Object.freeze({
   shortName: 'Tillivo',
   envPrefix: 'TILLIVO_',
   defaultPublicBaseUrl: 'https://tillivo.pages.dev',
+  primaryColor: '#702bc5',
+  primarySoftColor: '#f1e8fc',
+  themeColor: '#702bc5',
 } as const);
 
 /**

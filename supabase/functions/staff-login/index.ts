@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { hashSecret } from '../_shared/crypto.ts';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '../_shared/rateLimit.ts';
 
 const MAX_ATTEMPTS = 5;
 const LOCK_MINUTES = 10;
@@ -11,6 +12,12 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`staff-login:${ip}`, 20, 5 * 60_000);
+    if (!rl.allowed) {
+      return rateLimitResponse(rl.retryAfterSeconds);
+    }
+
     const { shopCode, username, pin } = await req.json();
     if (!shopCode || !username || !/^\d{6}$/.test(String(pin))) {
       return jsonResponse({ error: 'Shop code, username, and 6-digit PIN are required' }, 400);
