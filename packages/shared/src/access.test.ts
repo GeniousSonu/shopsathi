@@ -78,4 +78,3 @@ describe('subscription entitlement getAccessState', () => {
     ).toEqual({ state: 'read_only', daysLeft: 0, graceDaysLeft: 0 });
   });
 });
-

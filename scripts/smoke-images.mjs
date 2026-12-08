@@ -112,11 +112,12 @@ async function main() {
     throw new Error(`Public CDN fetch failed: ${pubRes.status}`);
   }
 
-  console.log(`smoke:images PASS in ${Date.now() - startedAt}ms (org=${signup.orgId}, image=${imageId})`);
+  console.log(
+    `smoke:images PASS in ${Date.now() - startedAt}ms (org=${signup.orgId}, image=${imageId})`,
+  );
 }
 
 main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
-

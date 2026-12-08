@@ -26,7 +26,9 @@ export interface ImageStore {
     mime: ImageMime;
   }): Promise<SignedUploadUrlsResponse>;
   uploadToSignedUrl(url: string, blob: Blob, mime: ImageMime): Promise<void>;
-  confirmUpload(imageId: string): Promise<{ status: string; bytes?: number; orgUsedBytes?: number }>;
+  confirmUpload(
+    imageId: string,
+  ): Promise<{ status: string; bytes?: number; orgUsedBytes?: number }>;
   getPublicUrl(path: string): string;
 }
 
@@ -137,4 +139,3 @@ export function hasExifMarker(bytes: Uint8Array): boolean {
   }
   return false;
 }
-

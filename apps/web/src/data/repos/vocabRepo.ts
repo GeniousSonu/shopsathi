@@ -69,7 +69,13 @@ export const vocabRepo = {
 
     await db.transaction('rw', [db.businessVocab, db.outbox], async () => {
       await db.businessVocab.put(row);
-      await enqueueOutbox(db, 'business_vocab', 'upsert', row.id, row as unknown as Record<string, unknown>);
+      await enqueueOutbox(
+        db,
+        'business_vocab',
+        'upsert',
+        row.id,
+        row as unknown as Record<string, unknown>,
+      );
     });
     return row;
   },

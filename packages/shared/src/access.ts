@@ -71,4 +71,3 @@ export function getAccessState(
 
   return { state: 'read_only', daysLeft: 0, graceDaysLeft: 0 };
 }
-

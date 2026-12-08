@@ -36,14 +36,22 @@ Deno.serve(async (req) => {
     const action = String(body.action ?? 'grant');
 
     if (action === 'list_shops') {
-      const [{ data: orgs }, { data: subs }, { data: businesses }, { data: profiles }, { data: bills }] =
-        await Promise.all([
-          admin.from('organizations').select('id, name, created_at, updated_at').order('created_at', { ascending: false }),
-          admin.from('subscriptions').select('*'),
-          admin.from('businesses').select('id, org_id'),
-          admin.from('profiles').select('org_id, username'),
-          admin.from('bills').select('business_id, created_at'),
-        ]);
+      const [
+        { data: orgs },
+        { data: subs },
+        { data: businesses },
+        { data: profiles },
+        { data: bills },
+      ] = await Promise.all([
+        admin
+          .from('organizations')
+          .select('id, name, created_at, updated_at')
+          .order('created_at', { ascending: false }),
+        admin.from('subscriptions').select('*'),
+        admin.from('businesses').select('id, org_id'),
+        admin.from('profiles').select('org_id, username'),
+        admin.from('bills').select('business_id, created_at'),
+      ]);
 
       const subByOrg = new Map((subs ?? []).map((s) => [s.org_id, s]));
       const bizByOrg = new Map<string, string[]>();
@@ -149,4 +157,3 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: err instanceof Error ? err.message : 'Unexpected error' }, 500);
   }
 });
-

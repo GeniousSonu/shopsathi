@@ -893,13 +893,13 @@ export function BillPage() {
                       size={40}
                     />
                     <div className="min-w-0">
-                    <p className="text-body font-medium text-ink truncate">{line.name}</p>
-                    <p className="text-caption text-ink-2">
-                      {[line.size, line.color, line.barcode].filter(Boolean).join(' · ')}
-                    </p>
-                    {outOfStock && (
-                      <p className="text-caption text-warning">{t('bill.lowStockWarning')}</p>
-                    )}
+                      <p className="text-body font-medium text-ink truncate">{line.name}</p>
+                      <p className="text-caption text-ink-2">
+                        {[line.size, line.color, line.barcode].filter(Boolean).join(' · ')}
+                      </p>
+                      {outOfStock && (
+                        <p className="text-caption text-warning">{t('bill.lowStockWarning')}</p>
+                      )}
                     </div>
                   </div>
                   <div className="text-right shrink-0">

@@ -94,4 +94,3 @@ test.describe('Product photos: live camera, offline saving, thumbnails, and 360p
     await expect(page.getByText(/uploading/i)).toHaveCount(0);
   });
 });
-

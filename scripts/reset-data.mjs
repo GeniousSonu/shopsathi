@@ -14,7 +14,10 @@ function loadEnvLocal() {
 
 loadEnvLocal();
 
-const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://lbjmacztqjsubvqxkont.supabase.co';
+const supabaseUrl =
+  process.env.SUPABASE_URL ||
+  process.env.VITE_SUPABASE_URL ||
+  'https://lbjmacztqjsubvqxkont.supabase.co';
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const projectRef = new URL(supabaseUrl).hostname.split('.')[0];
 
@@ -67,7 +70,9 @@ async function main() {
 
   console.log(`Target project: ${projectRef}`);
   console.log(`Current data_epoch: ${currentEpoch}`);
-  console.log(`Counts -> organizations: ${orgCount}, products: ${productCount}, bills: ${billCount}`);
+  console.log(
+    `Counts -> organizations: ${orgCount}, products: ${productCount}, bills: ${billCount}`,
+  );
 
   if (isDryRun) {
     console.log('\n[DRY RUN] No data was modified.');
@@ -109,11 +114,12 @@ async function main() {
     }),
   });
 
-  console.log(`Wiped organizations/shop data and bumped data_epoch -> ${nextEpoch} (reset_local=true).`);
+  console.log(
+    `Wiped organizations/shop data and bumped data_epoch -> ${nextEpoch} (reset_local=true).`,
+  );
 }
 
 main().catch((err) => {
   console.error(err instanceof Error ? err.message : err);
   process.exit(1);
 });
-

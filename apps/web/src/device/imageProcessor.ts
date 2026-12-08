@@ -1,8 +1,4 @@
-import {
-  IMAGE_MAX_INPUT_BYTES,
-  detectImageMagicBytes,
-  type ImageMime,
-} from '@tillivo/shared';
+import { IMAGE_MAX_INPUT_BYTES, detectImageMagicBytes, type ImageMime } from '@tillivo/shared';
 
 export interface ProcessedProductImage {
   mainBlob: Blob;
@@ -34,7 +30,9 @@ async function processFallbackMainThread(
 ): Promise<ProcessedProductImage> {
   const srcBlob = new Blob([buffer], { type: mime });
   const hashBuf = await crypto.subtle.digest('SHA-256', buffer);
-  const sha256 = Array.from(new Uint8Array(hashBuf), (b) => b.toString(16).padStart(2, '0')).join('');
+  const sha256 = Array.from(new Uint8Array(hashBuf), (b) => b.toString(16).padStart(2, '0')).join(
+    '',
+  );
   const outMime: ImageMime = mime === 'image/webp' ? 'image/webp' : 'image/jpeg';
   return {
     mainBlob: srcBlob,
@@ -54,7 +52,9 @@ async function runSingle(input: Blob): Promise<ProcessedProductImage> {
   }
 
   const buffer = await input.arrayBuffer();
-  const magicMime = detectImageMagicBytes(new Uint8Array(buffer, 0, Math.min(16, buffer.byteLength)));
+  const magicMime = detectImageMagicBytes(
+    new Uint8Array(buffer, 0, Math.min(16, buffer.byteLength)),
+  );
   if (!magicMime) {
     throw new Error('INVALID_IMAGE_FORMAT');
   }
@@ -122,4 +122,3 @@ export function processProductImage(input: Blob): Promise<ProcessedProductImage>
   queueTail = next.catch(() => undefined);
   return next;
 }
-

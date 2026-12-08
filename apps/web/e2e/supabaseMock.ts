@@ -255,8 +255,13 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
   });
 
   await context.route('**/rest/v1/rpc/sync_push', async (route: Route) => {
-    const body = (route.request().postDataJSON() as { batch?: Array<{ id: string; table: string }> }) ?? {};
-    const results = (body.batch ?? []).map((item) => ({ id: item.id, table: item.table, status: 'ok' }));
+    const body =
+      (route.request().postDataJSON() as { batch?: Array<{ id: string; table: string }> }) ?? {};
+    const results = (body.batch ?? []).map((item) => ({
+      id: item.id,
+      table: item.table,
+      status: 'ok',
+    }));
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -304,8 +309,12 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ status: 'ready', id: body.image_id, bytes: 8192, orgUsedBytes: 18432 }),
+      body: JSON.stringify({
+        status: 'ready',
+        id: body.image_id,
+        bytes: 8192,
+        orgUsedBytes: 18432,
+      }),
     });
   });
 }
-

@@ -329,7 +329,10 @@ export const authRepo = {
     });
 
     try {
-      localStorage.setItem(RECOVERY_PENDING_KEY, JSON.stringify({ shopCode, codes: recoveryCodes }));
+      localStorage.setItem(
+        RECOVERY_PENDING_KEY,
+        JSON.stringify({ shopCode, codes: recoveryCodes }),
+      );
     } catch {
       // ignore storage errors
     }
@@ -455,27 +458,38 @@ export const authRepo = {
       throw new AuthRepoError('auth.errors.missingShopData', 'ERR_PROFILE_MISSING');
     }
 
-    const [{ data: org, error: orgErr }, { data: membership, error: memErr }, { data: bizRows, error: bizErr }] =
-      await Promise.all([
-        supabase
-          .from('organizations')
-          .select('id, name, coin_rules, is_demo, demo_expires_at, created_at, updated_at')
-          .eq('id', profile.org_id)
-          .maybeSingle(),
-        supabase
-          .from('memberships')
-          .select('role, permissions, max_discount_percent, active, business_id')
-          .eq('user_id', userId)
-          .eq('org_id', profile.org_id)
-          .maybeSingle(),
-        supabase
-          .from('businesses')
-          .select('*')
-          .eq('org_id', profile.org_id)
-          .order('created_at', { ascending: true }),
-      ]);
+    const [
+      { data: org, error: orgErr },
+      { data: membership, error: memErr },
+      { data: bizRows, error: bizErr },
+    ] = await Promise.all([
+      supabase
+        .from('organizations')
+        .select('id, name, coin_rules, is_demo, demo_expires_at, created_at, updated_at')
+        .eq('id', profile.org_id)
+        .maybeSingle(),
+      supabase
+        .from('memberships')
+        .select('role, permissions, max_discount_percent, active, business_id')
+        .eq('user_id', userId)
+        .eq('org_id', profile.org_id)
+        .maybeSingle(),
+      supabase
+        .from('businesses')
+        .select('*')
+        .eq('org_id', profile.org_id)
+        .order('created_at', { ascending: true }),
+    ]);
 
-    if (orgErr || !org || memErr || !membership || !membership.active || bizErr || !bizRows?.length) {
+    if (
+      orgErr ||
+      !org ||
+      memErr ||
+      !membership ||
+      !membership.active ||
+      bizErr ||
+      !bizRows?.length
+    ) {
       throw new AuthRepoError('auth.errors.missingShopData', 'ERR_ORG_DATA_MISSING');
     }
 
@@ -831,35 +845,39 @@ export const authRepo = {
     const preloaded = getPreloadedCategories(input.businessType);
     const orgDb = getOrgDb(input.orgId);
 
-    await orgDb.transaction('rw', [orgDb.organizations, orgDb.businesses, orgDb.categories], async () => {
-      if (input.coinRules) {
-        await orgDb.organizations.update(input.orgId, {
-          coinRules: input.coinRules,
+    await orgDb.transaction(
+      'rw',
+      [orgDb.organizations, orgDb.businesses, orgDb.categories],
+      async () => {
+        if (input.coinRules) {
+          await orgDb.organizations.update(input.orgId, {
+            coinRules: input.coinRules,
+            updatedAt: now,
+          });
+        }
+        await orgDb.businesses.update(input.businessId, {
+          type: input.businessType,
+          upiId: input.upiId?.trim() || null,
           updatedAt: now,
         });
-      }
-      await orgDb.businesses.update(input.businessId, {
-        type: input.businessType,
-        upiId: input.upiId?.trim() || null,
-        updatedAt: now,
-      });
 
-      const existingCats = await orgDb.categories
-        .where('businessId')
-        .equals(input.businessId)
-        .count();
-      if (existingCats === 0) {
-        await orgDb.categories.bulkAdd(
-          preloaded.map((name) => ({
-            id: generateUuid(),
-            businessId: input.businessId,
-            name,
-            createdAt: now,
-            updatedAt: now,
-          })),
-        );
-      }
-    });
+        const existingCats = await orgDb.categories
+          .where('businessId')
+          .equals(input.businessId)
+          .count();
+        if (existingCats === 0) {
+          await orgDb.categories.bulkAdd(
+            preloaded.map((name) => ({
+              id: generateUuid(),
+              businessId: input.businessId,
+              name,
+              createdAt: now,
+              updatedAt: now,
+            })),
+          );
+        }
+      },
+    );
 
     await metaDb.sessions.update('current', {
       onboardingCompleted: true,
@@ -899,7 +917,10 @@ export const authRepo = {
   async logout(): Promise<void> {
     const session = await metaDb.sessions.get('current');
     if (session && navigator.onLine) {
-      const pending = await getOrgDb(session.orgId).outbox.where('status').equals('pending').count();
+      const pending = await getOrgDb(session.orgId)
+        .outbox.where('status')
+        .equals('pending')
+        .count();
       if (pending > 0) {
         await flushOutboxWithTimeout(session.orgId, 8000);
       }

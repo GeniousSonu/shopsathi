@@ -11,11 +11,7 @@ import {
 } from 'lucide-react';
 import type { DominantColorChip, OcrResult } from '@tillivo/shared';
 import { acquireCameraStream, releaseCameraStream } from '../../device/camera';
-import {
-  ocrEngine,
-  prepareLabelFrame,
-  type PreparedLabelFrame,
-} from '../../device/ocrClient';
+import { ocrEngine, prepareLabelFrame, type PreparedLabelFrame } from '../../device/ocrClient';
 import type { OcrQualityIssue } from '../../device/ocrQuality';
 
 export interface LabelScanOutput {
@@ -410,4 +406,3 @@ export function LiveLabelCameraModal({
     </div>
   );
 }
-

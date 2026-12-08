@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { assessImageQuality, invertRgbaPixels, shouldInvertForOcr } from './ocrQuality';
 
-function makeRgba(width: number, height: number, fill: [number, number, number]): Uint8ClampedArray {
+function makeRgba(
+  width: number,
+  height: number,
+  fill: [number, number, number],
+): Uint8ClampedArray {
   const buf = new Uint8ClampedArray(width * height * 4);
   for (let i = 0; i < width * height; i++) {
     buf[i * 4] = fill[0];
@@ -52,4 +56,3 @@ describe('ocrQuality', () => {
     expect(Array.from(inv)).toEqual([245, 235, 225, 255]);
   });
 });
-

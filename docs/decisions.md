@@ -47,6 +47,7 @@
 - **Simplified First-Run Flow:** Reduced sign-up to 3 fields (Shop name, Username, Password min 6) with immediate auto-login, 1-tap business-type onboarding, and a non-blocking dismissible recovery code banner on `/bill`.
 
 ## 2026-12-08: Silent Sync, Safe Logout, Demo Removal, Access Control & Data Wipe
+
 - **Silent Sync (`apps/web/src/data/sync/silentSync.ts`):** Removed all top-bar sync pills, manual Sync buttons, and pending badges from main screens. Sync runs automatically via Web Locks (`tillivo-sync-leader`), `BroadcastChannel('tillivo-auth-sync')`, `sync_push(jsonb)` + `sync_pull(jsonb, integer)` keyset RPCs on `sync_seq`, Realtime subscription + 30s polling fallback, and Background Sync. Only a calm offline line appears after >10s offline, and owner-only Settings > Data status (`/sync`) shows diagnostics + quarantine retries.
 - **Per-Org IndexedDB & Safe Logout (`apps/web/src/lib/db.ts`, `authRepo.ts`):** Split `tillivo_meta` (session, sync_meta, access cache) from `tillivo_org_<orgId>` so switching users/shops on one phone never leaks or corrupts data. Online logout auto-flushes outbox up to 8s; offline logout uses a gentle non-blocking confirm dialog and preserves local org data.
 - **Demo Mode Removed & Stage Badge (`packages/shared/src/brand.ts`):** Deleted `demoRepo`, `seed-demo`, `Try demo` button, and `m13.spec.ts`. Added `BRAND.appStage = 'beta'` shown in Settings > About.
@@ -54,16 +55,19 @@
 - **Safe Data Wipe (`platform_config`):** Added `data_epoch` + `reset_local` check during sync/boot and `pnpm admin:reset-data` (dry-run by default, requires `--confirm <project-ref>`) so stale devices discard old IndexedDB data instead of resurrecting wiped rows.
 
 ## 2026-12-08: Schema Source of Truth, Centralized RLS & Smart Quarantine
+
 - **Schema Source of Truth (`packages/shared/src/database.types.ts`, `generatedSchema.ts`, `syncMapper.ts`):** Added `pnpm db:types` and `pnpm audit:schema`. `silentSync` now transforms every outbox row with `toServerRow(table, row)` (camelCase -> snake_case, legacy `kind -> reason`, `imageDataUrl -> image_path`, strips local-only/extra keys). Dexie v5 upgrades legacy `stockMovements`, `outbox`, and `quarantine` `kind` fields to `reason`.
 - **Centralized RLS & `sync_push` / `sync_pull` v2 (`20261208000004` + `20261208000005`):** Rewrote all 15 synced table policies to use indexed `SECURITY DEFINER` helpers (`is_org_member`, `is_org_owner`, `has_business_access`, `has_permission`), added `sync_verify_parent_tenant` triggers, added `schema_version` handshake and `sync_drift_counters` for unknown keys, and added `sync_seq` to `devices`.
 - **Smart Quarantine:** `classifySyncError` keeps environment/schema (`42703`, `42P01`, `401`, `5xx`, timeouts) and owner/manager `42501` errors queued instead of quarantining, holds child rows when a parent fails, and auto-requeues quarantined rows once when `CLIENT_SCHEMA_VERSION` / app version changes.
 
 ## 2026-12-08: Product Photos (Supabase Storage behind `ImageStore`)
+
 - **Storage Provider:** Chose Supabase Storage (`product-images` bucket) behind `ImageStore` (`SupabaseImageStore`). No Cloudinary or third-party image CDN is used; all cropping/resizing/EXIF-stripping runs client-side in a Web Worker. Documented how to swap in Cloudflare R2 or Cloudinary later in `ARCHITECTURE.md` §9.
 - **Public-Read Bucket Trade-off:** `product-images` is public-read with unguessable `{org_id}/{business_id}/products/{image_id}.webp` UUID paths, zero listing policies, and zero client write policies (all uploads use short-lived signed URLs from `image_upload_url` + verification in `image_confirm`). This enables fast CDN and Workbox `CacheFirst` offline caching without signed-read churn.
 - **Cleanup Schedule:** `image_cleanup` Edge Function runs daily (invoked by the Cloudflare keep-alive Worker with `x-cleanup-secret`) to purge `orphaned` images (>7 days) and incomplete `pending`/`rejected` rows (>3 days) that are not referenced by any product or variant.
 
 ## 2026-12-08: On-Device Label Reader (`tesseract.js` + `parseLabel` + `business_vocab`)
+
 - **100% On-Device OCR:** Chose `tesseract.js@7.0.0` (Apache-2.0) + `tesseract.js-core@7.0.0` (Apache-2.0) + `@tesseract.js-data/eng@1.0.0` (MIT), with worker, all WASM core variants (`relaxedsimd-lstm`, `simd-lstm`, `lstm`, `simd`, base), and `eng.traineddata.gz` self-hosted under `/ocr/` and cached via Workbox `CacheFirst` (`tillivo-ocr-assets`). Zero images, OCR text, or parsed values ever leave the device.
 - **Benchmark Justification:** 60-fixture synthetic benchmark (`pnpm bench:ocr --limit 60 --assert-floors`) measured `brand: 100%`, `name: 100%`, `color: 95%`, `size: 98%`, `mrpPaise: 98%`, `barcode: 93%`, `p50: 113 ms`, `p95: 194 ms`, `peakRssMb: 242 MB`, `assetDownloadMb: 6.3 MB`.
 - **Non-Destructive UX & Learned Vocab:** Suggestions never auto-save and never overwrite user-typed fields. `business_vocab` syncs learned brand/model/category/color terms per business via `sync_push`/`sync_pull` with `can_edit_products` RLS, while local telemetry stores only aggregate, value-free counts.

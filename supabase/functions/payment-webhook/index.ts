@@ -19,4 +19,3 @@ Deno.serve(async (req) => {
     501,
   );
 });
-

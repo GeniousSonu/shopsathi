@@ -36,10 +36,12 @@ async function main() {
           .filter((c) => c !== 'sync_seq'),
       );
       for (const c of serverCols) {
-        if (!dbTypeCols.has(c)) errors.push(`${table}.${c} in generatedSchema missing from database.types.ts`);
+        if (!dbTypeCols.has(c))
+          errors.push(`${table}.${c} in generatedSchema missing from database.types.ts`);
       }
       for (const c of dbTypeCols) {
-        if (!serverCols.has(c)) errors.push(`${table}.${c} in database.types.ts missing from generatedSchema`);
+        if (!serverCols.has(c))
+          errors.push(`${table}.${c} in database.types.ts missing from generatedSchema`);
       }
     }
 
@@ -47,7 +49,9 @@ async function main() {
       if (localOnly.has(field)) continue;
       const mapped = mapClientFieldToServerColumn(table, field);
       if (!serverCols.has(mapped)) {
-        errors.push(`Dexie ${table}.${field} -> ${mapped} is not in server columns or LOCAL_ONLY_FIELDS`);
+        errors.push(
+          `Dexie ${table}.${field} -> ${mapped} is not in server columns or LOCAL_ONLY_FIELDS`,
+        );
       }
     }
   }
@@ -88,11 +92,12 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`SCHEMA_AUDIT_PASSED: ${SYNCED_TABLES.length} synced tables verified across Postgres, database.types.ts, generatedSchema, and Dexie.`);
+  console.log(
+    `SCHEMA_AUDIT_PASSED: ${SYNCED_TABLES.length} synced tables verified across Postgres, database.types.ts, generatedSchema, and Dexie.`,
+  );
 }
 
 main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
-

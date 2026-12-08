@@ -63,7 +63,10 @@ Deno.serve(async (req) => {
         subRow.status === 'expired' ||
         (subRow.ends_at && Date.now() > Date.parse(subRow.ends_at) + 7 * 86400_000);
       if (expired) {
-        return jsonResponse({ error: 'Plan ended. Contact support to activate.', code: 'plan_expired' }, 403);
+        return jsonResponse(
+          { error: 'Plan ended. Contact support to activate.', code: 'plan_expired' },
+          403,
+        );
       }
     }
 

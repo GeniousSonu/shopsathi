@@ -238,7 +238,9 @@ export function SettingsPage() {
         >
           <div>
             <p className="text-body font-medium text-ink">Data status</p>
-            <p className="text-caption text-ink-2">Last upload time, waiting items, and diagnostics</p>
+            <p className="text-caption text-ink-2">
+              Last upload time, waiting items, and diagnostics
+            </p>
           </div>
           <ChevronRight className="h-4 w-4 text-ink-3" aria-hidden="true" />
         </Link>

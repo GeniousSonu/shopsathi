@@ -52,11 +52,7 @@ export function assessImageQuality(
     for (let x = 1; x < width - 1; x += 2) {
       const idx = row + x;
       const lap =
-        4 * luma[idx]! -
-        luma[idx - 1]! -
-        luma[idx + 1]! -
-        luma[idx - width]! -
-        luma[idx + width]!;
+        4 * luma[idx]! - luma[idx - 1]! - luma[idx + 1]! - luma[idx - width]! - luma[idx + width]!;
       lapSum += lap;
       lapSqSum += lap * lap;
       lapCount++;
@@ -97,4 +93,3 @@ export function invertRgbaPixels(data: Uint8ClampedArray): Uint8ClampedArray {
   }
   return out;
 }
-

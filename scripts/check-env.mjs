@@ -40,4 +40,3 @@ if (unique.size > 1) {
 }
 
 console.log(`CHECK_ENV_PASSED: All configured targets use project ref "${refs[0].ref}"`);
-

@@ -111,10 +111,7 @@ export function levenshteinDistance(a: string, b: string): number {
     dp[0] = i;
     for (let j = 1; j <= n; j++) {
       const tmp = dp[j]!;
-      dp[j] =
-        a[i - 1] === b[j - 1]
-          ? prev
-          : 1 + Math.min(prev, dp[j]!, dp[j - 1]!);
+      dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j]!, dp[j - 1]!);
       prev = tmp;
     }
   }
@@ -173,7 +170,9 @@ function parseMrps(lines: OcrLine[]): LabelSuggestion[] {
     if (!hasMrpKey) continue;
     // Strip dates like 12/2025 or 08-12-2026
     const withoutDates = clean.replace(/\b\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?\b/g, ' ');
-    const matches = [...withoutDates.matchAll(/(?:MRP\s*(?:Rs|₹)?|Rs|₹)\s*[:\-.,]?\s*([0-9OlISsBb,.]{2,10})/gi)];
+    const matches = [
+      ...withoutDates.matchAll(/(?:MRP\s*(?:Rs|₹)?|Rs|₹)\s*[:\-.,]?\s*([0-9OlISsBb,.]{2,10})/gi),
+    ];
     for (const m of matches) {
       let rawNum = normalizeNumericToken(m[1]!).replace(/,/g, '');
       // Handle OCR dropping decimal before trailing '00' like '599 00' or '59900' on 5-6 digit MRP
@@ -225,7 +224,9 @@ function parseSizes(lines: OcrLine[], businessType: BusinessType): LabelSuggesti
   for (const line of lines) {
     // Shoe & general size patterns: UK 8, UK-8, EUR 42, US 9, Size: 9, 8.5, 10C
     const sysMatches = [
-      ...line.text.matchAll(/\b(UK|IND|EUR|EU|US)\s*[:\-/]?\s*([0-9OlIS]{1,2}(?:\.[05])?[CK]?)\b/gi),
+      ...line.text.matchAll(
+        /\b(UK|IND|EUR|EU|US)\s*[:\-/]?\s*([0-9OlIS]{1,2}(?:\.[05])?[CK]?)\b/gi,
+      ),
     ];
     for (const m of sysMatches) {
       const sysRaw = m[1]!.toUpperCase();
@@ -303,8 +304,13 @@ function parseColors(lines: OcrLine[]): LabelSuggestion[] {
     const kwMatch = line.text.match(/(?:COLOUR|COLOR|COLR|COL|रंग|রং|ରଙ୍ଗ)\s*[:-]?\s*([^\n,|]+)/i);
     if (kwMatch) {
       const rawChunk = kwMatch[1]!.trim();
-      const parts = rawChunk.split(/[/\-+&]/).map((p) => p.trim()).filter(Boolean);
-      const matched = parts.map(matchColorAlias).filter((x): x is { name: string; hex: string } => Boolean(x));
+      const parts = rawChunk
+        .split(/[/\-+&]/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const matched = parts
+        .map(matchColorAlias)
+        .filter((x): x is { name: string; hex: string } => Boolean(x));
       if (matched.length > 0) {
         const combined = matched.map((m) => m.name).join('/');
         if (!seen.has(combined)) {
@@ -447,13 +453,14 @@ function parseArticleAndName(
       if (/^(MRP|Rs|₹|SIZE|UK|EU|US|COLOUR|COLOR|\d{8,13}$)/i.test(t)) return false;
       return true;
     })
-    .sort((a, b) => (b.bbox.y1 - b.bbox.y0) - (a.bbox.y1 - a.bbox.y0));
+    .sort((a, b) => b.bbox.y1 - b.bbox.y0 - (a.bbox.y1 - a.bbox.y0));
 
   for (const cl of candidateLines.slice(0, 2)) {
     const clean = cl.text.trim();
-    const val = brandStr && !clean.toLowerCase().includes(brandStr.toLowerCase())
-      ? `${brandStr} ${clean}`
-      : clean;
+    const val =
+      brandStr && !clean.toLowerCase().includes(brandStr.toLowerCase())
+        ? `${brandStr} ${clean}`
+        : clean;
     if (!names.some((n) => n.value === val)) {
       names.push({
         field: 'name',
@@ -479,7 +486,8 @@ function parseCategories(
   for (const cat of categories) {
     const catLower = cat.name.toLowerCase();
     for (const [key, keywords] of Object.entries(dictionaries.categories)) {
-      const catMatchesKey = catLower.includes(key) || keywords.some((kw) => catLower.includes(kw.toLowerCase()));
+      const catMatchesKey =
+        catLower.includes(key) || keywords.some((kw) => catLower.includes(kw.toLowerCase()));
       if (!catMatchesKey) continue;
       const textHit = keywords.find((kw) => fullText.includes(kw.toLowerCase()));
       if (textHit) {
@@ -546,7 +554,9 @@ export function parseLabel(ocr: OcrResult, options: ParseLabelOptions): ParsedLa
   const alternatives: Partial<Record<LabelFieldName, LabelSuggestion[]>> = {};
   const allSuggestions: LabelSuggestion[] = [];
 
-  for (const [field, list] of Object.entries(grouped) as Array<[LabelFieldName, LabelSuggestion[]]>) {
+  for (const [field, list] of Object.entries(grouped) as Array<
+    [LabelFieldName, LabelSuggestion[]]
+  >) {
     if (list.length === 0) continue;
     allSuggestions.push(...list);
     const best = list[0]!;

@@ -9,9 +9,7 @@ test.use({
   },
 });
 
-async function createLabelPngBuffer(
-  page: import('@playwright/test').Page,
-): Promise<Buffer> {
+async function createLabelPngBuffer(page: import('@playwright/test').Page): Promise<Buffer> {
   const dataUrl = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 800;
@@ -66,7 +64,12 @@ test.describe('Label Reader: on-device OCR, privacy, same-model-new-size, offlin
     const leakedPayloads: string[] = [];
     page.on('request', (req) => {
       const url = req.url();
-      if (!url.startsWith('http://localhost') && !url.startsWith('http://127.0.0.1') && !url.startsWith('data:') && !url.startsWith('blob:')) {
+      if (
+        !url.startsWith('http://localhost') &&
+        !url.startsWith('http://127.0.0.1') &&
+        !url.startsWith('data:') &&
+        !url.startsWith('blob:')
+      ) {
         externalRequests.push(url);
       }
       const body = req.postData() ?? '';
@@ -80,7 +83,9 @@ test.describe('Label Reader: on-device OCR, privacy, same-model-new-size, offlin
     await page.locator('[data-testid="label-gallery-input"]').setInputFiles(labelPath);
 
     // Wait for modal to close after on-device OCR completes
-    await expect(page.getByRole('dialog', { name: 'Scan label' })).toHaveCount(0, { timeout: 15000 });
+    await expect(page.getByRole('dialog', { name: 'Scan label' })).toHaveCount(0, {
+      timeout: 15000,
+    });
 
     expect(externalRequests).toEqual([]);
     expect(leakedPayloads).toEqual([]);
@@ -101,7 +106,9 @@ test.describe('Label Reader: on-device OCR, privacy, same-model-new-size, offlin
     await page.getByLabel('Product name').fill('My Custom Name');
     await page.getByRole('button', { name: 'Scan label' }).click();
     await page.locator('[data-testid="label-gallery-input"]').setInputFiles(labelPath);
-    await expect(page.getByRole('dialog', { name: 'Scan label' })).toHaveCount(0, { timeout: 15000 });
+    await expect(page.getByRole('dialog', { name: 'Scan label' })).toHaveCount(0, {
+      timeout: 15000,
+    });
     await expect(page.getByLabel('Product name')).toHaveValue('My Custom Name');
     await expect(page.getByLabel('Brand')).toHaveValue('Bata');
 
@@ -159,4 +166,3 @@ test.describe('Label Reader: on-device OCR, privacy, same-model-new-size, offlin
     ).toBeVisible({ timeout: 10000 });
   });
 });
-

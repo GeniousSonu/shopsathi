@@ -68,9 +68,11 @@ Deno.serve(async (req) => {
     const allowed = (memberships ?? []).some(
       (m) =>
         (m.business_id === null || m.business_id === img.business_id) &&
-        (m.role === 'owner' || Boolean((m.permissions as Record<string, unknown>)?.can_edit_products)),
+        (m.role === 'owner' ||
+          Boolean((m.permissions as Record<string, unknown>)?.can_edit_products)),
     );
-    if (!allowed) return jsonResponse({ error: 'Permission denied', code: 'PERMISSION_DENIED' }, 403);
+    if (!allowed)
+      return jsonResponse({ error: 'Permission denied', code: 'PERMISSION_DENIED' }, 403);
 
     if (img.status === 'ready') {
       return jsonResponse({ status: 'ready', id: img.id });
@@ -125,7 +127,12 @@ Deno.serve(async (req) => {
       updated_at: new Date().toISOString(),
     });
 
-    return jsonResponse({ status: 'ready', id: img.id, bytes: totalBytes, orgUsedBytes: nextBytes });
+    return jsonResponse({
+      status: 'ready',
+      id: img.id,
+      bytes: totalBytes,
+      orgUsedBytes: nextBytes,
+    });
   } catch (err) {
     return jsonResponse(
       { error: err instanceof Error ? err.message : 'Unexpected error', code: 'SERVER_ERROR' },
@@ -133,4 +140,3 @@ Deno.serve(async (req) => {
     );
   }
 });
-

@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, ShieldCheck } from 'lucide-react';
-import {
-  dismissPendingRecoveryBanner,
-  getPendingRecoveryBanner,
-} from '../../data/repos/authRepo';
+import { dismissPendingRecoveryBanner, getPendingRecoveryBanner } from '../../data/repos/authRepo';
 
 export function RecoveryBannerCard() {
   const { t } = useTranslation();
@@ -61,4 +58,3 @@ export function RecoveryBannerCard() {
     </div>
   );
 }
-

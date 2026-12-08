@@ -90,7 +90,12 @@ export function AppShell() {
     { to: '/bill', label: t('nav.bill'), icon: ReceiptText, show: true },
     { to: '/items', label: t('nav.items'), icon: Package, show: true },
     { to: '/customers', label: t('nav.customers'), icon: Users, show: true },
-    { to: '/reports', label: t('reports.title', { defaultValue: 'Reports' }), icon: BarChart3, show: true },
+    {
+      to: '/reports',
+      label: t('reports.title', { defaultValue: 'Reports' }),
+      icon: BarChart3,
+      show: true,
+    },
     {
       to: '/more',
       label: t('nav.more'),
@@ -144,7 +149,11 @@ export function AppShell() {
             role="status"
             className="border-b border-accent-border bg-accent-soft px-4 py-2 text-center text-caption font-medium text-accent flex items-center justify-center gap-3"
           >
-            <span>{t('reset.appResetNotice', { defaultValue: 'The app was reset. Please log in again.' })}</span>
+            <span>
+              {t('reset.appResetNotice', {
+                defaultValue: 'The app was reset. Please log in again.',
+              })}
+            </span>
             <button
               type="button"
               onClick={() => setResetNotice(false)}
@@ -190,9 +199,7 @@ export function AppShell() {
               aria-label={t('more.businesses')}
               value={session?.activeBusinessId ?? ''}
               onChange={(e) => {
-                void businessRepo
-                  .switchActiveBusiness(e.target.value)
-                  .then(() => refreshSession());
+                void businessRepo.switchActiveBusiness(e.target.value).then(() => refreshSession());
               }}
               className="w-full h-10 rounded-md border border-border bg-surface-2 px-2.5 text-label font-medium text-ink cursor-pointer"
             >
@@ -316,7 +323,11 @@ export function AppShell() {
         <header className="md:hidden sticky top-0 z-10 h-14 border-b border-border bg-surface px-4 flex items-center">
           <div className="flex w-full items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Link to="/bill" className="inline-flex items-center shrink-0" aria-label={BRAND.name}>
+              <Link
+                to="/bill"
+                className="inline-flex items-center shrink-0"
+                aria-label={BRAND.name}
+              >
                 <TillivoLogo size={26} decorative />
               </Link>
               {isOwner && orgBusinesses.length > 1 ? (
@@ -406,7 +417,11 @@ export function AppShell() {
                           isActive ? 'bg-accent-soft text-accent' : ''
                         }`}
                       >
-                        <Icon className="h-5 w-5" strokeWidth={isActive ? 2 : 1.75} aria-hidden="true" />
+                        <Icon
+                          className="h-5 w-5"
+                          strokeWidth={isActive ? 2 : 1.75}
+                          aria-hidden="true"
+                        />
                       </span>
                       <span className="truncate max-w-full px-1">{item.label}</span>
                     </>

@@ -29,3 +29,8 @@ apps/web/public/ocr/*.wasm.js
 apps/web/public/ocr/worker.min.js
 apps/web/public/ocr/lang/
 fixtures/labels-synth/
+
+# QA large media/traces (keep small compressed screenshots only)
+docs/QA/evidence/*.webm
+docs/QA/evidence/*.zip
+docs/QA/evidence/traces/

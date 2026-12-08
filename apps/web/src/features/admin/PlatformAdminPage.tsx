@@ -154,4 +154,3 @@ export function PlatformAdminPage() {
     </section>
   );
 }
-

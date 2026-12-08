@@ -40,7 +40,10 @@ Deno.serve(async (req) => {
       thumb_bytes > MAX_THUMB_BYTES ||
       (mime !== 'image/webp' && mime !== 'image/jpeg')
     ) {
-      return jsonResponse({ error: 'Invalid image upload parameters', code: 'INVALID_IMAGE_PARAMS' }, 400);
+      return jsonResponse(
+        { error: 'Invalid image upload parameters', code: 'INVALID_IMAGE_PARAMS' },
+        400,
+      );
     }
 
     const admin = createClient(supabaseUrl, serviceKey, {
@@ -65,7 +68,8 @@ Deno.serve(async (req) => {
     const allowed = (memberships ?? []).some(
       (m) =>
         (m.business_id === null || m.business_id === business_id) &&
-        (m.role === 'owner' || Boolean((m.permissions as Record<string, unknown>)?.can_edit_products)),
+        (m.role === 'owner' ||
+          Boolean((m.permissions as Record<string, unknown>)?.can_edit_products)),
     );
     if (!allowed) {
       return jsonResponse({ error: 'Permission denied', code: 'PERMISSION_DENIED' }, 403);
@@ -139,4 +143,3 @@ Deno.serve(async (req) => {
     );
   }
 });
-

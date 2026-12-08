@@ -181,6 +181,7 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
 - `pnpm -r test`: passed (`packages/shared` 37, `apps/wa-gateway` 3, `apps/web` 16)
 
 ## 2026-12-08: Silent Sync, Safe Logout, Demo Removal, Access Control & Safe Reset
+
 - **Demo Mode Removal:** Deleted `demoRepo.ts`, `demoRepo.test.ts`, `m13.spec.ts`, `supabase/functions/seed-demo/`, and `Try demo` button on `HomePage`. Added `BRAND.appStage = 'beta'` badge in Settings > About.
 - **Database & Edge Functions:** Applied `20261208000002_sync_seq_access_wipe.sql` and `20261208000003_fix_sync_push_products_variants.sql` (`sync_seq`, `sync_push`, `sync_pull`, `platform_config`, `platform_admins`, `subscriptions`, `sync_can_write_org`). Redeployed `owner-signup` (v5) and `staff-create` (v3); deployed `grant-access` (v1) and `payment-webhook` (v1, 501 stub).
 - **Frontend & CLI:** Implemented per-org Dexie DB (`tillivo_org_<orgId>` + `tillivo_meta`), `silentSync.ts`, clean top bar + >10s calm offline line, safe auto-flush logout / gentle offline confirm, `read_only` enforcement on `BillPage` and `ProductFormPage`, `/platform` admin page, `pnpm admin:*`, `pnpm admin:reset-data`, and `pnpm smoke:sync`.
@@ -196,6 +197,7 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
   - Live `pnpm smoke:sync`: PASS in 3926ms against `lbjmacztqjsubvqxkont`
 
 ## 2026-12-08: Sync Rejection Root-Cause Reproduction (`supabase/tests/repro_sync_errors.mjs`)
+
 - **Baseline quality gate:** `check:i18n` (409/409), `check:brand` (216 files), `check:env` (`lbjmacztqjsubvqxkont`), `eslint`, `typecheck`, `pnpm test` (41+3+17 passed). `pnpm test:rls` failed on local Postgres (port 54329) due to missing `anon` role in test shim.
 - **Root Cause 1 (`products` & `variants` RLS violation):** Client repos (`catalogRepo.ts`, etc.) enqueue `camelCase` Dexie objects (`businessId`, `productId`, `mrpPaise`, `pricePaise`, etc.) into `db.outbox`, and `silentSync.ts` sent `item.payload` raw to `public.sync_push` without converting to `snake_case` server columns. In `sync_push`, `(v_payload->>'business_id')::uuid` evaluated to `NULL`, so `WITH CHECK (can_biz_permission(business_id, 'can_edit_products'))` ran with `NULL` before `NOT NULL` constraints and failed with `42501: new row violates row-level security policy for table "products"` / `"variants"`.
 - **Root Cause 2 (`stock_movements`: column `"kind"` does not exist):** `sync_push` in `20261208000002_sync_seq_access_wipe.sql` & `20261208000003_fix_sync_push_products_variants.sql` inserted `(kind, ref_type)` into `public.stock_movements`, whereas the real table columns (per `20261207000002_m2_full_schema.sql` and `PRD.md` §7) are `(reason, ref_id, note, created_by, device_id)`.

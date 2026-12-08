@@ -63,4 +63,3 @@ describe('imageRepo offline storage, dedup, and eviction', () => {
     expect(after?.thumbBlob).toBeTruthy();
   });
 });
-

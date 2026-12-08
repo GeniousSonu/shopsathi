@@ -53,4 +53,3 @@ describe('auth normalization and error mapping', () => {
     });
   });
 });
-

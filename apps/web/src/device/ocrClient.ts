@@ -165,14 +165,8 @@ export interface PreparedLabelFrame {
 export async function prepareLabelFrame(
   source: HTMLCanvasElement | HTMLVideoElement | ImageBitmap,
 ): Promise<PreparedLabelFrame> {
-  const srcW =
-    source instanceof HTMLVideoElement
-      ? source.videoWidth
-      : source.width;
-  const srcH =
-    source instanceof HTMLVideoElement
-      ? source.videoHeight
-      : source.height;
+  const srcW = source instanceof HTMLVideoElement ? source.videoWidth : source.width;
+  const srcH = source instanceof HTMLVideoElement ? source.videoHeight : source.height;
 
   const scale = srcW > MAX_OCR_WIDTH ? MAX_OCR_WIDTH / srcW : 1;
   const w = Math.max(16, Math.round(srcW * scale));

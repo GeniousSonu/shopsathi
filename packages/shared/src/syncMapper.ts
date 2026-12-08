@@ -98,7 +98,16 @@ export const DEXIE_FIELDS_BY_TABLE: Record<SyncedTableName, readonly string[]> =
     'updatedAt',
   ],
   categories: ['id', 'businessId', 'name', 'createdAt', 'updatedAt'],
-  business_vocab: ['id', 'orgId', 'businessId', 'kind', 'value', 'usesCount', 'createdAt', 'updatedAt'],
+  business_vocab: [
+    'id',
+    'orgId',
+    'businessId',
+    'kind',
+    'value',
+    'usesCount',
+    'createdAt',
+    'updatedAt',
+  ],
   devices: ['id', 'businessId', 'name', 'code', 'lastSequence', 'createdAt', 'updatedAt'],
   product_images: [
     'id',
@@ -198,7 +207,16 @@ export const DEXIE_FIELDS_BY_TABLE: Record<SyncedTableName, readonly string[]> =
     'createdAt',
     'updatedAt',
   ],
-  payments: ['id', 'billId', 'businessId', 'method', 'amountPaise', 'reference', 'createdAt', 'updatedAt'],
+  payments: [
+    'id',
+    'billId',
+    'businessId',
+    'method',
+    'amountPaise',
+    'reference',
+    'createdAt',
+    'updatedAt',
+  ],
   stock_movements: [
     'id',
     'businessId',
@@ -321,9 +339,7 @@ export function toServerRow(
   for (const [rawKey, rawVal] of Object.entries(row)) {
     if (localOnly.has(rawKey)) continue;
     if (rawKey === 'sync_seq' || rawKey === 'syncSeq') continue;
-    const col = allowedCols.has(rawKey)
-      ? rawKey
-      : mapClientFieldToServerColumn(table, rawKey);
+    const col = allowedCols.has(rawKey) ? rawKey : mapClientFieldToServerColumn(table, rawKey);
     if (!allowedCols.has(col)) continue;
     if (rawVal === undefined) continue;
     // Prefer canonical key over legacy alias if both exist
@@ -366,4 +382,3 @@ export function fromServerRow(
 export function isSyncedTableName(value: string): value is SyncedTableName {
   return (SYNCED_TABLES as readonly string[]).includes(value);
 }
-

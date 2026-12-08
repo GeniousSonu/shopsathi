@@ -14,7 +14,10 @@ function loadEnvLocal() {
 
 loadEnvLocal();
 
-const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://lbjmacztqjsubvqxkont.supabase.co';
+const supabaseUrl =
+  process.env.SUPABASE_URL ||
+  process.env.VITE_SUPABASE_URL ||
+  'https://lbjmacztqjsubvqxkont.supabase.co';
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 if (!serviceKey) {
@@ -82,7 +85,9 @@ async function cmdMakeAdmin(target) {
   let userId = target;
   if (!/^[0-9a-f-]{36}$/i.test(target)) {
     const clean = target.trim().toLowerCase();
-    const prof = await rest(`profiles?username=eq.${encodeURIComponent(clean)}&select=user_id&limit=1`);
+    const prof = await rest(
+      `profiles?username=eq.${encodeURIComponent(clean)}&select=user_id&limit=1`,
+    );
     if (!prof?.length) throw new Error(`No user found for username "${clean}"`);
     userId = prof[0].user_id;
   }
@@ -135,11 +140,12 @@ try {
   else if (cmd === 'grant') await cmdGrant(arg);
   else if (cmd === 'suspend') await cmdSuspend(arg);
   else {
-    console.error('Commands: list | make-admin <username|userId> | grant <orgId|shopCode> | suspend <orgId|shopCode>');
+    console.error(
+      'Commands: list | make-admin <username|userId> | grant <orgId|shopCode> | suspend <orgId|shopCode>',
+    );
     process.exit(1);
   }
 } catch (err) {
   console.error(err instanceof Error ? err.message : err);
   process.exit(1);
 }
-

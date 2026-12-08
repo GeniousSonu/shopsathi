@@ -3,11 +3,13 @@
 This document outlines how to wire a payment gateway (Razorpay, PhonePe, or Cashfree) into Tillivo's existing `subscriptions` and access-control foundation without changing the client entitlement model (`getAccessState`).
 
 ## Current Foundation (Already Built)
+
 - **`subscriptions` table:** Stores `org_id`, `plan` (`trial` | `paid` | `lifetime` | `custom`), `status` (`trial` | `active` | `grace` | `expired` | `suspended`), `starts_at`, `ends_at`, `source`, and `payment_ref`.
 - **`getAccessState()` (`packages/shared/src/access.ts`):** Pure entitlement evaluator returning `'active' | 'grace' | 'read_only'`.
 - **`payment-webhook` Edge Function (`supabase/functions/payment-webhook/index.ts`):** Currently returns `501 Not Implemented` as a placeholder endpoint.
 
 ## Integration Steps (When Ready)
+
 1. **Checkout Session Creation:**
    - Add a `create-checkout` Edge Function authenticated with the owner's JWT.
    - Create an order/payment link with the gateway for the chosen plan (e.g. 1-year or lifetime) including `metadata: { org_id }`.
@@ -20,4 +22,3 @@ This document outlines how to wire a payment gateway (Razorpay, PhonePe, or Cash
 4. **Constraints:**
    - Never embed gateway secret keys in `apps/web`.
    - Never trust client-side payment callbacks without server-side webhook verification.
-

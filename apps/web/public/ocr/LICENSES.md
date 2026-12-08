@@ -5,4 +5,3 @@
 - `@tesseract.js-data/eng` (`eng.traineddata.gz`): MIT
 
 All assets are served from `/ocr/` on the same origin (zero runtime CDN requests).
-

@@ -46,4 +46,3 @@ export const SyncStockMovementSchema = z.object({
   created_at: z.string(),
   updated_at: z.string(),
 });
-

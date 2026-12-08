@@ -31,10 +31,15 @@ async function main() {
     `);
 
     const migrationsDir = path.resolve(process.cwd(), 'supabase/migrations');
-    for (const file of fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort()) {
+    for (const file of fs
+      .readdirSync(migrationsDir)
+      .filter((f) => f.endsWith('.sql'))
+      .sort()) {
       await client.query(fs.readFileSync(path.join(migrationsDir, file), 'utf8'));
     }
-    await client.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;`);
+    await client.query(
+      `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;`,
+    );
 
     const ownerId = '11111111-1111-4111-8111-111111111111';
     const managerId = '22222222-2222-4222-8222-222222222222';
@@ -42,10 +47,21 @@ async function main() {
     const orgId = 'aaaa1111-1111-4111-8111-111111111111';
     const bizId = 'aaaa2222-1111-4111-8111-111111111111';
 
-    await client.query(`INSERT INTO auth.users (id, email) VALUES ($1,'o@t'),($2,'m@t'),($3,'c@t') ON CONFLICT (id) DO NOTHING`, [ownerId, managerId, cashierId]);
-    await client.query(`INSERT INTO public.organizations (id, name) VALUES ($1,'Contract Shop')`, [orgId]);
-    await client.query(`INSERT INTO public.businesses (id, org_id, name, type, code) VALUES ($1,$2,'Main','shoe','CON1')`, [bizId, orgId]);
-    await client.query(`INSERT INTO public.profiles (user_id, org_id, display_name, username) VALUES ($1,$4,'Owner','owner'),($2,$4,'Mgr','mgr'),($3,$4,'Cash','cash')`, [ownerId, managerId, cashierId, orgId]);
+    await client.query(
+      `INSERT INTO auth.users (id, email) VALUES ($1,'o@t'),($2,'m@t'),($3,'c@t') ON CONFLICT (id) DO NOTHING`,
+      [ownerId, managerId, cashierId],
+    );
+    await client.query(`INSERT INTO public.organizations (id, name) VALUES ($1,'Contract Shop')`, [
+      orgId,
+    ]);
+    await client.query(
+      `INSERT INTO public.businesses (id, org_id, name, type, code) VALUES ($1,$2,'Main','shoe','CON1')`,
+      [bizId, orgId],
+    );
+    await client.query(
+      `INSERT INTO public.profiles (user_id, org_id, display_name, username) VALUES ($1,$4,'Owner','owner'),($2,$4,'Mgr','mgr'),($3,$4,'Cash','cash')`,
+      [ownerId, managerId, cashierId, orgId],
+    );
     await client.query(
       `INSERT INTO public.memberships (user_id, org_id, business_id, role, permissions) VALUES
         ($1, $4, NULL, 'owner', '{}'::jsonb),
@@ -75,28 +91,266 @@ async function main() {
     const riId = 'b8000001-0000-4000-8000-000000000001';
 
     const ownerRows = [
-      ['categories', catId, { id: catId, businessId: bizId, name: 'Sandals', createdAt: now, updatedAt: now }],
-      ['devices', devId, { id: devId, businessId: bizId, name: 'Phone1', code: 'P1', lastSequence: 1, createdAt: now, updatedAt: now }],
-      ['product_images', imgId, { id: imgId, orgId, businessId: bizId, productId: null, variantId: null, path: `${orgId}/${bizId}/products/${imgId}.webp`, thumbPath: `${orgId}/${bizId}/products/${imgId}_t.webp`, bytes: 20480, width: 800, height: 800, mime: 'image/webp', sha256: 'abc123', createdBy: ownerId, createdAt: now, updatedAt: now, status: 'pending' }],
-      ['business_vocab', 'b9000001-0000-4000-8000-000000000001', { id: 'b9000001-0000-4000-8000-000000000001', orgId, businessId: bizId, kind: 'brand', value: 'Sparx', usesCount: 2, createdAt: now, updatedAt: now }],
-      ['products', prodId, { id: prodId, businessId: bizId, categoryId: catId, name: 'Bata Sandal', brand: 'Bata', imageDataUrl: null, imageId: imgId, quickSell: true, active: true, createdAt: now, updatedAt: now }],
-      ...varIds.map((vid, idx) => ['variants', vid, { id: vid, productId: prodId, businessId: bizId, sku: '', barcode: `SS100${idx}`, attributes: { size: String(7 + idx) }, mrpPaise: 59900, pricePaise: 49900, minPricePaise: 40000, costPaise: 30000, reorderLevel: 5, imageId: idx === 1 ? imgId : null, active: true, createdAt: now, updatedAt: now }]),
-      ['stock_movements', smOpenId, { id: smOpenId, businessId: bizId, variantId: varIds[0], qtyDelta: 10, kind: 'opening', refId: null, note: 'Open', createdBy: ownerId, deviceId: devId, createdAt: now, updatedAt: now }],
-      ['customers', custId, { id: custId, orgId, phone: '+919876543210', name: 'Raju', whatsappOk: true, consentAt: now, notes: '', anonymizedAt: null, createdAt: now, updatedAt: now }],
-      ['bills', billId, { id: billId, businessId: bizId, billNo: 'CON1-001', deviceId: devId, customerId: custId, subtotalPaise: 49900, itemDiscountPaise: 0, billDiscountPaise: 0, coinRedeemed: 0, coinDiscountPaise: 0, roundOffPaise: 0, totalPaise: 49900, status: 'completed', approvedBy: null, publicToken: 'pubtok1', createdBy: ownerId, createdAt: now, updatedAt: now }],
-      ['bill_items', biId, { id: biId, billId, businessId: bizId, variantId: varIds[0], nameSnapshot: 'Bata Sandal', barcodeSnapshot: 'SS1000', attributesSnapshot: { size: '7' }, qty: 1, mrpPaise: 59900, unitPricePaise: 49900, discountPaise: 0, lineTotalPaise: 49900, costSnapshotPaise: 30000, createdAt: now, updatedAt: now }],
-      ['payments', payId, { id: payId, billId, businessId: bizId, method: 'cash', amountPaise: 49900, reference: '', createdAt: now, updatedAt: now }],
-      ['coin_ledger', coinId, { id: coinId, orgId, customerId: custId, businessId: bizId, billId, type: 'earn', coins: 8, note: '', createdBy: ownerId, createdAt: now, updatedAt: now }],
-      ['credit_ledger', credId, { id: credId, orgId, customerId: custId, businessId: bizId, type: 'charge', amountPaise: 1000, billId, note: '', createdBy: ownerId, createdAt: now, updatedAt: now }],
-      ['returns', retId, { id: retId, businessId: bizId, originalBillId: billId, refundMethod: 'cash', refundPaise: 49900, reason: 'Size issue', approvedBy: null, createdBy: ownerId, createdAt: now, updatedAt: now }],
-      ['return_items', riId, { id: riId, returnId: retId, businessId: bizId, billItemId: biId, variantId: varIds[0], qty: 1, refundPaise: 49900, restock: true, damaged: false, createdAt: now, updatedAt: now }],
+      [
+        'categories',
+        catId,
+        { id: catId, businessId: bizId, name: 'Sandals', createdAt: now, updatedAt: now },
+      ],
+      [
+        'devices',
+        devId,
+        {
+          id: devId,
+          businessId: bizId,
+          name: 'Phone1',
+          code: 'P1',
+          lastSequence: 1,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'product_images',
+        imgId,
+        {
+          id: imgId,
+          orgId,
+          businessId: bizId,
+          productId: null,
+          variantId: null,
+          path: `${orgId}/${bizId}/products/${imgId}.webp`,
+          thumbPath: `${orgId}/${bizId}/products/${imgId}_t.webp`,
+          bytes: 20480,
+          width: 800,
+          height: 800,
+          mime: 'image/webp',
+          sha256: 'abc123',
+          createdBy: ownerId,
+          createdAt: now,
+          updatedAt: now,
+          status: 'pending',
+        },
+      ],
+      [
+        'business_vocab',
+        'b9000001-0000-4000-8000-000000000001',
+        {
+          id: 'b9000001-0000-4000-8000-000000000001',
+          orgId,
+          businessId: bizId,
+          kind: 'brand',
+          value: 'Sparx',
+          usesCount: 2,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'products',
+        prodId,
+        {
+          id: prodId,
+          businessId: bizId,
+          categoryId: catId,
+          name: 'Bata Sandal',
+          brand: 'Bata',
+          imageDataUrl: null,
+          imageId: imgId,
+          quickSell: true,
+          active: true,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      ...varIds.map((vid, idx) => [
+        'variants',
+        vid,
+        {
+          id: vid,
+          productId: prodId,
+          businessId: bizId,
+          sku: '',
+          barcode: `SS100${idx}`,
+          attributes: { size: String(7 + idx) },
+          mrpPaise: 59900,
+          pricePaise: 49900,
+          minPricePaise: 40000,
+          costPaise: 30000,
+          reorderLevel: 5,
+          imageId: idx === 1 ? imgId : null,
+          active: true,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ]),
+      [
+        'stock_movements',
+        smOpenId,
+        {
+          id: smOpenId,
+          businessId: bizId,
+          variantId: varIds[0],
+          qtyDelta: 10,
+          kind: 'opening',
+          refId: null,
+          note: 'Open',
+          createdBy: ownerId,
+          deviceId: devId,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'customers',
+        custId,
+        {
+          id: custId,
+          orgId,
+          phone: '+919876543210',
+          name: 'Raju',
+          whatsappOk: true,
+          consentAt: now,
+          notes: '',
+          anonymizedAt: null,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'bills',
+        billId,
+        {
+          id: billId,
+          businessId: bizId,
+          billNo: 'CON1-001',
+          deviceId: devId,
+          customerId: custId,
+          subtotalPaise: 49900,
+          itemDiscountPaise: 0,
+          billDiscountPaise: 0,
+          coinRedeemed: 0,
+          coinDiscountPaise: 0,
+          roundOffPaise: 0,
+          totalPaise: 49900,
+          status: 'completed',
+          approvedBy: null,
+          publicToken: 'pubtok1',
+          createdBy: ownerId,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'bill_items',
+        biId,
+        {
+          id: biId,
+          billId,
+          businessId: bizId,
+          variantId: varIds[0],
+          nameSnapshot: 'Bata Sandal',
+          barcodeSnapshot: 'SS1000',
+          attributesSnapshot: { size: '7' },
+          qty: 1,
+          mrpPaise: 59900,
+          unitPricePaise: 49900,
+          discountPaise: 0,
+          lineTotalPaise: 49900,
+          costSnapshotPaise: 30000,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'payments',
+        payId,
+        {
+          id: payId,
+          billId,
+          businessId: bizId,
+          method: 'cash',
+          amountPaise: 49900,
+          reference: '',
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'coin_ledger',
+        coinId,
+        {
+          id: coinId,
+          orgId,
+          customerId: custId,
+          businessId: bizId,
+          billId,
+          type: 'earn',
+          coins: 8,
+          note: '',
+          createdBy: ownerId,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'credit_ledger',
+        credId,
+        {
+          id: credId,
+          orgId,
+          customerId: custId,
+          businessId: bizId,
+          type: 'charge',
+          amountPaise: 1000,
+          billId,
+          note: '',
+          createdBy: ownerId,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'returns',
+        retId,
+        {
+          id: retId,
+          businessId: bizId,
+          originalBillId: billId,
+          refundMethod: 'cash',
+          refundPaise: 49900,
+          reason: 'Size issue',
+          approvedBy: null,
+          createdBy: ownerId,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      [
+        'return_items',
+        riId,
+        {
+          id: riId,
+          returnId: retId,
+          businessId: bizId,
+          billItemId: biId,
+          variantId: varIds[0],
+          qty: 1,
+          refundPaise: 49900,
+          restock: true,
+          damaged: false,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
     ];
 
     const pushAs = async (uid, batch) => {
       await client.query('BEGIN');
       await client.query('SET LOCAL ROLE authenticated');
       await client.query(`SELECT set_config('request.jwt.claim.sub', $1, true)`, [uid]);
-      const r = await client.query(`SELECT public.sync_push($1::jsonb, 1) AS res`, [JSON.stringify(batch)]);
+      const r = await client.query(`SELECT public.sync_push($1::jsonb, 1) AS res`, [
+        JSON.stringify(batch),
+      ]);
       await client.query('COMMIT');
       return r.rows[0].res;
     };
@@ -127,8 +381,48 @@ async function main() {
     const cashBillId = 'b1000002-0000-4000-8000-000000000002';
     const cashProdId = 'e0000002-0000-4000-8000-000000000002';
     const cashRes = await pushAs(cashierId, [
-      { id: cashBillId, table: 'bills', op: 'insert', payload: toServerRow('bills', { id: cashBillId, businessId: bizId, billNo: 'CON1-002', deviceId: devId, customerId: null, subtotalPaise: 49900, itemDiscountPaise: 0, billDiscountPaise: 0, coinRedeemed: 0, coinDiscountPaise: 0, roundOffPaise: 0, totalPaise: 49900, status: 'completed', approvedBy: null, publicToken: 'pubtok2', createdBy: cashierId, createdAt: now, updatedAt: now }) },
-      { id: cashProdId, table: 'products', op: 'upsert', payload: toServerRow('products', { id: cashProdId, businessId: bizId, categoryId: null, name: 'Blocked', brand: '', imageDataUrl: null, quickSell: false, active: true, createdAt: now, updatedAt: now }) },
+      {
+        id: cashBillId,
+        table: 'bills',
+        op: 'insert',
+        payload: toServerRow('bills', {
+          id: cashBillId,
+          businessId: bizId,
+          billNo: 'CON1-002',
+          deviceId: devId,
+          customerId: null,
+          subtotalPaise: 49900,
+          itemDiscountPaise: 0,
+          billDiscountPaise: 0,
+          coinRedeemed: 0,
+          coinDiscountPaise: 0,
+          roundOffPaise: 0,
+          totalPaise: 49900,
+          status: 'completed',
+          approvedBy: null,
+          publicToken: 'pubtok2',
+          createdBy: cashierId,
+          createdAt: now,
+          updatedAt: now,
+        }),
+      },
+      {
+        id: cashProdId,
+        table: 'products',
+        op: 'upsert',
+        payload: toServerRow('products', {
+          id: cashProdId,
+          businessId: bizId,
+          categoryId: null,
+          name: 'Blocked',
+          brand: '',
+          imageDataUrl: null,
+          quickSell: false,
+          active: true,
+          createdAt: now,
+          updatedAt: now,
+        }),
+      },
     ]);
     assert.equal(cashRes.results[0].status, 'ok');
     assert.equal(cashRes.results[1].status, 'rejected');
@@ -137,13 +431,36 @@ async function main() {
     // Verify unknown key tolerance + drift counter
     const driftProdId = 'e0000003-0000-4000-8000-000000000003';
     const driftRes = await pushAs(managerId, [
-      { id: driftProdId, table: 'products', op: 'upsert', payload: { ...toServerRow('products', { id: driftProdId, businessId: bizId, categoryId: null, name: 'DriftTest', brand: '', imageDataUrl: null, quickSell: false, active: true, createdAt: now, updatedAt: now }), unexpected_extra_key: 'ignored' } },
+      {
+        id: driftProdId,
+        table: 'products',
+        op: 'upsert',
+        payload: {
+          ...toServerRow('products', {
+            id: driftProdId,
+            businessId: bizId,
+            categoryId: null,
+            name: 'DriftTest',
+            brand: '',
+            imageDataUrl: null,
+            quickSell: false,
+            active: true,
+            createdAt: now,
+            updatedAt: now,
+          }),
+          unexpected_extra_key: 'ignored',
+        },
+      },
     ]);
     assert.equal(driftRes.results[0].status, 'ok');
-    const driftRow = await client.query(`SELECT hit_count FROM public.sync_drift_counters WHERE table_name='products' AND key_name='unexpected_extra_key'`);
+    const driftRow = await client.query(
+      `SELECT hit_count FROM public.sync_drift_counters WHERE table_name='products' AND key_name='unexpected_extra_key'`,
+    );
     assert.equal(Number(driftRow.rows[0].hit_count), 1);
 
-    console.log(`SYNC_CONTRACT_PASSED: ${ownerBatch.length} owner rows + cashier allow/deny + unknown-key drift counter verified.`);
+    console.log(
+      `SYNC_CONTRACT_PASSED: ${ownerBatch.length} owner rows + cashier allow/deny + unknown-key drift counter verified.`,
+    );
   } finally {
     await client.end();
   }

@@ -6,11 +6,7 @@ import {
   generateUuidV7,
 } from '@tillivo/shared';
 import type { ProcessedProductImage } from '../../device/imageProcessor';
-import {
-  db,
-  type LocalImageBlob,
-  type LocalProductImage,
-} from '../../lib/db';
+import { db, type LocalImageBlob, type LocalProductImage } from '../../lib/db';
 import { enqueueOutbox } from '../sync/syncEngine';
 
 export interface SaveProductImageInput {
@@ -117,10 +113,7 @@ export const imageRepo = {
   },
 
   async evictOldMainBlobs(capBytes = IMAGE_LOCAL_CAP_BYTES): Promise<number> {
-    const uploaded = await db.localImages
-      .where('status')
-      .equals('uploaded')
-      .sortBy('createdAt');
+    const uploaded = await db.localImages.where('status').equals('uploaded').sortBy('createdAt');
     let total = uploaded.reduce((sum, r) => sum + (r.mainBlob?.size ?? 0), 0);
     let evicted = 0;
     for (const row of uploaded) {
@@ -152,4 +145,3 @@ export const imageRepo = {
     return computeQuotaStatus(remoteBytes + pendingBytes, IMAGE_QUOTA_BYTES_PER_ORG);
   },
 };
-

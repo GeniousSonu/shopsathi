@@ -72,10 +72,7 @@ export function mapAuthError(input: AuthErrorInput): MappedAuthError {
     return { key: 'auth.errors.rateLimited' };
   }
 
-  if (
-    code === 'username_taken' ||
-    /already\s+(been\s+)?registered|already\s+taken/i.test(msg)
-  ) {
+  if (code === 'username_taken' || /already\s+(been\s+)?registered|already\s+taken/i.test(msg)) {
     return { key: 'auth.errors.usernameTaken' };
   }
 
@@ -104,4 +101,3 @@ export function mapAuthError(input: AuthErrorInput): MappedAuthError {
     detailCode: code || (status ? `HTTP_${status}` : 'ERR_UNKNOWN'),
   };
 }
-

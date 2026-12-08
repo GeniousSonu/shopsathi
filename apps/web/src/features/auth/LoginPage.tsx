@@ -62,7 +62,10 @@ export function LoginPage() {
   });
 
   useEffect(() => {
-    void authRepo.listLocalAccounts().then(setLocalAccounts).catch(() => undefined);
+    void authRepo
+      .listLocalAccounts()
+      .then(setLocalAccounts)
+      .catch(() => undefined);
   }, []);
 
   const handleQuickFill = (acc: { username: string; role: string; shopCode: string }) => {
@@ -182,7 +185,10 @@ export function LoginPage() {
         </div>
 
         {serverError && (
-          <div role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-label text-danger space-y-1">
+          <div
+            role="alert"
+            className="rounded-md bg-danger-soft px-3 py-2.5 text-label text-danger space-y-1"
+          >
             <p>{serverError.message}</p>
             {serverError.detailCode && (
               <div>
@@ -204,7 +210,10 @@ export function LoginPage() {
         {mode === 'owner' ? (
           <form onSubmit={ownerForm.handleSubmit(onOwnerSubmit)} className="space-y-3" noValidate>
             <div>
-              <label htmlFor="owner-username" className="block text-label font-medium text-ink mb-1">
+              <label
+                htmlFor="owner-username"
+                className="block text-label font-medium text-ink mb-1"
+              >
                 {t('auth.username')}
               </label>
               <input
@@ -233,7 +242,10 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="owner-password" className="block text-label font-medium text-ink mb-1">
+              <label
+                htmlFor="owner-password"
+                className="block text-label font-medium text-ink mb-1"
+              >
                 Password
               </label>
               <div className="relative">
@@ -294,7 +306,10 @@ export function LoginPage() {
         ) : (
           <form onSubmit={staffForm.handleSubmit(onStaffSubmit)} className="space-y-3" noValidate>
             <div>
-              <label htmlFor="staff-shop-code" className="block text-label font-medium text-ink mb-1">
+              <label
+                htmlFor="staff-shop-code"
+                className="block text-label font-medium text-ink mb-1"
+              >
                 {t('auth.shopCode')}
               </label>
               <input
@@ -313,7 +328,10 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="staff-username" className="block text-label font-medium text-ink mb-1">
+              <label
+                htmlFor="staff-username"
+                className="block text-label font-medium text-ink mb-1"
+              >
                 {t('auth.username')}
               </label>
               <input

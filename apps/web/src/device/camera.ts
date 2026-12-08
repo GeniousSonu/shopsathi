@@ -52,4 +52,3 @@ export async function acquireCameraStream(
   currentOwner = owner;
   return stream;
 }
-

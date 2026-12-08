@@ -91,4 +91,3 @@ writePng('icon-192.png', 192, false);
 writePng('icon-512.png', 512, false);
 writePng('icon-maskable-512.png', 512, true);
 console.log('Generated Tillivo icons in apps/web/public/icons');
-

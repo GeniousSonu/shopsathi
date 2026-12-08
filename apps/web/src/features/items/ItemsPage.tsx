@@ -63,7 +63,9 @@ export function ItemsPage() {
     let list = items;
     if (lowStockOnly) list = list.filter((i) => i.onHand <= i.variant.reorderLevel);
     if (noPhotoOnly) {
-      list = list.filter((i) => !(i.variant.imageId ?? i.product.imageId ?? i.product.imageDataUrl));
+      list = list.filter(
+        (i) => !(i.variant.imageId ?? i.product.imageId ?? i.product.imageDataUrl),
+      );
     }
     return list;
   }, [items, lowStockOnly, noPhotoOnly]);
@@ -270,20 +272,20 @@ export function ItemsPage() {
                     size={48}
                   />
                   <div className="min-w-0 space-y-0.5">
-                  <p className="text-body font-medium text-ink truncate">{product.name}</p>
-                  <p className="text-caption text-ink-2 truncate">
-                    {[
-                      product.brand,
-                      variant.attributes.size,
-                      variant.attributes.color,
-                      categoryName,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                    {variant.barcode && (
-                      <span className="font-code text-ink-3"> · {variant.barcode}</span>
-                    )}
-                  </p>
+                    <p className="text-body font-medium text-ink truncate">{product.name}</p>
+                    <p className="text-caption text-ink-2 truncate">
+                      {[
+                        product.brand,
+                        variant.attributes.size,
+                        variant.attributes.color,
+                        categoryName,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                      {variant.barcode && (
+                        <span className="font-code text-ink-3"> · {variant.barcode}</span>
+                      )}
+                    </p>
                   </div>
                 </div>
 

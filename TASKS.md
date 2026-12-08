@@ -207,6 +207,7 @@ Current milestone: **Complete (M0-M15)**
 - Native reviewers for Hindi, Bengali, Odia (default: AI drafts marked for review)
 
 ## Product photos
+
 - [x] `product_images`, `storage_usage`, `products.image_id`, `variants.image_id`, and `product-images` bucket migration
 - [x] `image_upload_url`, `image_confirm`, `image_cleanup` Edge Functions + `reset-data` bucket cleanup
 - [x] `ImageStore` (`SupabaseImageStore`), shared `camera.ts`, Web Worker `imageWorker.ts` (1:1 crop, WebP/JPEG, EXIF strip, SHA-256 dedup)

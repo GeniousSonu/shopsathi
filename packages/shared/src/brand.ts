@@ -21,4 +21,3 @@ export function getPublicBaseUrl(override?: string | null): string {
   }
   return BRAND.defaultPublicBaseUrl;
 }
-

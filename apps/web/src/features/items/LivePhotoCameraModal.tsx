@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, Check, Flashlight, Image as ImageIcon, RefreshCw, RotateCcw, X } from 'lucide-react';
+import {
+  Camera,
+  Check,
+  Flashlight,
+  Image as ImageIcon,
+  RefreshCw,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import { acquireCameraStream, releaseCameraStream } from '../../device/camera';
 import { processProductImage, type ProcessedProductImage } from '../../device/imageProcessor';
 
@@ -260,7 +268,10 @@ export function LivePhotoCameraModal({ open, onCapture, onClose }: LivePhotoCame
       </div>
 
       {error && (
-        <div role="alert" className="mx-4 mb-2 rounded-sm bg-danger px-3 py-2 text-label text-on-accent text-center">
+        <div
+          role="alert"
+          className="mx-4 mb-2 rounded-sm bg-danger px-3 py-2 text-label text-on-accent text-center"
+        >
           {error}
         </div>
       )}
@@ -332,4 +343,3 @@ export function LivePhotoCameraModal({ open, onCapture, onClose }: LivePhotoCame
     </div>
   );
 }
-

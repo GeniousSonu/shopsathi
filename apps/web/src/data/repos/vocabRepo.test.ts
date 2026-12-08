@@ -28,7 +28,9 @@ describe('vocabRepo', () => {
     const words = await vocabRepo.listForBusiness('biz-1');
     const brandEntry = words.find((w) => w.kind === 'brand' && w.value.toLowerCase() === 'campus');
     expect(brandEntry?.usesCount).toBe(2);
-    expect(await db.outbox.where('table').equals('business_vocab').count()).toBeGreaterThanOrEqual(4);
+    expect(await db.outbox.where('table').equals('business_vocab').count()).toBeGreaterThanOrEqual(
+      4,
+    );
   });
 
   it('resets learned words for a business and clears pending outbox entries', async () => {
@@ -55,8 +57,11 @@ describe('vocabRepo', () => {
 
     const scanMeta = await db.syncMeta.get('telemetry_label_scan_completed');
     const fieldMeta = await db.syncMeta.get('telemetry_label_field_result');
-    expect(JSON.parse(scanMeta!.value)).toMatchObject({ total: 1, totalFilled: 5, totalDurationMs: 120 });
+    expect(JSON.parse(scanMeta!.value)).toMatchObject({
+      total: 1,
+      totalFilled: 5,
+      totalDurationMs: 120,
+    });
     expect(JSON.parse(fieldMeta!.value)).toMatchObject({ total: 1, brand_accepted: 1 });
   });
 });
-

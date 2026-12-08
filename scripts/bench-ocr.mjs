@@ -15,7 +15,18 @@ const assertFloors = args.includes('--assert-floors');
 const SYNTH_DIR = path.resolve(process.cwd(), 'fixtures/labels-synth');
 const REAL_DIR = path.resolve(process.cwd(), 'fixtures/labels-real');
 
-const BRANDS = ['Bata', 'Relaxo', 'Sparx', 'Campus', 'Paragon', 'Flite', 'Woodland', 'Nike', 'Adidas', 'Puma'];
+const BRANDS = [
+  'Bata',
+  'Relaxo',
+  'Sparx',
+  'Campus',
+  'Paragon',
+  'Flite',
+  'Woodland',
+  'Nike',
+  'Adidas',
+  'Puma',
+];
 const COLORS = ['Black', 'White', 'Brown', 'Navy', 'Grey', 'Blue', 'Red', 'Tan'];
 const SIZES = ['UK 7', 'UK 8', 'UK 9', 'UK 10', 'EUR 42', 'US 9'];
 const MRPS = [499, 599, 799, 999, 1299, 1499, 1999, 2499];
@@ -148,9 +159,16 @@ async function main() {
       { businessType: 'shoe' },
     );
 
-    if (String(res.filled.brand?.value ?? '').toLowerCase() === item.expected.brand.toLowerCase()) hits.brand++;
-    if (String(res.filled.name?.value ?? '').toLowerCase().includes(item.expected.brand.toLowerCase())) hits.name++;
-    if (String(res.filled.color?.value ?? '').toLowerCase() === item.expected.color.toLowerCase()) hits.color++;
+    if (String(res.filled.brand?.value ?? '').toLowerCase() === item.expected.brand.toLowerCase())
+      hits.brand++;
+    if (
+      String(res.filled.name?.value ?? '')
+        .toLowerCase()
+        .includes(item.expected.brand.toLowerCase())
+    )
+      hits.name++;
+    if (String(res.filled.color?.value ?? '').toLowerCase() === item.expected.color.toLowerCase())
+      hits.color++;
     if (String(res.filled.size?.value ?? '') === item.expected.size) hits.size++;
     if (Number(res.filled.mrpPaise?.value ?? 0) === item.expected.mrpPaise) hits.mrpPaise++;
     if (String(res.filled.barcode?.value ?? '') === item.expected.barcode) hits.barcode++;
@@ -184,7 +202,12 @@ async function main() {
   console.log(JSON.stringify(report, null, 2));
 
   if (assertFloors) {
-    if (report.accuracyPct.brand < 85 || report.accuracyPct.size < 85 || report.accuracyPct.mrpPaise < 85 || report.accuracyPct.barcode < 85) {
+    if (
+      report.accuracyPct.brand < 85 ||
+      report.accuracyPct.size < 85 ||
+      report.accuracyPct.mrpPaise < 85 ||
+      report.accuracyPct.barcode < 85
+    ) {
       throw new Error(`OCR accuracy below floor: ${JSON.stringify(report.accuracyPct)}`);
     }
   }

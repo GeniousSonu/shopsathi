@@ -207,10 +207,7 @@ export function ProductFormPage() {
   };
 
   const handleClearSuggestions = () => {
-    const clearIfSuggested = (
-      field: LabelFieldName,
-      setter: (v: string) => void,
-    ) => {
+    const clearIfSuggested = (field: LabelFieldName, setter: (v: string) => void) => {
       if (suggestedFields[field] && !dirtyFields.has(field)) {
         setter('');
         void vocabRepo.recordLabelTelemetry('label_field_result', {
@@ -388,7 +385,9 @@ export function ProductFormPage() {
                     className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 min-h-touch text-label font-medium text-ink disabled:opacity-50"
                   >
                     <Camera className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
-                    <span>{imageId || imageDataUrl ? t('items.changePhoto') : t('items.addPhoto')}</span>
+                    <span>
+                      {imageId || imageDataUrl ? t('items.changePhoto') : t('items.addPhoto')}
+                    </span>
                   </button>
                   {(imageId || imageDataUrl) && (
                     <button

@@ -23,9 +23,7 @@ const CHANNEL_NAME = 'tillivo-auth-sync';
 const RESET_NOTICE_KEY = 'tillivo:reset_notice';
 
 export type AuthSyncMessage =
-  | { type: 'logout' }
-  | { type: 'login'; orgId: string }
-  | { type: 'data_updated'; orgId: string };
+  { type: 'logout' } | { type: 'login'; orgId: string } | { type: 'data_updated'; orgId: string };
 
 let channel: BroadcastChannel | null = null;
 function getChannel(): BroadcastChannel | null {
@@ -89,14 +87,10 @@ const SYNC_ORDER: SyncTableName[] = [
 
 async function withLeadership<T>(fn: () => Promise<T>): Promise<T | undefined> {
   if (typeof navigator !== 'undefined' && navigator.locks?.request) {
-    return navigator.locks.request(
-      'tillivo-sync-leader',
-      { ifAvailable: true },
-      async (lock) => {
-        if (!lock) return undefined;
-        return fn();
-      },
-    );
+    return navigator.locks.request('tillivo-sync-leader', { ifAvailable: true }, async (lock) => {
+      if (!lock) return undefined;
+      return fn();
+    });
   }
   return fn();
 }
@@ -166,7 +160,11 @@ export async function requeueAllQuarantined(): Promise<number> {
 }
 
 async function runPushAndPullForOrg(orgId: string): Promise<void> {
-  if (!isSupabaseConfigured || !supabase || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+  if (
+    !isSupabaseConfigured ||
+    !supabase ||
+    (typeof navigator !== 'undefined' && !navigator.onLine)
+  ) {
     return;
   }
 
@@ -295,7 +293,13 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
         item.table === 'variants'
           ? String(item.payload.productId ?? item.payload.product_id ?? '')
           : item.table === 'stock_movements' || item.table === 'bill_items'
-            ? String(item.payload.variantId ?? item.payload.variant_id ?? item.payload.billId ?? item.payload.bill_id ?? '')
+            ? String(
+                item.payload.variantId ??
+                  item.payload.variant_id ??
+                  item.payload.billId ??
+                  item.payload.bill_id ??
+                  '',
+              )
             : '';
       if (parentId && failedParents.has(parentId)) {
         await database.outbox.update(item.id, {
@@ -631,4 +635,3 @@ export function startSilentSyncLifecycle(): () => void {
     }
   };
 }
-

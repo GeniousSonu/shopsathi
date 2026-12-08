@@ -15,7 +15,10 @@ const copies = [
 ];
 
 const corePkgDir = path.dirname(
-  path.resolve(root, 'node_modules/.pnpm/tesseract.js-core@7.0.0/node_modules/tesseract.js-core/package.json'),
+  path.resolve(
+    root,
+    'node_modules/.pnpm/tesseract.js-core@7.0.0/node_modules/tesseract.js-core/package.json',
+  ),
 );
 for (const f of fs.readdirSync(corePkgDir)) {
   if (/^tesseract-core.*\.wasm(\.js)?$/.test(f)) {
@@ -31,4 +34,3 @@ for (const [srcRel, dest] of copies) {
 }
 
 console.log('Copied self-hosted Tesseract.js OCR assets to apps/web/public/ocr/');
-

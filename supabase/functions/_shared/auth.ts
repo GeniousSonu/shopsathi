@@ -18,4 +18,3 @@ export function toAuthEmail(username: string, domain = AUTH_EMAIL_DOMAIN): strin
   }
   return `${normalized}@${domain}`;
 }
-

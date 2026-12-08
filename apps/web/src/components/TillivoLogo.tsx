@@ -6,11 +6,7 @@ interface TillivoLogoProps {
   decorative?: boolean;
 }
 
-export function TillivoLogo({
-  size = 32,
-  className = '',
-  decorative = false,
-}: TillivoLogoProps) {
+export function TillivoLogo({ size = 32, className = '', decorative = false }: TillivoLogoProps) {
   return (
     <img
       src="/icons/logo-transparent.png"
@@ -23,4 +19,3 @@ export function TillivoLogo({
     />
   );
 }
-

@@ -10,11 +10,7 @@ import {
   normalizeStockReason,
   toServerRow,
 } from './syncMapper.js';
-import {
-  SyncProductSchema,
-  SyncStockMovementSchema,
-  SyncVariantSchema,
-} from './syncSchemas.js';
+import { SyncProductSchema, SyncStockMovementSchema, SyncVariantSchema } from './syncSchemas.js';
 
 describe('syncMapper & schema single source of truth', () => {
   it('matches SERVER_TABLE_COLUMNS against generated database.types.ts for every synced table', () => {
@@ -116,4 +112,3 @@ describe('syncMapper & schema single source of truth', () => {
     expect(roundTrip.quickSell).toBe(true);
   });
 });
-

@@ -41,9 +41,12 @@ async function main() {
 
   // Verify subscription & platform_config readable
   const [subRes, cfgRes] = await Promise.all([
-    fetch(`${supabaseUrl}/rest/v1/subscriptions?org_id=eq.${signup.orgId}&select=plan,status,ends_at`, {
-      headers,
-    }),
+    fetch(
+      `${supabaseUrl}/rest/v1/subscriptions?org_id=eq.${signup.orgId}&select=plan,status,ends_at`,
+      {
+        headers,
+      },
+    ),
     fetch(`${supabaseUrl}/rest/v1/platform_config?id=eq.1&select=data_epoch,reset_local`, {
       headers,
     }),
@@ -122,18 +125,21 @@ async function main() {
   });
   const pullJson = await pullRes.json();
   if (!pullRes.ok || !pullJson?.changes?.products?.some((p) => p.id === productId)) {
-    throw new Error(`sync_pull missing pushed product: ${pullRes.status} ${JSON.stringify(pullJson)}`);
+    throw new Error(
+      `sync_pull missing pushed product: ${pullRes.status} ${JSON.stringify(pullJson)}`,
+    );
   }
   if (!pullJson?.changes?.variants?.some((v) => v.id === variantId)) {
     throw new Error(`sync_pull missing pushed variant`);
   }
 
   const elapsedMs = Date.now() - startedAt;
-  console.log(`smoke:sync PASS in ${elapsedMs}ms (org=${signup.orgId}, product=${productId}, variant=${variantId})`);
+  console.log(
+    `smoke:sync PASS in ${elapsedMs}ms (org=${signup.orgId}, product=${productId}, variant=${variantId})`,
+  );
 }
 
 main().catch((err) => {
   console.error(err instanceof Error ? err.message : err);
   process.exit(1);
 });
-

@@ -84,7 +84,10 @@ export function SignupPage() {
         </div>
 
         {serverError && (
-          <div role="alert" className="rounded-md bg-danger-soft px-3 py-2.5 text-label text-danger space-y-1">
+          <div
+            role="alert"
+            className="rounded-md bg-danger-soft px-3 py-2.5 text-label text-danger space-y-1"
+          >
             <p>{serverError.message}</p>
             {serverError.detailCode && (
               <div>
@@ -105,7 +108,10 @@ export function SignupPage() {
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
           <div>
-            <label htmlFor="signup-shop-name" className="block text-label font-medium text-ink mb-1">
+            <label
+              htmlFor="signup-shop-name"
+              className="block text-label font-medium text-ink mb-1"
+            >
               {t('auth.shopName')}
             </label>
             <input

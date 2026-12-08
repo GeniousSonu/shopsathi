@@ -141,4 +141,3 @@ self.onmessage = async (ev: MessageEvent<WorkerInput>) => {
     });
   }
 };
-
