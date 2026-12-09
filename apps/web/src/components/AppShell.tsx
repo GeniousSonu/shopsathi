@@ -24,6 +24,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useAuth } from '../features/auth/AuthContext';
 import { businessRepo } from '../data/repos/businessRepo';
 import { consumeResetNotice } from '../data/sync/silentSync';
+import { subscribeGlobalErrors } from '../lib/globalErrors';
 import { db } from '../lib/db';
 
 export function AppShell() {
@@ -36,6 +37,13 @@ export function AppShell() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [showCalmOfflineLine, setShowCalmOfflineLine] = useState(false);
   const [resetNotice, setResetNotice] = useState(() => consumeResetNotice());
+  const [globalErrorCode, setGlobalErrorCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    return subscribeGlobalErrors((payload) => {
+      setGlobalErrorCode(payload.code);
+    });
+  }, []);
 
   const pendingCount =
     useLiveQuery(() => db.outbox.where('status').equals('pending').count(), [session?.orgId]) ?? 0;
@@ -369,6 +377,25 @@ export function AppShell() {
             {t('sync.calmOfflineLine', {
               defaultValue: 'No internet. Everything is saved on this phone.',
             })}
+          </div>
+        )}
+
+        {/* Global Unexpected Error Banner */}
+        {globalErrorCode && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 border-b border-danger/30 bg-danger-soft px-4 py-2 text-label text-danger"
+          >
+            <span>
+              {t('errors.globalSafe')} ({globalErrorCode})
+            </span>
+            <button
+              type="button"
+              onClick={() => setGlobalErrorCode(null)}
+              className="rounded px-2 py-1 text-caption font-semibold underline min-h-touch"
+            >
+              {t('common.dismiss')}
+            </button>
           </div>
         )}
 

@@ -4,6 +4,10 @@
     "tagline": "Scan, bill, send. Even offline.",
     "loading": "Loading..."
   },
+  "errors": {
+    "actionFailed": "Could not complete this action. Please try again.",
+    "globalSafe": "Something went wrong. Your data is safe."
+  },
   "language": {
     "label": "Language",
     "en": "English",
@@ -349,10 +353,43 @@
       "coins": "Refund Coins",
       "credit": "Refund to Udhaar"
     },
+    "filters": {
+      "all": "All bills",
+      "has_returns": "Has returns",
+      "void": "Voided"
+    },
+    "reasons": {
+      "wrong_size": "Wrong size",
+      "defect": "Defect / damaged",
+      "wrong_item": "Wrong item",
+      "changed_mind": "Customer changed mind",
+      "other": "Other"
+    },
+    "refundMethod": "Refund method",
+    "reason": "Reason",
+    "noteLabel": "Note (optional)",
+    "refundCoins": "Store Coins",
+    "refundTotal": "Refund amount",
+    "coinsReversed": "Earned coins reversed",
+    "coinsRestored": "Redeemed coins restored",
+    "qtyLabel": "Return qty",
+    "soldAndReturned": "Sold {{sold}} · Returned {{returned}}",
+    "restockItem": "Condition: Restock",
+    "damagedItem": "Condition: Damaged (no restock)",
+    "exchange": "Exchange",
+    "empty": "No bills found.",
+    "hasReturnsBadge": "{{count}} return(s)",
+    "savedTitle": "Return saved",
+    "savedSummary": "Bill {{billNo}}: refunded {{amount}} ({{method}}).",
+    "approvalHint": "Manager or owner PIN required for this return.",
     "errors": {
       "billNotFound": "Bill not found",
       "alreadyVoid": "Bill is already voided",
-      "noItems": "Select at least one item"
+      "noItems": "Select at least one item",
+      "reasonRequired": "Please select or enter a reason.",
+      "creditRequiresCustomer": "Customer phone is required for credit or coin refunds.",
+      "voidBlockedHasReturns": "Cannot void a bill that already has returns.",
+      "voidSameDayOnly": "Bills can only be voided on the same day."
     }
   },
   "labels": {
@@ -536,7 +573,10 @@
   "common": {
     "cancel": "Cancel",
     "close": "Close",
-    "retry": "Retry"
+    "retry": "Retry",
+    "save": "Save",
+    "dismiss": "Dismiss",
+    "actions": "Actions"
   },
   "reset": {
     "appResetNotice": "App data was reset by admin. Please sign in again."
@@ -593,5 +633,65 @@
     "unlocking": "Unlocking...",
     "unlockFailed": "Could not verify. Try again or use password / PIN.",
     "usePasswordPin": "Use password / PIN"
+  },
+  "businesses": {
+    "errors": {
+      "duplicateName": "You already have a shop with this name."
+    }
+  },
+  "categories": {
+    "title": "Categories",
+    "newPlaceholder": "New category name (e.g. Formal)",
+    "add": "Add",
+    "added": "Category added.",
+    "deleted": "Category removed.",
+    "copied": "Categories copied.",
+    "copyFrom": "Copy categories from another shop",
+    "copyButton": "Copy categories",
+    "empty": "No categories yet. Add your first category above.",
+    "productCount": "{{count}} items",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "rename": "Rename",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete \"{{name}}\"?",
+    "moveProductsHint": "{{count}} items are in this category. Move them or leave them uncategorized.",
+    "moveToLabel": "Move items to",
+    "leaveUncategorized": "Leave uncategorized",
+    "errors": {
+      "emptyName": "Enter a category name.",
+      "tooLong": "Category name must be 40 characters or fewer.",
+      "duplicate": "A category with this name already exists.",
+      "limitReached": "Maximum 200 categories per shop reached.",
+      "notFound": "Category not found."
+    }
+  },
+  "search": {
+    "placeholder": "Search by name, brand, size, colour, barcode...",
+    "inStockOnly": "In stock only",
+    "quickPicks": "Quick picks",
+    "noResults": "No matching products found.",
+    "itemInfo": "Item details"
+  },
+  "productDetail": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "sold30d": "Sold (30 days)",
+    "lastSold": "Last sold",
+    "editProduct": "Edit product",
+    "editVariant": "Edit",
+    "addVariant": "Add variant / size",
+    "duplicate": "Duplicate as new",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "confirmDelete": "Permanently delete this unused item?",
+    "variantsTitle": "Sizes & prices",
+    "stockHistory": "Stock history",
+    "noMovements": "No stock movements yet.",
+    "priceHistory": "Price change history",
+    "modelNo": "Model / Article no.",
+    "description": "Description / notes",
+    "discardChanges": "Discard unsaved changes?",
+    "saved": "Changes saved."
   }
 }

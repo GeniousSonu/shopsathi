@@ -41,14 +41,18 @@ export const SERVER_TABLE_COLUMNS: Record<SyncedTableName, readonly string[]> = 
     "created_at",
     "updated_at",
     "redeem_verification",
-    "verify_customer_phone"
+    "verify_customer_phone",
+    "categories_seeded_at",
+    "deleted_at"
   ],
   "categories": [
     "id",
     "business_id",
     "name",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "sort_order",
+    "deleted_at"
   ],
   "devices": [
     "id",
@@ -149,7 +153,9 @@ export const SERVER_TABLE_COLUMNS: Record<SyncedTableName, readonly string[]> = 
     "public_token",
     "created_by",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "exchange_of",
+    "needs_review"
   ],
   "bill_items": [
     "id",
@@ -227,7 +233,8 @@ export const SERVER_TABLE_COLUMNS: Record<SyncedTableName, readonly string[]> = 
     "approved_by",
     "created_by",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "exchange_bill_id"
   ],
   "return_items": [
     "id",
@@ -358,6 +365,16 @@ export const SERVER_COLUMN_META: Record<SyncedTableName, Record<string, ServerCo
       "dataType": "boolean",
       "nullable": false,
       "hasDefault": true
+    },
+    "categories_seeded_at": {
+      "dataType": "timestamp with time zone",
+      "nullable": true,
+      "hasDefault": false
+    },
+    "deleted_at": {
+      "dataType": "timestamp with time zone",
+      "nullable": true,
+      "hasDefault": false
     }
   },
   "categories": {
@@ -385,6 +402,16 @@ export const SERVER_COLUMN_META: Record<SyncedTableName, Record<string, ServerCo
       "dataType": "timestamp with time zone",
       "nullable": false,
       "hasDefault": true
+    },
+    "sort_order": {
+      "dataType": "integer",
+      "nullable": false,
+      "hasDefault": true
+    },
+    "deleted_at": {
+      "dataType": "timestamp with time zone",
+      "nullable": true,
+      "hasDefault": false
     }
   },
   "devices": {
@@ -834,6 +861,16 @@ export const SERVER_COLUMN_META: Record<SyncedTableName, Record<string, ServerCo
       "dataType": "timestamp with time zone",
       "nullable": false,
       "hasDefault": true
+    },
+    "exchange_of": {
+      "dataType": "uuid",
+      "nullable": true,
+      "hasDefault": false
+    },
+    "needs_review": {
+      "dataType": "boolean",
+      "nullable": false,
+      "hasDefault": true
     }
   },
   "bill_items": {
@@ -1176,6 +1213,11 @@ export const SERVER_COLUMN_META: Record<SyncedTableName, Record<string, ServerCo
       "dataType": "timestamp with time zone",
       "nullable": false,
       "hasDefault": true
+    },
+    "exchange_bill_id": {
+      "dataType": "uuid",
+      "nullable": true,
+      "hasDefault": false
     }
   },
   "return_items": {

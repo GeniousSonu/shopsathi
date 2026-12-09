@@ -165,8 +165,10 @@ export type Database = {
           created_by: string;
           customer_id: string | null;
           device_id: string | null;
+          exchange_of: string | null;
           id: string;
           item_discount_paise: number;
+          needs_review: boolean;
           public_token: string;
           round_off_paise: number;
           status: string;
@@ -187,8 +189,10 @@ export type Database = {
           created_by: string;
           customer_id?: string | null;
           device_id?: string | null;
+          exchange_of?: string | null;
           id?: string;
           item_discount_paise?: number;
+          needs_review?: boolean;
           public_token: string;
           round_off_paise?: number;
           status?: string;
@@ -208,8 +212,10 @@ export type Database = {
           created_by?: string;
           customer_id?: string | null;
           device_id?: string | null;
+          exchange_of?: string | null;
           id?: string;
           item_discount_paise?: number;
+          needs_review?: boolean;
           public_token?: string;
           round_off_paise?: number;
           status?: string;
@@ -239,9 +245,11 @@ export type Database = {
         Row: {
           address: string;
           allow_negative_stock: boolean;
+          categories_seeded_at: string | null;
           code: string;
           coin_override: Json | null;
           created_at: string;
+          deleted_at: string | null;
           gstin: string | null;
           id: string;
           name: string;
@@ -262,9 +270,11 @@ export type Database = {
         Insert: {
           address?: string;
           allow_negative_stock?: boolean;
+          categories_seeded_at?: string | null;
           code: string;
           coin_override?: Json | null;
           created_at?: string;
+          deleted_at?: string | null;
           gstin?: string | null;
           id?: string;
           name: string;
@@ -284,9 +294,11 @@ export type Database = {
         Update: {
           address?: string;
           allow_negative_stock?: boolean;
+          categories_seeded_at?: string | null;
           code?: string;
           coin_override?: Json | null;
           created_at?: string;
+          deleted_at?: string | null;
           gstin?: string | null;
           id?: string;
           name?: string;
@@ -317,8 +329,10 @@ export type Database = {
         Row: {
           business_id: string;
           created_at: string;
+          deleted_at: string | null;
           id: string;
           name: string;
+          sort_order: number;
           sync_seq: number;
           updated_at: string;
         };
@@ -326,16 +340,20 @@ export type Database = {
         Insert: {
           business_id: string;
           created_at?: string;
+          deleted_at?: string | null;
           id?: string;
           name: string;
+          sort_order?: number;
           sync_seq?: number;
           updated_at?: string;
         };
         Update: {
           business_id?: string;
           created_at?: string;
+          deleted_at?: string | null;
           id?: string;
           name?: string;
+          sort_order?: number;
           sync_seq?: number;
           updated_at?: string;
         };
@@ -1156,6 +1174,7 @@ export type Database = {
           business_id: string;
           created_at: string;
           created_by: string;
+          exchange_bill_id: string | null;
           id: string;
           original_bill_id: string;
           reason: string;
@@ -1170,6 +1189,7 @@ export type Database = {
           business_id: string;
           created_at?: string;
           created_by: string;
+          exchange_bill_id?: string | null;
           id?: string;
           original_bill_id: string;
           reason?: string;
@@ -1183,6 +1203,7 @@ export type Database = {
           business_id?: string;
           created_at?: string;
           created_by?: string;
+          exchange_bill_id?: string | null;
           id?: string;
           original_bill_id?: string;
           reason?: string;

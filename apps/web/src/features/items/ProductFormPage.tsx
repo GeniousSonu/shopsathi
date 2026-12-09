@@ -584,22 +584,44 @@ export function ProductFormPage() {
                 </span>
               )}
             </div>
-            <select
-              id="item-category"
-              value={categoryId}
-              onChange={(e) => {
-                markDirty('categoryId');
-                setCategoryId(e.target.value);
-              }}
-              className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
-            >
-              <option value="">{t('items.noCategory')}</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex gap-2">
+              <select
+                id="item-category"
+                value={categoryId}
+                onChange={(e) => {
+                  markDirty('categoryId');
+                  setCategoryId(e.target.value);
+                }}
+                className="flex-1 h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+              >
+                <option value="">{t('items.noCategory')}</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => {
+                  const name = window.prompt(t('categories.newPlaceholder'));
+                  if (!name || !session) return;
+                  void catalogRepo
+                    .createCategory(session.activeBusinessId, name)
+                    .then((created) => {
+                      setCategories((prev) => [...prev, created]);
+                      markDirty('categoryId');
+                      setCategoryId(created.id);
+                    })
+                    .catch((err) => {
+                      setError(t(err instanceof Error ? err.message : 'errors.actionFailed'));
+                    });
+                }}
+                className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-3 min-h-touch text-label font-medium text-ink shrink-0"
+              >
+                <span>+ {t('categories.add')}</span>
+              </button>
+            </div>
           </div>
         </div>
 

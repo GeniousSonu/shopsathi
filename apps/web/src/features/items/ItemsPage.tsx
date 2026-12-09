@@ -8,6 +8,7 @@ import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRe
 import type { LocalCategory } from '../../lib/db';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 import { useScannerGun } from '../../device/scannerGun';
+import { searchCatalog } from '../../device/searchClient';
 import { ProductThumbnail } from './ProductThumbnail';
 
 export function ItemsPage() {
@@ -45,13 +46,29 @@ export function ItemsPage() {
         catalogRepo.listVariantsWithProducts(
           session.activeBusinessId,
           canViewCost,
-          search,
+          '',
           selectedCat,
         ),
       ]);
+      let filtered = list;
+      if (search.trim()) {
+        const hits = await searchCatalog(
+          session.activeBusinessId,
+          search,
+          { categoryId: selectedCat || undefined, limit: 200 },
+          canViewCost,
+        );
+        const hitOrder = new Map(hits.map((h, idx) => [h.id, idx]));
+        filtered = list
+          .filter((item) => hitOrder.has(item.variant.id))
+          .sort(
+            (a, b) =>
+              (hitOrder.get(a.variant.id) ?? 9999) - (hitOrder.get(b.variant.id) ?? 9999),
+          );
+      }
       if (!cancelled) {
         setCategories(cats);
-        setItems(list);
+        setItems(filtered);
       }
     };
     void load();
@@ -109,13 +126,21 @@ export function ItemsPage() {
           </Link>
 
           {canEdit && (
-            <Link
-              to="/items/new"
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent hover:bg-accent-hover px-3.5 min-h-touch text-label font-semibold text-on-accent transition-colors"
-            >
-              <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              <span>{t('items.add')}</span>
-            </Link>
+            <>
+              <Link
+                to="/categories"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface hover:bg-surface-2 px-3 min-h-touch text-label font-medium text-ink"
+              >
+                <span>{t('categories.title')}</span>
+              </Link>
+              <Link
+                to="/items/new"
+                className="inline-flex items-center gap-1.5 rounded-md bg-accent hover:bg-accent-hover px-3.5 min-h-touch text-label font-semibold text-on-accent transition-colors"
+              >
+                <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                <span>{t('items.add')}</span>
+              </Link>
+            </>
           )}
         </div>
       </div>
@@ -272,7 +297,10 @@ export function ItemsPage() {
                 key={variant.id}
                 className="p-3.5 flex items-center justify-between gap-3 min-h-[60px]"
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <Link
+                  to={`/items/${product.id}`}
+                  className="flex items-center gap-3 min-w-0 flex-1 hover:opacity-90"
+                >
                   <ProductThumbnail
                     imageId={variant.imageId ?? product.imageId}
                     legacyUrl={product.imageDataUrl}
@@ -295,7 +323,7 @@ export function ItemsPage() {
                       )}
                     </p>
                   </div>
-                </div>
+                </Link>
 
                 <div className="text-right shrink-0 space-y-1">
                   <p className="text-body font-semibold text-ink tabular-nums">

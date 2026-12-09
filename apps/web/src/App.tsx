@@ -12,6 +12,8 @@ import { BusinessesPage } from './features/businesses/BusinessesPage';
 import { CustomerDetailPage } from './features/customers/CustomerDetailPage';
 import { CustomersPage } from './features/customers/CustomersPage';
 import { ItemsPage } from './features/items/ItemsPage';
+import { CategoriesPage } from './features/items/CategoriesPage';
+import { ProductDetailPage } from './features/items/ProductDetailPage';
 import { ProductFormPage } from './features/items/ProductFormPage';
 import { LabelsPage } from './features/labels/LabelsPage';
 import { MorePage } from './features/more/MorePage';
@@ -48,20 +50,51 @@ function AppRoutes() {
       <Route path="/platform" element={<PlatformAdminPage />} />
       <Route element={<AppShell />}>
         <Route path="/offline" element={<OfflinePage />} />
-        <Route path="/login" element={session ? <Navigate to="/bill" replace /> : <LoginPage />} />
+        <Route
+          path="/login"
+          element={
+            session ? (
+              <Navigate to={session.onboardingCompleted ? '/bill' : '/onboarding'} replace />
+            ) : (
+              <LoginPage />
+            )
+          }
+        />
         <Route
           path="/signup"
-          element={session ? <Navigate to="/onboarding" replace /> : <SignupPage />}
+          element={
+            session ? (
+              <Navigate to={session.onboardingCompleted ? '/bill' : '/onboarding'} replace />
+            ) : (
+              <SignupPage />
+            )
+          }
         />
         <Route
           path="/onboarding"
-          element={session ? <OnboardingPage /> : <Navigate to="/login" replace />}
+          element={
+            !session ? (
+              <Navigate to="/login" replace />
+            ) : session.onboardingCompleted ? (
+              <Navigate to="/bill" replace />
+            ) : (
+              <OnboardingPage />
+            )
+          }
         />
         <Route path="/bill" element={session ? <BillPage /> : <Navigate to="/login" replace />} />
         <Route path="/items" element={session ? <ItemsPage /> : <Navigate to="/login" replace />} />
         <Route
+          path="/categories"
+          element={session ? <CategoriesPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
           path="/items/new"
           element={session ? <ProductFormPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/items/:productId"
+          element={session ? <ProductDetailPage /> : <Navigate to="/login" replace />}
         />
         <Route path="/stock" element={session ? <StockPage /> : <Navigate to="/login" replace />} />
         <Route

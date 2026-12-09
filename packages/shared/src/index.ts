@@ -1,5 +1,7 @@
 export * from './access.js';
 export * from './barcode.js';
+export * from './productSearch.js';
+export * from './returns.js';
 export * from './sessionPolicy.js';
 export * from './database.types.js';
 export * from './generatedSchema.js';

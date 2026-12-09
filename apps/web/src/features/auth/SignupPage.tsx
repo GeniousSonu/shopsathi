@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Store } from 'lucide-react';
 import {
   SUPPORTED_LANGUAGES,
+  generateUuidV7,
   isValidUsername,
   normalizeUsername,
   type SupportedLanguage,
@@ -50,14 +51,31 @@ export function SignupPage() {
     setServerError(null);
     setShowDetails(false);
     try {
+      let idempotencyKey = '';
+      try {
+        idempotencyKey = sessionStorage.getItem('tillivo:signup_idem_key') || '';
+        if (!idempotencyKey) {
+          idempotencyKey = generateUuidV7();
+          sessionStorage.setItem('tillivo:signup_idem_key', idempotencyKey);
+        }
+      } catch {
+        idempotencyKey = generateUuidV7();
+      }
+
       await authRepo.ownerSignUp({
         shopName: values.shopName.trim(),
         username: normalizeUsername(values.username),
         password: values.password,
         language: currentLang,
+        idempotencyKey,
       });
+      try {
+        sessionStorage.removeItem('tillivo:signup_idem_key');
+      } catch {
+        setShowDetails(false);
+      }
       await refreshSession();
-      navigate('/onboarding');
+      navigate('/onboarding', { replace: true });
     } catch (err) {
       const key = err instanceof Error ? err.message : 'auth.errors.signupFailed';
       const detailCode = err instanceof AuthRepoError ? err.detailCode : undefined;

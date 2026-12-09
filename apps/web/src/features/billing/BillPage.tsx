@@ -39,6 +39,7 @@ import { printReceipt } from '../../device/printer';
 import { shareBill } from '../../device/whatsapp';
 import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';
 import { BarcodeScannerModal, type ScanFeedback } from '../items/BarcodeScannerModal';
+import { ProductSearchPicker } from './ProductSearchPicker';
 import { useScannerGun } from '../../device/scannerGun';
 import { ProductThumbnail } from '../items/ProductThumbnail';
 import type { LocalCustomer, LocalHeldBill } from '../../lib/db';
@@ -141,7 +142,7 @@ export function BillPage() {
           online && oldest ? Date.now() - Date.parse(oldest.createdAt) > 15 * 60_000 : false;
         setSyncIssueAlert(qCount > 0 || stalePending);
       } catch {
-        // ignore inspection errors
+        setSyncIssueAlert(false);
       }
     }
   }, [session, canViewCost]);
@@ -848,6 +849,55 @@ export function BillPage() {
           </button>
         )}
       </div>
+
+      {session && (
+        <ProductSearchPicker
+          businessId={session.activeBusinessId}
+          canViewCost={canViewCost}
+          onOpenScanner={() => setScannerOpen(true)}
+          onSelectVariant={(doc) => {
+            addVariantToCart({
+              variant: {
+                id: doc.id,
+                productId: doc.productId,
+                businessId: doc.businessId,
+                sku: doc.sku,
+                barcode: doc.barcode,
+                barcodeNorm: doc.barcodeNorm,
+                attributes: { size: doc.size, color: doc.color },
+                mrpPaise: doc.mrpPaise,
+                pricePaise: doc.pricePaise,
+                minPricePaise: doc.minPricePaise,
+                costPaise: doc.costPaise,
+                reorderLevel: 0,
+                imageId: doc.imageId ?? null,
+                active: doc.active,
+                createdAt: '',
+                updatedAt: '',
+              },
+              product: {
+                id: doc.productId,
+                businessId: doc.businessId,
+                categoryId: doc.categoryId,
+                name: doc.productName,
+                brand: doc.brand,
+                imageDataUrl: doc.imageDataUrl ?? null,
+                imageId: doc.imageId ?? null,
+                quickSell: Boolean(doc.quickSell),
+                active: true,
+                createdAt: '',
+                updatedAt: '',
+              },
+              categoryName: doc.categoryName,
+              onHand: doc.onHand,
+            });
+            setLastAddedNotice({
+              name: doc.productName,
+              price: formatINR(doc.pricePaise),
+            });
+          }}
+        />
+      )}
 
       <form onSubmit={handleQuickCodeSubmit} className="flex gap-2">
         <input

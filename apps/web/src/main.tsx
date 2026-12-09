@@ -18,6 +18,9 @@ import './i18n';
 import './styles/index.css';
 import App from './App';
 import { migrateLegacyLocalData } from './lib/dbMigration';
+import { installGlobalErrorHandlers } from './lib/globalErrors';
+
+installGlobalErrorHandlers();
 
 void migrateLegacyLocalData().finally(() => {
   createRoot(document.getElementById('root')!).render(

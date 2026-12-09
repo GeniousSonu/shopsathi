@@ -65,8 +65,8 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 
 ## 6. Current status
 
-- Phase: Persistent sessions (7/15d), WebAuthn passkey quick login, and supermarket-grade barcode scanner
-- Last completed milestone: Persistent sessions + Passkeys + Supermarket-grade scanner (Part A, B, C)
+- Phase: Idempotent registration/shop selection, dynamic categories, fast search, product details/editing, and returns/exchanges/voids
+- Last completed milestone: Cross-cutting ActionButton + 5 Areas (Onboarding, Categories, Search, Product Details, Returns/Voids)
 - Preview URL: https://tillivo.pages.dev
 
 ## 7. Known issues and risks

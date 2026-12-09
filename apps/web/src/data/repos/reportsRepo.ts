@@ -5,6 +5,8 @@ import { enqueueOutbox } from '../sync/syncEngine';
 export interface DashboardReport {
   totalSalesPaise: number;
   billsCount: number;
+  returnsCount: number;
+  returnsTotalPaise: number;
   cashPaise: number;
   upiPaise: number;
   creditPaise: number;
@@ -31,7 +33,7 @@ export const reportsRepo = {
     const bizIds = params.businessId === 'all' ? businesses.map((b) => b.id) : [params.businessId];
     const bizSet = new Set(bizIds);
 
-    const [bills, billItems, payments, variants, movements, coinRows, creditRows] =
+    const [bills, billItems, payments, variants, movements, coinRows, creditRows, returnRows] =
       await Promise.all([
         db.bills
           .filter(
@@ -48,6 +50,9 @@ export const reportsRepo = {
           .filter((c) => bizSet.has(c.businessId) && c.createdAt >= cutoffIso)
           .toArray(),
         db.creditLedger.where('orgId').equals(params.orgId).toArray(),
+        db.returns
+          .filter((r) => bizSet.has(r.businessId) && r.createdAt >= cutoffIso)
+          .toArray(),
       ]);
 
     const billIdSet = new Set(bills.map((b) => b.id));
@@ -57,6 +62,8 @@ export const reportsRepo = {
       totalSalesPaise += b.totalPaise;
       discountTotalPaise += b.itemDiscountPaise + b.billDiscountPaise + b.coinDiscountPaise;
     }
+    const returnsTotalPaise = returnRows.reduce((sum, r) => sum + r.refundPaise, 0);
+    totalSalesPaise = Math.max(0, totalSalesPaise - returnsTotalPaise);
 
     let cashPaise = 0;
     let upiPaise = 0;
@@ -116,6 +123,8 @@ export const reportsRepo = {
     return {
       totalSalesPaise,
       billsCount: bills.length,
+      returnsCount: returnRows.length,
+      returnsTotalPaise,
       cashPaise,
       upiPaise,
       creditPaise,

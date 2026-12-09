@@ -85,3 +85,11 @@ Always deploy in this order to avoid client/server schema drift:
 - **Supabase Auth Settings:** Enable Custom Access Token Hook (`public.custom_access_token_hook`) in Auth > Hooks if on a plan that supports it, and keep refresh token rotation enabled with a 60s reuse interval and JWT expiry of 3600s.
 - **Custom Domain Note:** Passkeys are bound to `WEBAUTHN_RP_ID`. Moving from `tillivo.pages.dev` to a custom domain later requires updating `WEBAUTHN_RP_ID` / `WEBAUTHN_ORIGIN` and having users re-enable passkeys (password and staff PIN continue working without interruption).
 
+## 9. Idempotent Onboarding, Dynamic Categories & Returns v3 (Live Supabase)
+
+- **Apply new migrations to live Supabase `lbjmacztqjsubvqxkont`:**
+  1. `supabase/migrations/20261209000004_idempotent_onboarding_and_categories.sql`
+  2. `supabase/migrations/20261209000005_sync_push_v3_and_returns.sql`
+- **Redeploy Edge Function:** `owner-signup` (adds `idempotency_keys` support).
+- **Duplicate Audit:** Run `DATABASE_URL=<prod-db-url> pnpm audit:duplicates` (dry run first), then `pnpm audit:duplicates -- --fix` if empty duplicate businesses/categories are found.
+

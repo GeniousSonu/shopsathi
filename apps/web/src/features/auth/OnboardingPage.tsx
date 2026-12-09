@@ -8,6 +8,7 @@ import {
   type SupportedLanguage,
 } from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
+import { useAction } from '../../hooks/useAction';
 import { useAuth } from './AuthContext';
 
 export function OnboardingPage() {
@@ -22,8 +23,8 @@ export function OnboardingPage() {
     ? (i18n.language as SupportedLanguage)
     : 'en';
 
-  const handlePickType = async (businessType: BusinessType) => {
-    if (!session || savingType) return;
+  const pickAction = useAction(async (businessType: BusinessType) => {
+    if (!session) return;
     setSavingType(businessType);
     try {
       await authRepo.completeOnboarding({
@@ -33,10 +34,15 @@ export function OnboardingPage() {
         businessType,
       });
       await refreshSession();
-      navigate('/bill');
+      navigate('/bill', { replace: true });
     } finally {
       setSavingType(null);
     }
+  });
+
+  const handlePickType = (businessType: BusinessType) => {
+    if (!session || pickAction.pending) return;
+    void pickAction.run(businessType);
   };
 
   return (
@@ -46,6 +52,12 @@ export function OnboardingPage() {
           <h1 className="text-title text-ink">{t('onboarding.simpleTitle')}</h1>
           <p className="text-label text-ink-2">{t('onboarding.simpleHint')}</p>
         </div>
+
+        {pickAction.error && (
+          <div role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-label text-danger">
+            {pickAction.error.message}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {BUSINESS_TYPES.map((type) => {

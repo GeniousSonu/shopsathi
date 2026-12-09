@@ -50,6 +50,8 @@ export interface LocalCategory {
   id: string;
   businessId: string;
   name: string;
+  sortOrder?: number;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -105,6 +107,8 @@ export interface LocalProduct {
   categoryId: string | null;
   name: string;
   brand: string;
+  modelNo?: string;
+  description?: string;
   imageDataUrl: string | null;
   imageId?: string | null;
   quickSell: boolean;
@@ -221,6 +225,8 @@ export interface LocalBill {
   status: 'completed' | 'void';
   approvedBy: string | null;
   publicToken: string;
+  exchangeOf?: string | null;
+  needsReview?: boolean;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -291,6 +297,7 @@ export interface LocalReturn {
   refundPaise: number;
   reason: string;
   approvedBy: string | null;
+  exchangeBillId?: string | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;

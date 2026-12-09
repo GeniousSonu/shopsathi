@@ -65,7 +65,7 @@ export function ReportsPage() {
       });
       setDayCloseDiff(differencePaise);
     } catch {
-      // Ignore invalid input
+      setDayCloseDiff(null);
     }
   };
 

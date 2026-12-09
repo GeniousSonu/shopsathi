@@ -1,12 +1,14 @@
 import { barcodeCandidates, generateUuidV7, normalizeBarcode } from '@tillivo/shared';
 import {
   db,
+  type LocalAuditLog,
   type LocalCategory,
   type LocalProduct,
   type LocalStockMovement,
   type LocalVariant,
 } from '../../lib/db';
 import { enqueueOutbox } from '../sync/syncEngine';
+import { categoryRepo } from './categoryRepo';
 
 export interface VariantWithProduct {
   variant: LocalVariant;
@@ -46,31 +48,11 @@ export function generateInternalBarcode(prefix = 'SS'): string {
 
 export const catalogRepo = {
   async listCategories(businessId: string): Promise<LocalCategory[]> {
-    return db.categories.where('businessId').equals(businessId).sortBy('name');
+    return categoryRepo.listCategories(businessId);
   },
 
   async createCategory(businessId: string, name: string): Promise<LocalCategory> {
-    const clean = name.trim();
-    if (!clean) throw new Error('items.errors.categoryRequired');
-    const now = new Date().toISOString();
-    const cat: LocalCategory = {
-      id: generateUuidV7(),
-      businessId,
-      name: clean,
-      createdAt: now,
-      updatedAt: now,
-    };
-    await db.transaction('rw', [db.categories, db.outbox], async () => {
-      await db.categories.put(cat);
-      await enqueueOutbox(
-        db,
-        'categories',
-        'upsert',
-        cat.id,
-        cat as unknown as Record<string, unknown>,
-      );
-    });
-    return cat;
+    return categoryRepo.createCategory(businessId, name);
   },
 
   async findVariantByBarcode(
@@ -289,5 +271,302 @@ export const catalogRepo = {
     );
 
     return { product, variant };
+  },
+
+  async getProductDetail(productId: string, canViewCost: boolean) {
+    const product = await db.products.get(productId);
+    if (!product) return null;
+
+    const [variants, cat, movements, billItems, auditRows] = await Promise.all([
+      db.variants.where('productId').equals(productId).toArray(),
+      product.categoryId ? db.categories.get(product.categoryId) : Promise.resolve(undefined),
+      db.stockMovements.where('businessId').equals(product.businessId).toArray(),
+      db.billItems.where('businessId').equals(product.businessId).toArray(),
+      db.auditLog.where('businessId').equals(product.businessId).reverse().sortBy('createdAt'),
+    ]);
+
+    const variantIds = new Set(variants.map((v) => v.id));
+    const onHandByVar = new Map<string, number>();
+    const prodMovements: LocalStockMovement[] = [];
+    for (const m of movements) {
+      if (!variantIds.has(m.variantId)) continue;
+      prodMovements.push(m);
+      onHandByVar.set(m.variantId, (onHandByVar.get(m.variantId) ?? 0) + m.qtyDelta);
+    }
+    prodMovements.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    const cutoff30d = Date.now() - 30 * 86400_000;
+    let unitsSold30d = 0;
+    let lastSoldAt: string | null = null;
+    let usedInBills = false;
+    for (const bi of billItems) {
+      if (!variantIds.has(bi.variantId)) continue;
+      usedInBills = true;
+      if (Date.parse(bi.createdAt) >= cutoff30d) {
+        unitsSold30d += bi.qty;
+      }
+      if (!lastSoldAt || bi.createdAt > lastSoldAt) {
+        lastSoldAt = bi.createdAt;
+      }
+    }
+
+    const priceHistory = auditRows.filter(
+      (a) =>
+        (a.action === 'variant_price_change' || a.action === 'product_update') &&
+        (a.entityId === productId || variantIds.has(a.entityId ?? '')),
+    );
+
+    const safeVariants = variants.map((v) => ({
+      variant: canViewCost ? v : { ...v, costPaise: undefined },
+      onHand: onHandByVar.get(v.id) ?? 0,
+    }));
+
+    return {
+      product,
+      categoryName: cat && !cat.deletedAt ? cat.name : '',
+      variants: safeVariants,
+      movements: prodMovements.slice(0, 50),
+      priceHistory: priceHistory.slice(0, 30),
+      unitsSold30d,
+      lastSoldAt,
+      canHardDelete: prodMovements.length === 0 && !usedInBills,
+    };
+  },
+
+  async updateProductDetails(input: {
+    productId: string;
+    name: string;
+    brand: string;
+    categoryId: string | null;
+    modelNo?: string;
+    description?: string;
+    quickSell: boolean;
+  }): Promise<LocalProduct> {
+    const existing = await db.products.get(input.productId);
+    if (!existing) throw new Error('items.errors.notFound');
+    const cleanName = input.name.trim();
+    if (!cleanName) throw new Error('items.errors.nameRequired');
+
+    const now = new Date().toISOString();
+    const updated: LocalProduct = {
+      ...existing,
+      name: cleanName,
+      brand: input.brand.trim(),
+      categoryId: input.categoryId || null,
+      modelNo: input.modelNo?.trim() || undefined,
+      description: input.description?.trim() || undefined,
+      quickSell: input.quickSell,
+      updatedAt: now,
+    };
+
+    await db.transaction('rw', [db.products, db.outbox], async () => {
+      await db.products.put(updated);
+      await enqueueOutbox(
+        db,
+        'products',
+        'upsert',
+        updated.id,
+        updated as unknown as Record<string, unknown>,
+      );
+    });
+    return updated;
+  },
+
+  async updateVariantDetails(input: {
+    orgId: string;
+    userId: string;
+    variantId: string;
+    sku: string;
+    barcode: string;
+    size?: string;
+    color?: string;
+    mrpPaise: number;
+    pricePaise: number;
+    minPricePaise: number;
+    costPaise?: number;
+    reorderLevel: number;
+  }): Promise<LocalVariant> {
+    const existing = await db.variants.get(input.variantId);
+    if (!existing) throw new Error('items.errors.notFound');
+    if (input.minPricePaise > input.pricePaise) {
+      throw new Error('items.errors.minAbovePrice');
+    }
+
+    const barcode = input.barcode.trim() || existing.barcode;
+    const barcodeNorm = normalizeBarcode(barcode) || null;
+    const duplicate =
+      (barcodeNorm
+        ? await db.variants
+            .where('[businessId+barcodeNorm]')
+            .equals([existing.businessId, barcodeNorm])
+            .first()
+        : undefined) ??
+      (await db.variants
+        .where('[businessId+barcode]')
+        .equals([existing.businessId, barcode])
+        .first());
+
+    if (duplicate && duplicate.id !== existing.id) {
+      throw new Error('items.errors.duplicateBarcode');
+    }
+
+    const now = new Date().toISOString();
+    const updated: LocalVariant = {
+      ...existing,
+      sku: input.sku.trim() || barcode,
+      barcode,
+      barcodeNorm,
+      attributes: {
+        size: input.size?.trim() || undefined,
+        color: input.color?.trim() || undefined,
+      },
+      mrpPaise: input.mrpPaise,
+      pricePaise: input.pricePaise,
+      minPricePaise: input.minPricePaise,
+      costPaise: input.costPaise !== undefined ? input.costPaise : existing.costPaise,
+      reorderLevel: input.reorderLevel,
+      updatedAt: now,
+    };
+
+    const priceChanged =
+      existing.pricePaise !== updated.pricePaise ||
+      existing.mrpPaise !== updated.mrpPaise ||
+      existing.minPricePaise !== updated.minPricePaise;
+
+    await db.transaction('rw', [db.variants, db.auditLog, db.outbox], async () => {
+      await db.variants.put(updated);
+      await enqueueOutbox(
+        db,
+        'variants',
+        'upsert',
+        updated.id,
+        updated as unknown as Record<string, unknown>,
+      );
+
+      if (priceChanged) {
+        const audit: LocalAuditLog = {
+          id: generateUuidV7(),
+          orgId: input.orgId,
+          businessId: existing.businessId,
+          actor: input.userId,
+          action: 'variant_price_change',
+          entity: 'variant',
+          entityId: updated.id,
+          meta: {
+            oldPricePaise: existing.pricePaise,
+            newPricePaise: updated.pricePaise,
+            oldMrpPaise: existing.mrpPaise,
+            newMrpPaise: updated.mrpPaise,
+          },
+          createdAt: now,
+          updatedAt: now,
+        };
+        await db.auditLog.put(audit);
+        await enqueueOutbox(
+          db,
+          'audit_log',
+          'insert',
+          audit.id,
+          audit as unknown as Record<string, unknown>,
+        );
+      }
+    });
+
+    return updated;
+  },
+
+  async toggleProductActive(productId: string, active: boolean): Promise<void> {
+    const prod = await db.products.get(productId);
+    if (!prod) return;
+    const now = new Date().toISOString();
+    const updatedProd: LocalProduct = { ...prod, active, updatedAt: now };
+    const variants = await db.variants.where('productId').equals(productId).toArray();
+
+    await db.transaction('rw', [db.products, db.variants, db.outbox], async () => {
+      await db.products.put(updatedProd);
+      await enqueueOutbox(
+        db,
+        'products',
+        'upsert',
+        updatedProd.id,
+        updatedProd as unknown as Record<string, unknown>,
+      );
+      for (const v of variants) {
+        const uv = { ...v, active, updatedAt: now };
+        await db.variants.put(uv);
+        await enqueueOutbox(
+          db,
+          'variants',
+          'upsert',
+          uv.id,
+          uv as unknown as Record<string, unknown>,
+        );
+      }
+    });
+  },
+
+  async duplicateProductAsNew(productId: string): Promise<string> {
+    const prod = await db.products.get(productId);
+    if (!prod) throw new Error('items.errors.notFound');
+    const variants = await db.variants.where('productId').equals(productId).toArray();
+    const now = new Date().toISOString();
+    const newProdId = generateUuidV7();
+    const newProd: LocalProduct = {
+      ...prod,
+      id: newProdId,
+      name: `${prod.name} (Copy)`,
+      active: true,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await db.transaction('rw', [db.products, db.variants, db.outbox], async () => {
+      await db.products.put(newProd);
+      await enqueueOutbox(
+        db,
+        'products',
+        'upsert',
+        newProd.id,
+        newProd as unknown as Record<string, unknown>,
+      );
+      for (const v of variants) {
+        const newBarcode = generateInternalBarcode();
+        const nv: LocalVariant = {
+          ...v,
+          id: generateUuidV7(),
+          productId: newProdId,
+          barcode: newBarcode,
+          barcodeNorm: normalizeBarcode(newBarcode) || null,
+          sku: newBarcode,
+          active: true,
+          createdAt: now,
+          updatedAt: now,
+        };
+        await db.variants.put(nv);
+        await enqueueOutbox(
+          db,
+          'variants',
+          'upsert',
+          nv.id,
+          nv as unknown as Record<string, unknown>,
+        );
+      }
+    });
+
+    return newProdId;
+  },
+
+  async deleteUnusedProduct(productId: string): Promise<void> {
+    const detail = await this.getProductDetail(productId, true);
+    if (!detail) return;
+    if (!detail.canHardDelete) {
+      throw new Error('items.errors.cannotHardDeleteUsed');
+    }
+    await db.transaction('rw', [db.products, db.variants], async () => {
+      for (const { variant } of detail.variants) {
+        await db.variants.delete(variant.id);
+      }
+      await db.products.delete(productId);
+    });
   },
 };

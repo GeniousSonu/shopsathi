@@ -57,9 +57,14 @@ test.describe('Part A0/A3: Persistent sessions (never ask to log in after 1 minu
     await page2.goto('/bill');
     await expect(page2.getByRole('button', { name: 'Scan barcode' })).toBeVisible();
 
-    // (d) Reopen with network offline
+    // (d) Reopen with network offline (wait for SW precache ready first)
+    await page2.evaluate(async () => {
+      if ('serviceWorker' in navigator) {
+        await navigator.serviceWorker.ready;
+      }
+    });
     await context.setOffline(true);
-    await page2.reload();
+    await page2.reload().catch(() => undefined);
     await expect(page2.getByRole('button', { name: 'Scan barcode' })).toBeVisible();
 
     // (g) Flaky network during refresh when back online NEVER signs user out

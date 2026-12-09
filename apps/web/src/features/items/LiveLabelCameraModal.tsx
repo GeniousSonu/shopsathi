@@ -198,7 +198,7 @@ export function LiveLabelCameraModal({
       });
       setTorchOn(next);
     } catch {
-      // ignore unsupported torch error
+      setTorchSupported(false);
     }
   };
 

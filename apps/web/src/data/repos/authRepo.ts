@@ -31,7 +31,7 @@ import { extractEdgeError } from '../../lib/edgeError';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { authenticateWithPasskey } from '../../lib/passkey';
 import { broadcastAuthSync, flushOutboxWithTimeout } from '../sync/silentSync';
-import { requestPersistentStorage } from '../sync/syncEngine';
+import { enqueueOutbox, requestPersistentStorage } from '../sync/syncEngine';
 
 const MAX_PIN_ATTEMPTS = 5;
 const LOCK_MINUTES = 10;
@@ -85,12 +85,29 @@ export function dismissPendingRecoveryBanner(): void {
   }
 }
 
+export function getStoredActiveBusinessId(userId: string): string | null {
+  try {
+    return localStorage.getItem(`tillivo:active_biz:${userId}`);
+  } catch {
+    return null;
+  }
+}
+
+export function saveStoredActiveBusinessId(userId: string, businessId: string): void {
+  try {
+    localStorage.setItem(`tillivo:active_biz:${userId}`, businessId);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export interface OwnerSignUpInput {
   shopName: string;
   ownerName?: string;
   username: string;
   password: string;
   language: SupportedLanguage;
+  idempotencyKey?: string;
 }
 
 export interface OwnerSignUpResult {
@@ -230,6 +247,7 @@ export const authRepo = {
           username: cleanUsername,
           password: input.password,
           language: input.language,
+          idempotencyKey: input.idempotencyKey,
         },
       });
 
@@ -571,17 +589,24 @@ export const authRepo = {
       updatedAt: now,
     };
 
+    const storedBizId = getStoredActiveBusinessId(userId);
+    const activeBiz =
+      (storedBizId ? localBusinesses.find((b) => b.id === storedBizId) : undefined) ?? firstBiz;
+    saveStoredActiveBusinessId(userId, activeBiz.id);
+    const orgOnboardingState = (org as { onboarding_state?: string }).onboarding_state;
+    const onboardingCompleted = orgOnboardingState ? orgOnboardingState === 'completed' : true;
+
     const session: LocalSession = {
       key: 'current',
       userId,
       orgId: localOrg.id,
-      activeBusinessId: firstBiz.id,
+      activeBusinessId: activeBiz.id,
       displayName: profile.display_name,
       username: cleanUsername,
       role,
       permissions,
       maxDiscountPercent: membership.max_discount_percent ?? 100,
-      onboardingCompleted: true,
+      onboardingCompleted,
       expiresAt: sessionExpiryIso(),
       updatedAt: now,
     };
@@ -865,12 +890,13 @@ export const authRepo = {
 
   async completeOnboarding(input: OnboardingInput): Promise<LocalSession> {
     const now = new Date().toISOString();
-    const preloaded = getPreloadedCategories(input.businessType);
+    const preloaded = getPreloadedCategories(input.businessType, input.language);
     const orgDb = getOrgDb(input.orgId);
+    const seededCategories: Array<{ id: string; businessId: string; name: string; sortOrder: number; createdAt: string; updatedAt: string }> = [];
 
     await orgDb.transaction(
       'rw',
-      [orgDb.organizations, orgDb.businesses, orgDb.categories],
+      [orgDb.organizations, orgDb.businesses, orgDb.categories, orgDb.outbox],
       async () => {
         if (input.coinRules) {
           await orgDb.organizations.update(input.orgId, {
@@ -883,24 +909,61 @@ export const authRepo = {
           upiId: input.upiId?.trim() || null,
           updatedAt: now,
         });
+        const updatedBiz = await orgDb.businesses.get(input.businessId);
+        if (updatedBiz) {
+          await enqueueOutbox(
+            orgDb,
+            'businesses',
+            'upsert',
+            updatedBiz.id,
+            updatedBiz as unknown as Record<string, unknown>,
+          );
+        }
 
         const existingCats = await orgDb.categories
           .where('businessId')
           .equals(input.businessId)
           .count();
         if (existingCats === 0) {
-          await orgDb.categories.bulkAdd(
-            preloaded.map((name) => ({
+          for (let i = 0; i < preloaded.length; i++) {
+            const cat = {
               id: generateUuid(),
               businessId: input.businessId,
-              name,
+              name: preloaded[i]!,
+              sortOrder: (i + 1) * 10,
               createdAt: now,
               updatedAt: now,
-            })),
-          );
+            };
+            seededCategories.push(cat);
+            await orgDb.categories.put(cat);
+            await enqueueOutbox(
+              orgDb,
+              'categories',
+              'upsert',
+              cat.id,
+              cat as unknown as Record<string, unknown>,
+            );
+          }
         }
       },
     );
+
+    if (isSupabaseConfigured && supabase && navigator.onLine) {
+      try {
+        await supabase.rpc('complete_onboarding', {
+          p_org_id: input.orgId,
+          p_business_id: input.businessId,
+          p_business_type: input.businessType,
+          p_categories: seededCategories.map((c) => ({
+            id: c.id,
+            name: c.name,
+            sort_order: c.sortOrder,
+          })),
+        });
+      } catch {
+        // Outbox already holds the businesses & categories upserts if RPC fails offline/transiently
+      }
+    }
 
     await metaDb.sessions.update('current', {
       onboardingCompleted: true,

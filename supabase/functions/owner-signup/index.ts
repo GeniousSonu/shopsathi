@@ -16,7 +16,14 @@ Deno.serve(async (req) => {
       return rateLimitResponse(rl.retryAfterSeconds);
     }
 
-    const { shopName, ownerName, username, password, language = 'en' } = await req.json();
+    const {
+      shopName,
+      ownerName,
+      username,
+      password,
+      language = 'en',
+      idempotencyKey,
+    } = await req.json();
     const resolvedOwnerName = String(ownerName || shopName || '').trim();
 
     if (!shopName || !resolvedOwnerName || !username || !password || String(password).length < 6) {
@@ -33,6 +40,22 @@ Deno.serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+
+    const cleanIdemKey =
+      typeof idempotencyKey === 'string' && idempotencyKey.trim().length >= 8
+        ? idempotencyKey.trim().slice(0, 128)
+        : null;
+    if (cleanIdemKey) {
+      const { data: existingIdem } = await admin
+        .from('idempotency_keys')
+        .select('response')
+        .eq('key', cleanIdemKey)
+        .eq('scope', 'owner_signup')
+        .maybeSingle();
+      if (existingIdem?.response) {
+        return jsonResponse(existingIdem.response);
+      }
+    }
 
     const syntheticEmail = toAuthEmail(cleanUsername);
     const { data: userData, error: userErr } = await admin.auth.admin.createUser({
@@ -139,13 +162,28 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: subErr.message }, 500);
     }
 
-    return jsonResponse({
+    const responsePayload = {
       userId,
       orgId: org.id,
       businessId: business.id,
       shopCode,
       recoveryCodes: codes,
-    });
+    };
+    if (cleanIdemKey) {
+      await admin
+        .from('idempotency_keys')
+        .upsert(
+          {
+            key: cleanIdemKey,
+            user_id: userId,
+            scope: 'owner_signup',
+            response: responsePayload,
+          },
+          { onConflict: 'key' },
+        );
+    }
+
+    return jsonResponse(responsePayload);
   } catch (err) {
     return jsonResponse({ error: err instanceof Error ? err.message : 'Unexpected error' }, 500);
   }
