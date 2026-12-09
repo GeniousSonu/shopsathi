@@ -196,7 +196,20 @@
     "permissionTitle": "କ୍ୟାମେରା ଅନୁମତି ଆବଶ୍ୟକ",
     "permissionHelp": "ବାରକୋଡ୍ ସ୍କାନ୍ କରିବାକୁ Chrome ସେଟିଂସରେ କ୍ୟାମେରା ଅନୁମତି ଦିଅନ୍ତୁ, କିମ୍ବା ତଳେ କୋଡ୍ ଲେଖନ୍ତୁ।",
     "unavailableTitle": "କ୍ୟାମେରା ଉପଲବ୍ଧ ନାହିଁ",
-    "unavailableHelp": "ଜାରି ରଖିବାକୁ ତଳେ ବାରକୋଡ୍ ଲେଖନ୍ତୁ।"
+    "unavailableHelp": "ଜାରି ରଖିବାକୁ ତଳେ ବାରକୋଡ୍ ଲେଖନ୍ତୁ।",
+    "stateReady": "ସ୍କାନ୍ ପାଇଁ ପ୍ରସ୍ତୁତ",
+    "stateScanning": "ସ୍କାନ୍ ହେଉଛି...",
+    "stateAdded": "ଆଇଟମ୍ ଯୋଡ଼ାଗଲା",
+    "stateCaptured": "ସ୍କାନ୍ ହେଲା",
+    "stateNotFound": "ଆଇଟମ୍ ମିଳିଲା ନାହିଁ",
+    "stateCameraError": "କ୍ୟାମେରା ତ୍ରୁଟି",
+    "scanNext": "ପରବର୍ତ୍ତୀ ଆଇଟମ୍ ସ୍କାନ୍ କରନ୍ତୁ",
+    "scanAgain": "ପୁଣି ସ୍କାନ୍ କରନ୍ତୁ",
+    "done": "ସମାପ୍ତ",
+    "retryCamera": "କ୍ୟାମେରା ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ",
+    "notFoundMessage": "କୋଡ୍ {{code}} ପାଇଁ କୌଣସି ଆଇଟମ୍ ମିଳିଲା ନାହିଁ।",
+    "scannedCode": "ସ୍କାନ୍ ହୋଇଥିବା କୋଡ୍: {{code}}",
+    "addedToBill": "ବିଲ୍‌ରେ ଯୋଡ଼ାଗଲା: {{name}} ({{price}})"
   },
   "stock": {
     "title": "ଷ୍ଟକ୍",

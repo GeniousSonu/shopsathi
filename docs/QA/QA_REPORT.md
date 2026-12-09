@@ -8,7 +8,7 @@
 - **Scope:** Full end-to-end verification of Tillivo retail billing, inventory, product photos, on-device Label Reader (`tesseract.js`), silent sync, per-org Dexie DB, access control/entitlements, WhatsApp OTP/automation, multi-business, staff/permissions, reports, PWA, i18n (`en`, `hi`, `bn`, `or`), accessibility, and security.
 - **Test Environment:**
   - Production Vite PWA build (`apps/web/dist`, served via `vite preview --port 4173`)
-  - Local Postgres 16 (`shopsathi-pg` on port `54329`) with all 12 migrations applied (`00000000000000_init.sql` through `20261208000007_business_vocab.sql`)
+  - Local Postgres 16 (Docker container on port `54329`) with all 12 migrations applied (`00000000000000_init.sql` through `20261208000007_business_vocab.sql`)
   - Playwright Chromium (`360x800` mobile primary, `1280x800` desktop, `640x360` landscape, 4x CPU throttling)
   - QA-only seed/reset scripts (`scripts/qa-seed.mjs`, `scripts/qa-reset.mjs`) verified excluded from `apps/web/dist`.
 

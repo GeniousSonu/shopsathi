@@ -2,7 +2,6 @@
 
 Offline-first PWA for small Indian shops: barcode billing, inventory, cross-shop loyalty coins, Bluetooth ESC/POS printing, and WhatsApp bills.
 
-
 ## Monorepo Layout
 
 - `apps/web` — React 18 + Vite + TypeScript strict PWA (`@tillivo/web`)

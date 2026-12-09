@@ -37,7 +37,7 @@ import { customerRepo } from '../../data/repos/customerRepo';
 import { printReceipt } from '../../device/printer';
 import { shareBill } from '../../device/whatsapp';
 import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';
-import { BarcodeScannerModal } from '../items/BarcodeScannerModal';
+import { BarcodeScannerModal, type ScanFeedback } from '../items/BarcodeScannerModal';
 import { ProductThumbnail } from '../items/ProductThumbnail';
 import type { LocalCustomer, LocalHeldBill } from '../../lib/db';
 import { db } from '../../lib/db';
@@ -66,6 +66,9 @@ export function BillPage() {
   const [approverPin, setApproverPin] = useState('');
   const [approvedBy, setApprovedBy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [lastAddedNotice, setLastAddedNotice] = useState<{ name: string; price: string } | null>(
+    null,
+  );
 
   // Customer & Coins
   const [customerQuery, setCustomerQuery] = useState('');
@@ -239,18 +242,26 @@ export function BillPage() {
     });
   };
 
-  const handleBarcodeAdd = async (code: string) => {
-    if (!session) return;
+  const handleBarcodeAdd = async (code: string): Promise<ScanFeedback> => {
+    if (!session) return { status: 'not_found', code };
     const found = await catalogRepo.findVariantByBarcode(
       session.activeBusinessId,
       code,
       canViewCost,
     );
     if (!found) {
+      setLastAddedNotice(null);
       setError(t('bill.errors.itemNotFound', { code }));
-      return;
+      return { status: 'not_found', code };
     }
     addVariantToCart(found);
+    const price = formatINR(found.variant.pricePaise);
+    setLastAddedNotice({ name: found.product.name, price });
+    return {
+      status: 'added',
+      productName: found.product.name,
+      detail: price,
+    };
   };
 
   const handleQuickCodeSubmit = (e: React.FormEvent) => {
@@ -666,6 +677,18 @@ export function BillPage() {
             </span>
           </div>
 
+          {lastAddedNotice && !error && (
+            <div
+              role="status"
+              className="rounded-sm bg-success-soft px-3 py-2 text-label font-medium text-success"
+            >
+              {t('scanner.addedToBill', {
+                name: lastAddedNotice.name,
+                price: lastAddedNotice.price,
+              })}
+            </div>
+          )}
+
           {error && (
             <div
               role="alert"
@@ -831,6 +854,18 @@ export function BillPage() {
           {t('bill.addCode')}
         </button>
       </form>
+
+      {lastAddedNotice && !error && (
+        <div
+          role="status"
+          className="rounded-sm bg-success-soft px-3 py-2 text-label font-medium text-success"
+        >
+          {t('scanner.addedToBill', {
+            name: lastAddedNotice.name,
+            price: lastAddedNotice.price,
+          })}
+        </div>
+      )}
 
       {error && (
         <div role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-label text-danger">
@@ -1203,8 +1238,8 @@ export function BillPage() {
 
       <BarcodeScannerModal
         open={scannerOpen}
-        continuous
-        onScan={(code) => void handleBarcodeAdd(code)}
+        pauseAfterScan
+        onScan={handleBarcodeAdd}
         onClose={() => setScannerOpen(false)}
       />
     </section>

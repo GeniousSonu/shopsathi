@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test';
+import { signupOwner } from './supabaseMock';
+
+test.use({
+  launchOptions: {
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  },
+});
+
+test.describe('Scanner UX: Add Product barcode/QR scan & Billing scan-and-pause states', () => {
+  test('Add Product shows Scan button on mobile and fills barcode; Billing pauses after scan with clear feedback', async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await signupOwner(page, context, { shopName: 'Scanner Shop', username: 'scanowner' });
+
+    // 1. Add Product: Scan button visible next to Barcode on 360px mobile
+    await page.getByRole('link', { name: 'Items', exact: true }).click();
+    await page.getByRole('link', { name: 'Add item', exact: true }).click();
+
+    const scanBtn = page.getByRole('button', { name: 'Scan', exact: true });
+    await expect(scanBtn).toBeVisible();
+    await scanBtn.click();
+
+    await expect(page.getByRole('dialog', { name: 'Scan barcode' })).toBeVisible();
+    await expect(page.getByTestId('scanner-status-pill')).toHaveText('Ready to scan');
+
+    await page.getByLabel('Or type barcode / quick code').fill('8901112223334');
+    await page.getByRole('button', { name: 'Use code' }).click();
+
+    await expect(page.getByRole('dialog', { name: 'Scan barcode' })).toHaveCount(0);
+    await expect(page.getByLabel('Barcode')).toHaveValue('8901112223334');
+    await expect(page.getByText('Scanned code: 8901112223334')).toBeVisible();
+
+    await page.getByLabel('Product name').fill('Scan Test Sneaker');
+    await page.getByLabel('Selling price (₹)').fill('499');
+    await page.getByRole('button', { name: 'Save item' }).click();
+    await page.getByRole('button', { name: 'Skip' }).click();
+    await expect(page.getByText('Scan Test Sneaker')).toBeVisible();
+
+    // 2. Billing: scan pauses camera, adds item, shows confirmation, allows Scan next item & handles Not Found
+    await page.getByRole('link', { name: 'Bill', exact: true }).click();
+    await page.getByRole('button', { name: 'Scan barcode' }).click();
+
+    await expect(page.getByTestId('scanner-status-pill')).toHaveText('Ready to scan');
+    await page.getByLabel('Or type barcode / quick code').fill('8901112223334');
+    await page.getByRole('button', { name: 'Use code' }).click();
+
+    // Scanner stops live video & shows Product added card with product details
+    await expect(page.getByTestId('scanner-status-pill')).toHaveText('Product added');
+    await expect(page.getByTestId('scanner-added-card')).toBeVisible();
+    await expect(page.getByTestId('scanner-added-card')).toContainText('Scan Test Sneaker');
+    await expect(page.locator('dialog video, [role="dialog"] video')).toHaveCount(0);
+
+    // User manually restarts scanning for next item
+    await page.getByRole('button', { name: 'Scan next item' }).click();
+    await expect(page.getByTestId('scanner-status-pill')).toHaveText('Ready to scan');
+
+    // Unknown barcode shows Product not found card
+    await page.getByLabel('Or type barcode / quick code').fill('9999999999999');
+    await page.getByRole('button', { name: 'Use code' }).click();
+    await expect(page.getByTestId('scanner-status-pill')).toHaveText('Product not found');
+    await expect(page.getByTestId('scanner-not-found-card')).toContainText('9999999999999');
+
+    await page
+      .getByTestId('scanner-not-found-card')
+      .getByRole('button', { name: 'Close scanner' })
+      .click();
+    await expect(page.getByRole('dialog', { name: 'Scan barcode' })).toHaveCount(0);
+
+    // Cart has exactly 1x Scan Test Sneaker (no duplicate scan)
+    await expect(page.getByText('Scan Test Sneaker')).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+  });
+});

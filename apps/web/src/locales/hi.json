@@ -196,7 +196,20 @@
     "permissionTitle": "कैमरा अनुमति आवश्यक है",
     "permissionHelp": "बारकोड स्कैन करने के लिए Chrome सेटिंग्स में कैमरा अनुमति दें, या नीचे कोड लिखें।",
     "unavailableTitle": "कैमरा उपलब्ध नहीं है",
-    "unavailableHelp": "जारी रखने के लिए नीचे बारकोड लिखें।"
+    "unavailableHelp": "जारी रखने के लिए नीचे बारकोड लिखें।",
+    "stateReady": "स्कैन के लिए तैयार",
+    "stateScanning": "स्कैन हो रहा है...",
+    "stateAdded": "उत्पाद जोड़ा गया",
+    "stateCaptured": "स्कैन हो गया",
+    "stateNotFound": "उत्पाद नहीं मिला",
+    "stateCameraError": "कैमरा त्रुटि",
+    "scanNext": "अगला आइटम स्कैन करें",
+    "scanAgain": "फिर स्कैन करें",
+    "done": "हो गया",
+    "retryCamera": "कैमरा फिर से चालू करें",
+    "notFoundMessage": "कोड {{code}} के लिए कोई उत्पाद नहीं मिला।",
+    "scannedCode": "स्कैन किया गया कोड: {{code}}",
+    "addedToBill": "बिल में जोड़ा गया: {{name}} ({{price}})"
   },
   "stock": {
     "title": "स्टॉक",

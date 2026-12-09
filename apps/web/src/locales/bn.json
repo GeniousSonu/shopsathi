@@ -196,7 +196,20 @@
     "permissionTitle": "ক্যামেরার অনুমতি প্রয়োজন",
     "permissionHelp": "বারকোড স্ক্যান করতে Chrome সেটিংস থেকে ক্যামেরার অনুমতি দিন, অথবা নিচে কোড লিখুন।",
     "unavailableTitle": "ক্যামেরা পাওয়া যাচ্ছে না",
-    "unavailableHelp": "চালিয়ে যেতে নিচে বারকোড লিখুন।"
+    "unavailableHelp": "চালিয়ে যেতে নিচে বারকোড লিখুন।",
+    "stateReady": "স্ক্যানের জন্য প্রস্তুত",
+    "stateScanning": "স্ক্যান হচ্ছে...",
+    "stateAdded": "পণ্য যোগ হয়েছে",
+    "stateCaptured": "স্ক্যান সম্পন্ন",
+    "stateNotFound": "পণ্য পাওয়া যায়নি",
+    "stateCameraError": "ক্যামেরা ত্রুটি",
+    "scanNext": "পরের আইটেম স্ক্যান করুন",
+    "scanAgain": "আবার স্ক্যান করুন",
+    "done": "সম্পন্ন",
+    "retryCamera": "ক্যামেরা আবার চেষ্টা করুন",
+    "notFoundMessage": "কোড {{code}} এর জন্য কোনো পণ্য পাওয়া যায়নি।",
+    "scannedCode": "স্ক্যান করা কোড: {{code}}",
+    "addedToBill": "বিলে যোগ হয়েছে: {{name}} ({{price}})"
   },
   "stock": {
     "title": "স্টক",

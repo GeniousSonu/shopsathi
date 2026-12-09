@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Barcode, Camera, Check, Eraser, Plus, RefreshCw, ScanText, Sparkles } from 'lucide-react';
+import {
+  Barcode,
+  Camera,
+  Check,
+  Eraser,
+  Plus,
+  RefreshCw,
+  ScanBarcode,
+  ScanText,
+  Sparkles,
+} from 'lucide-react';
 import {
   hasPermission,
   parseLabel,
@@ -16,6 +26,7 @@ import { vocabRepo } from '../../data/repos/vocabRepo';
 import type { ProcessedProductImage } from '../../device/imageProcessor';
 import { LivePhotoCameraModal } from './LivePhotoCameraModal';
 import { LiveLabelCameraModal, type LabelScanOutput } from './LiveLabelCameraModal';
+import { BarcodeScannerModal } from './BarcodeScannerModal';
 import { ProductThumbnail } from './ProductThumbnail';
 import type { LocalCategory } from '../../lib/db';
 
@@ -45,6 +56,8 @@ export function ProductFormPage() {
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
   const [imageId, setImageId] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
+  const [scannedCodeNotice, setScannedCodeNotice] = useState<string | null>(null);
   const [labelCameraOpen, setLabelCameraOpen] = useState(searchParams.get('scanLabel') === '1');
   const [quotaFull, setQuotaFull] = useState(false);
   const [afterSavePrompt, setAfterSavePrompt] = useState(false);
@@ -427,37 +440,62 @@ export function ProductFormPage() {
           </div>
         )}
 
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <div className="flex items-center justify-between mb-1">
-              <label htmlFor="item-barcode" className="block text-label text-ink">
-                {t('items.barcode')}
-              </label>
-              {suggestedFields.barcode && !dirtyFields.has('barcode') && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
-                  <Sparkles className="h-3 w-3" /> {t('labelReader.suggested')}
-                </span>
-              )}
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex-1 min-w-[160px]">
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="item-barcode" className="block text-label text-ink">
+                  {t('items.barcode')}
+                </label>
+                {suggestedFields.barcode && !dirtyFields.has('barcode') && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+                    <Sparkles className="h-3 w-3" /> {t('labelReader.suggested')}
+                  </span>
+                )}
+              </div>
+              <input
+                id="item-barcode"
+                type="text"
+                value={barcode}
+                onChange={(e) => {
+                  markDirty('barcode');
+                  setScannedCodeNotice(null);
+                  setBarcode(e.target.value);
+                }}
+                className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink tabular-nums"
+              />
             </div>
-            <input
-              id="item-barcode"
-              type="text"
-              value={barcode}
-              onChange={(e) => {
-                markDirty('barcode');
-                setBarcode(e.target.value);
+            <button
+              type="button"
+              disabled={isReadOnly}
+              onClick={() => {
+                setCameraOpen(false);
+                setLabelCameraOpen(false);
+                setBarcodeScannerOpen(true);
               }}
-              className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink tabular-nums"
-            />
+              className="inline-flex items-center gap-1.5 rounded-md border border-accent-border bg-accent-soft px-3 min-h-touch text-label font-semibold text-accent disabled:opacity-50"
+            >
+              <ScanBarcode className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t('items.scan')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                markDirty('barcode');
+                setScannedCodeNotice(null);
+                setBarcode(generateInternalBarcode());
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink"
+            >
+              <Barcode className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t('items.generateBarcode')}</span>
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setBarcode(generateInternalBarcode())}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink"
-          >
-            <Barcode className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t('items.generateBarcode')}</span>
-          </button>
+          {scannedCodeNotice && (
+            <p className="text-caption font-medium text-success" role="status">
+              {t('scanner.scannedCode', { code: scannedCodeNotice })}
+            </p>
+          )}
         </div>
 
         <div>
@@ -791,6 +829,17 @@ export function ProductFormPage() {
         ocrLang={multiLangOcr ? 'eng+hin+ben+ori' : 'eng'}
         onResult={(out) => void handleLabelResult(out)}
         onClose={() => setLabelCameraOpen(false)}
+      />
+
+      <BarcodeScannerModal
+        open={barcodeScannerOpen}
+        onScan={(code) => {
+          markDirty('barcode');
+          setBarcode(code);
+          setScannedCodeNotice(code);
+          return { status: 'captured', code };
+        }}
+        onClose={() => setBarcodeScannerOpen(false)}
       />
     </section>
   );

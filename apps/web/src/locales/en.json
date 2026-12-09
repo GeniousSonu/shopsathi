@@ -196,7 +196,20 @@
     "permissionTitle": "Camera permission needed",
     "permissionHelp": "Allow camera access in Chrome settings to scan barcodes, or type the code below.",
     "unavailableTitle": "Camera unavailable",
-    "unavailableHelp": "Type the barcode below to continue."
+    "unavailableHelp": "Type the barcode below to continue.",
+    "stateReady": "Ready to scan",
+    "stateScanning": "Scanning...",
+    "stateAdded": "Product added",
+    "stateCaptured": "Scanned",
+    "stateNotFound": "Product not found",
+    "stateCameraError": "Camera error",
+    "scanNext": "Scan next item",
+    "scanAgain": "Scan again",
+    "done": "Done",
+    "retryCamera": "Retry camera",
+    "notFoundMessage": "No product found for code {{code}}.",
+    "scannedCode": "Scanned code: {{code}}",
+    "addedToBill": "Added to bill: {{name}} ({{price}})"
   },
   "stock": {
     "title": "Stock",
