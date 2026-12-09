@@ -209,7 +209,18 @@
     "retryCamera": "ক্যামেরা আবার চেষ্টা করুন",
     "notFoundMessage": "কোড {{code}} এর জন্য কোনো পণ্য পাওয়া যায়নি।",
     "scannedCode": "স্ক্যান করা কোড: {{code}}",
-    "addedToBill": "বিলে যোগ হয়েছে: {{name}} ({{price}})"
+    "addedToBill": "বিলে যোগ হয়েছে: {{name}} ({{price}})",
+    "stateNonProductQr": "পণ্যের বারকোড নয়",
+    "nonProductQrUpi": "এটি UPI পেমেন্ট QR কোড, পণ্যের বারকোড নয়।",
+    "nonProductQrGeneric": "এই QR কোডটি একটি লিঙ্ক বা Wi-Fi সেটআপ, পণ্যের বারকোড নয়।",
+    "addedBanner": "যোগ হয়েছে: {{item}}",
+    "addItem": "আইটেম যোগ করুন",
+    "scanManyToggle": "একসাথে অনেক আইটেম স্ক্যান করুন",
+    "fromPhoto": "ছবি থেকে স্ক্যান করুন",
+    "testTitle": "স্ক্যানার পরীক্ষা",
+    "testHint": "ক্যামেরা বা স্ক্যানার গান ঠিকমতো কাজ করছে কিনা দেখতে যেকোনো বারকোড স্ক্যান করুন।",
+    "testButton": "বারকোড স্ক্যানার পরীক্ষা করুন",
+    "testSuccess": "স্ক্যানার কাজ করছে! কোড: {{code}}"
   },
   "stock": {
     "title": "স্টক",
@@ -398,7 +409,14 @@
     "storageTitle": "স্টোরেজ",
     "photosUsage": "ছবি: {{usedMb}} MB / {{quotaMb}} MB",
     "photoStorageNear": "ছবির স্টোরেজ প্রায় পূর্ণ।",
-    "photoStorageFull": "ছবির স্টোরেজ পূর্ণ। সহায়তায় যোগাযোগ করুন।"
+    "photoStorageFull": "ছবির স্টোরেজ পূর্ণ। সহায়তায় যোগাযোগ করুন।",
+    "staffLoginDuration": "স্টাফ লগইন সময়সীমা",
+    "days7": "৭ দিন",
+    "days15": "১৫ দিন",
+    "loggedInDevices": "লগ-ইন করা ডিভাইস",
+    "logoutEverywhere": "সব জায়গা থেকে লগ আউট করুন",
+    "logoutDevice": "ডিভাইস লগ আউট",
+    "noOtherDevices": "এখনও কোনো সক্রিয় ডিভাইস নেই।"
   },
   "reports": {
     "days1": "আজ",
@@ -552,5 +570,28 @@
     "enableIndianScripts": "হিন্দি, বাংলা ও ওড়িয়া লেবেল পড়ুন",
     "resetLearnedWords": "শেখা শব্দ রিসেট করুন",
     "learnedWordsCleared": "শেখা শব্দ মুছে ফেলা হয়েছে"
+  },
+  "passkey": {
+    "promptTitle": "ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক দিয়ে দ্রুত লগইন করুন",
+    "notNow": "এখন নয়",
+    "enableButton": "চালু করুন",
+    "quickLoginTitle": "দ্রুত লগইন (ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক)",
+    "enabledNotice": "এই ফোনের জন্য ফিঙ্গারপ্রিন্ট / স্ক্রিন লক চালু হয়েছে।",
+    "setupFailed": "ফিঙ্গারপ্রিন্ট / স্ক্রিন লক সেট করা যায়নি। পাসওয়ার্ড বা পিন ব্যবহার করুন।",
+    "lockAfterLabel": "ফিরে এলে অ্যাপ লক করুন",
+    "lockNever": "কখনো না",
+    "lock1m": "১ মিনিট",
+    "lock5m": "৫ মিনিট",
+    "lock15m": "১৫ মিনিট",
+    "allowStaff": "স্টাফদের ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক ব্যবহার করতে দিন",
+    "remove": "সরান",
+    "loginWithPasskey": "ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক দিয়ে লগইন করুন",
+    "signingIn": "যাচাই হচ্ছে...",
+    "loginFailedFallback": "যাচাই করা যায়নি। ইউজারনেম ও পাসওয়ার্ড বা পিন ব্যবহার করুন।",
+    "lockTitle": "{{brand}} আনলক করুন",
+    "unlockButton": "আনলক করুন",
+    "unlocking": "খুলছে...",
+    "unlockFailed": "যাচাই করা যায়নি। আবার চেষ্টা করুন অথবা পাসওয়ার্ড / পিন ব্যবহার করুন।",
+    "usePasswordPin": "পাসওয়ার্ড / পিন ব্যবহার করুন"
   }
 }

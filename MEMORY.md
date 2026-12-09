@@ -65,8 +65,8 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 
 ## 6. Current status
 
-- Phase: Silent instant sync, per-org Dexie isolation, demo removal, access control, and safe data reset
-- Last completed milestone: Silent sync + Access control + Demo removal + Safe wipe
+- Phase: Persistent sessions (7/15d), WebAuthn passkey quick login, and supermarket-grade barcode scanner
+- Last completed milestone: Persistent sessions + Passkeys + Supermarket-grade scanner (Part A, B, C)
 - Preview URL: https://tillivo.pages.dev
 
 ## 7. Known issues and risks
@@ -84,6 +84,8 @@ Tracked in `PRD.md` Section 17. Defaults applied for autonomous run:
 ## 8. Session log (newest first)
 
 Format: date, who, what was done, what is next, anything the next agent must know.
+
+- 2026-12-09 | antigravity | Done: Part A (single-flight auth refresh via Web Locks, IndexedDB auth storage, proactive refresh, transient-error guard, `device_sessions` 15d/7d/90d sliding policy, Settings > Account > Logged-in devices & Staff login duration), Part B (WebAuthn passkeys `webauthn_credentials`/`webauthn_challenges`, 5 Edge Functions, `LockScreen` offline P-256 unlock preserving cart, `PasskeyPromptCard`), Part C (`barcode-detector` self-hosted `/scan/zxing_reader.wasm` in `scannerWorker.ts`, `CameraManager` leak-tracked state machine, GS1 checksum + 2-read confirm, `variants.barcode_norm` migration + Dexie v8, keyboard-wedge `useScannerGun`, `BillPage` "Scan next", Settings Scanner check, `bench:scan` 100% accuracy). | Next: Apply `20261209000001..03` migrations & passkey Edge Functions to live Supabase `lbjmacztqjsubvqxkont` per `docs/MANUAL_STEPS.md`. | Notes: All quality gates, 408 RLS matrix, sync contract, schema audit, and Playwright E2E suites pass.
 
 - 2026-12-09 | antigravity | Done: Autonomous QA (`docs/QA/QA_REPORT.md`, `TEST_MATRIX.md` 28/28 pass, `BUGS.md` 6 fixed incl. `BUG-002` `staffRepo` `metaDb`, `BUG-003` `billRepo.verifyApproverPin` `metaDb`, `BUG-004` mobile cashier `/more` logout, `BUG-005` 48px touch targets, `BUG-007` `on-accent` white text on `#702BC5` buttons; 25/25 Playwright E2E pass, 408 RLS matrix assertions pass). | Next: Apply `20261208000007_business_vocab.sql` to live Supabase `lbjmacztqjsubvqxkont`, check GitHub Actions billing/secrets, and run real-device Android checks per `docs/MANUAL_STEPS.md`. | Notes: Annotated tag `qa-pass-20261209` pushed to `origin`.
 - 2026-12-08 | antigravity | Done: Implemented on-device Label Reader (`tesseract.js` self-hosted under `/ocr/`, `parseLabel`, `extractDominantColors`, `business_vocab` synced table + RLS matrix 408 assertions, `LiveLabelCameraModal`, `ProductFormPage` suggestions/same-model-new-size/dominant-color chips, `Settings > Label reader`, 4-lang i18n, `bench:ocr`, and `e2e/label-reader.spec.ts`). | Next: Apply `20261208000007_business_vocab.sql` to live Supabase `lbjmacztqjsubvqxkont` (MCP timed out) and run real-device shoe-box label checks per `docs/MANUAL_STEPS.md`. | Notes: 100% on-device OCR; zero text/image telemetry leaves device.

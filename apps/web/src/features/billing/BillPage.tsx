@@ -13,7 +13,7 @@ import {
   ScanBarcode,
   Trash2,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   BRAND,
   DEFAULT_COIN_RULES,
@@ -31,6 +31,7 @@ import {
 } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { RecoveryBannerCard } from '../auth/RecoveryBannerCard';
+import { PasskeyPromptCard } from '../auth/PasskeyPromptCard';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import { billRepo, type CompletedBillBundle } from '../../data/repos/billRepo';
 import { customerRepo } from '../../data/repos/customerRepo';
@@ -38,6 +39,7 @@ import { printReceipt } from '../../device/printer';
 import { shareBill } from '../../device/whatsapp';
 import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';
 import { BarcodeScannerModal, type ScanFeedback } from '../items/BarcodeScannerModal';
+import { useScannerGun } from '../../device/scannerGun';
 import { ProductThumbnail } from '../items/ProductThumbnail';
 import type { LocalCustomer, LocalHeldBill } from '../../lib/db';
 import { db } from '../../lib/db';
@@ -48,6 +50,7 @@ interface CartRow extends CartLineInput {
 
 export function BillPage() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const { session, organization, business, accessEvaluation } = useAuth();
   const isReadOnly = accessEvaluation.state === 'read_only';
   const [syncIssueAlert, setSyncIssueAlert] = useState(false);
@@ -263,6 +266,13 @@ export function BillPage() {
       detail: price,
     };
   };
+
+  useScannerGun({
+    enabled: !scannerOpen && !isReadOnly && step === 'cart',
+    onScan: (code) => {
+      void handleBarcodeAdd(code);
+    },
+  });
 
   const handleQuickCodeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -796,6 +806,7 @@ export function BillPage() {
   return (
     <section className="mx-auto max-w-[1280px] space-y-3 pb-24">
       <RecoveryBannerCard />
+      <PasskeyPromptCard />
       {session?.role === 'owner' && syncIssueAlert && !syncIssueDismissed && (
         <div
           role="status"
@@ -858,12 +869,22 @@ export function BillPage() {
       {lastAddedNotice && !error && (
         <div
           role="status"
-          className="rounded-sm bg-success-soft px-3 py-2 text-label font-medium text-success"
+          className="flex items-center justify-between gap-2 rounded-sm bg-success-soft px-3 py-2 text-label font-medium text-success"
         >
-          {t('scanner.addedToBill', {
-            name: lastAddedNotice.name,
-            price: lastAddedNotice.price,
-          })}
+          <span>
+            {t('scanner.addedToBill', {
+              name: lastAddedNotice.name,
+              price: lastAddedNotice.price,
+            })}
+          </span>
+          <button
+            type="button"
+            onClick={() => setScannerOpen(true)}
+            className="inline-flex items-center gap-1 rounded-md bg-accent hover:bg-accent-hover px-3 min-h-touch text-label font-semibold text-on-accent shrink-0"
+          >
+            <ScanBarcode className="h-4 w-4" aria-hidden="true" />
+            <span>{t('scanner.scanNext')}</span>
+          </button>
         </div>
       )}
 
@@ -1238,8 +1259,12 @@ export function BillPage() {
 
       <BarcodeScannerModal
         open={scannerOpen}
-        pauseAfterScan
+        allowContinuous
         onScan={handleBarcodeAdd}
+        onAddMissingItem={(code) => {
+          setScannerOpen(false);
+          navigate(`/items/new?barcode=${encodeURIComponent(code)}`);
+        }}
         onClose={() => setScannerOpen(false)}
       />
     </section>

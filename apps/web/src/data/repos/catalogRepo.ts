@@ -1,4 +1,4 @@
-import { generateUuidV7 } from '@tillivo/shared';
+import { barcodeCandidates, generateUuidV7, normalizeBarcode } from '@tillivo/shared';
 import {
   db,
   type LocalCategory,
@@ -78,12 +78,23 @@ export const catalogRepo = {
     barcode: string,
     canViewCost: boolean,
   ): Promise<VariantWithProduct | null> {
-    const clean = barcode.trim();
-    if (!clean) return null;
-    const variant = await db.variants
-      .where('[businessId+barcode]')
-      .equals([businessId, clean])
-      .first();
+    const candidates = barcodeCandidates(barcode);
+    if (candidates.length === 0) return null;
+
+    let variant: LocalVariant | undefined;
+    for (const candidate of candidates) {
+      variant = await db.variants
+        .where('[businessId+barcodeNorm]')
+        .equals([businessId, candidate])
+        .first();
+      if (variant && variant.active) break;
+      variant = await db.variants
+        .where('[businessId+barcode]')
+        .equals([businessId, candidate])
+        .first();
+      if (variant && variant.active) break;
+      variant = undefined;
+    }
     if (!variant || !variant.active) return null;
     const product = await db.products.get(variant.productId);
     if (!product || !product.active) return null;
@@ -169,13 +180,21 @@ export const catalogRepo = {
     variant: LocalVariant;
   }> {
     const barcode = input.barcode.trim() || generateInternalBarcode();
+    const barcodeNorm = normalizeBarcode(barcode) || null;
     const sku = input.sku.trim() || barcode;
 
-    // Duplicate barcode protection per (businessId, barcode)
-    const duplicate = await db.variants
-      .where('[businessId+barcode]')
-      .equals([input.businessId, barcode])
-      .first();
+    // Duplicate barcode protection per (businessId, barcodeNorm)
+    const duplicate =
+      (barcodeNorm
+        ? await db.variants
+            .where('[businessId+barcodeNorm]')
+            .equals([input.businessId, barcodeNorm])
+            .first()
+        : undefined) ??
+      (await db.variants
+        .where('[businessId+barcode]')
+        .equals([input.businessId, barcode])
+        .first());
 
     if (duplicate && duplicate.id !== input.variantId) {
       throw new Error('items.errors.duplicateBarcode');
@@ -205,6 +224,7 @@ export const catalogRepo = {
       businessId: input.businessId,
       sku,
       barcode,
+      barcodeNorm,
       attributes: {
         size: input.size.trim() || undefined,
         color: input.color.trim() || undefined,

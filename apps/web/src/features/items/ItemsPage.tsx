@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import type { LocalCategory } from '../../lib/db';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
+import { useScannerGun } from '../../device/scannerGun';
 import { ProductThumbnail } from './ProductThumbnail';
 
 export function ItemsPage() {
@@ -86,6 +87,13 @@ export function ItemsPage() {
       setSearch(code);
     }
   };
+
+  useScannerGun({
+    enabled: !scannerOpen,
+    onScan: (code) => {
+      void handleScanLookup(code);
+    },
+  });
 
   return (
     <section className="mx-auto max-w-[1280px] space-y-4">

@@ -1,0 +1,12 @@
+project_id = "lbjmacztqjsubvqxkont"
+
+[auth]
+site_url = "https://tillivo.pages.dev"
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 60
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+

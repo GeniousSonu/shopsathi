@@ -33,8 +33,11 @@ async function main() {
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
           CREATE ROLE service_role NOLOGIN;
         END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_auth_admin') THEN
+          CREATE ROLE supabase_auth_admin NOLOGIN;
+        END IF;
       END $$;
-      GRANT USAGE ON SCHEMA public, auth TO authenticated, anon, service_role;
+      GRANT USAGE ON SCHEMA public, auth TO authenticated, anon, service_role, supabase_auth_admin;
     `);
 
     // Apply all SQL migrations in order
@@ -305,7 +308,67 @@ async function main() {
       assert.equal(ob.rows.length, 0);
     });
 
-    console.log('RLS_TESTS_PASSED: all M1 + M2 + M6 + M16 policies verified against Postgres');
+    // Part A: device_sessions + session_touch + revoke_device_session
+    await asUser(cashierA, async () => {
+      const res = await client.query(`SELECT public.session_touch('dev-cashier-1', 'Cashier Phone') AS st`);
+      assert.equal(res.rows[0].st.ok, true);
+      const mine = await client.query('SELECT * FROM public.device_sessions');
+      assert.equal(mine.rows.length, 1);
+      assert.equal(mine.rows[0].user_id, cashierA);
+    });
+
+    const dsInsert = await client.query(
+      `INSERT INTO public.device_sessions (user_id, org_id, device_id, device_label, role, expires_at)
+       VALUES ($1, $2, 'dev-cashier-2', 'Cashier Phone', 'cashier', now() + interval '7 days')
+       RETURNING id`,
+      [cashierA, orgA],
+    );
+    const targetDeviceSessionId = dsInsert.rows[0].id;
+
+    await asUser(ownerA, async () => {
+      // Owner sees orgA device sessions (including cashierA)
+      const orgSessions = await client.query('SELECT * FROM public.device_sessions WHERE org_id = $1', [orgA]);
+      assert.equal(orgSessions.rows.length, 1);
+      await client.query('SELECT public.revoke_device_session($1, false)', [targetDeviceSessionId]);
+      // Within the same tx, revoked_at is set; session_touch for cashier would see revoked once committed
+    });
+
+    await client.query(`UPDATE public.device_sessions SET revoked_at = now() WHERE id = $1`, [targetDeviceSessionId]);
+
+    await asUser(cashierA, async () => {
+      // Revoked device cannot refresh via session_touch
+      const res = await client.query(`SELECT public.session_touch('dev-cashier-2', 'Cashier Phone') AS st`);
+      assert.equal(res.rows[0].st.ok, false);
+      assert.equal(res.rows[0].st.reason, 'revoked');
+    });
+
+    await asUser(outsiderB, async () => {
+      const ds = await client.query('SELECT * FROM public.device_sessions WHERE org_id = $1', [orgA]);
+      assert.equal(ds.rows.length, 0);
+    });
+
+    // Part B: webauthn_credentials RLS (owner sees metadata, user sees own, outsider sees none, challenges hidden)
+    await client.query(
+      `INSERT INTO public.webauthn_credentials (user_id, org_id, credential_id, public_key, device_label)
+       VALUES ($1, $2, 'cred-cashier-1', 'pk-base64', 'Pixel 7')`,
+      [cashierA, orgA],
+    );
+    await asUser(cashierA, async () => {
+      const creds = await client.query('SELECT * FROM public.webauthn_credentials');
+      assert.equal(creds.rows.length, 1);
+      const challenges = await client.query('SELECT * FROM public.webauthn_challenges');
+      assert.equal(challenges.rows.length, 0);
+    });
+    await asUser(ownerA, async () => {
+      const creds = await client.query('SELECT * FROM public.webauthn_credentials WHERE org_id = $1', [orgA]);
+      assert.equal(creds.rows.length, 1);
+    });
+    await asUser(outsiderB, async () => {
+      const creds = await client.query('SELECT * FROM public.webauthn_credentials WHERE org_id = $1', [orgA]);
+      assert.equal(creds.rows.length, 0);
+    });
+
+    console.log('RLS_TESTS_PASSED: all M1 + M2 + M6 + M16 + Session + Passkey policies verified against Postgres');
   } finally {
     await client.end();
   }

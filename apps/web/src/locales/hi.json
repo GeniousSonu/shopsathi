@@ -209,7 +209,18 @@
     "retryCamera": "कैमरा फिर से चालू करें",
     "notFoundMessage": "कोड {{code}} के लिए कोई उत्पाद नहीं मिला।",
     "scannedCode": "स्कैन किया गया कोड: {{code}}",
-    "addedToBill": "बिल में जोड़ा गया: {{name}} ({{price}})"
+    "addedToBill": "बिल में जोड़ा गया: {{name}} ({{price}})",
+    "stateNonProductQr": "उत्पाद बारकोड नहीं है",
+    "nonProductQrUpi": "यह UPI भुगतान QR कोड है, उत्पाद बारकोड नहीं।",
+    "nonProductQrGeneric": "यह QR कोड लिंक या Wi-Fi सेटअप है, उत्पाद बारकोड नहीं।",
+    "addedBanner": "जोड़ा गया: {{item}}",
+    "addItem": "आइटम जोड़ें",
+    "scanManyToggle": "लगातार कई आइटम स्कैन करें",
+    "fromPhoto": "फ़ोटो से स्कैन करें",
+    "testTitle": "स्कैनर जांच",
+    "testHint": "कैमरा या स्कैनर गन सही काम कर रहा है या नहीं, जांचने के लिए कोई बारकोड स्कैन करें।",
+    "testButton": "बारकोड स्कैनर जांचें",
+    "testSuccess": "स्कैनर काम कर रहा है! कोड: {{code}}"
   },
   "stock": {
     "title": "स्टॉक",
@@ -398,7 +409,14 @@
     "storageTitle": "स्टोरेज",
     "photosUsage": "फ़ोटो: {{usedMb}} MB / {{quotaMb}} MB",
     "photoStorageNear": "फ़ोटो स्टोरेज लगभग भर गया है।",
-    "photoStorageFull": "फ़ोटो स्टोरेज भर गया है। सहायता से संपर्क करें।"
+    "photoStorageFull": "फ़ोटो स्टोरेज भर गया है। सहायता से संपर्क करें।",
+    "staffLoginDuration": "स्टाफ लॉगिन अवधि",
+    "days7": "7 दिन",
+    "days15": "15 दिन",
+    "loggedInDevices": "लॉग-इन किए गए डिवाइस",
+    "logoutEverywhere": "सभी जगह से लॉग आउट करें",
+    "logoutDevice": "डिवाइस लॉग आउट करें",
+    "noOtherDevices": "अभी कोई सक्रिय डिवाइस दर्ज नहीं है।"
   },
   "reports": {
     "days1": "आज",
@@ -552,5 +570,28 @@
     "enableIndianScripts": "हिंदी, बंगाली और उड़िया लेबल पढ़ें",
     "resetLearnedWords": "सीखे गए शब्द रीसेट करें",
     "learnedWordsCleared": "सीखे गए शब्द हटा दिए गए"
+  },
+  "passkey": {
+    "promptTitle": "फ़िंगरप्रिंट या स्क्रीन लॉक से तेज़ी से लॉग इन करें",
+    "notNow": "अभी नहीं",
+    "enableButton": "चालू करें",
+    "quickLoginTitle": "त्वरित लॉगिन (फ़िंगरप्रिंट या स्क्रीन लॉक)",
+    "enabledNotice": "इस फ़ोन के लिए फ़िंगरप्रिंट / स्क्रीन लॉक चालू हो गया।",
+    "setupFailed": "फ़िंगरप्रिंट / स्क्रीन लॉक सेट नहीं हो सका। आप पासवर्ड या पिन से लॉग इन कर सकते हैं।",
+    "lockAfterLabel": "वापस आने पर ऐप लॉक करें",
+    "lockNever": "कभी नहीं",
+    "lock1m": "1 मिनट",
+    "lock5m": "5 मिनट",
+    "lock15m": "15 मिनट",
+    "allowStaff": "स्टाफ को फ़िंगरप्रिंट या स्क्रीन लॉक उपयोग करने दें",
+    "remove": "हटाएं",
+    "loginWithPasskey": "फ़िंगरप्रिंट या स्क्रीन लॉक से लॉग इन करें",
+    "signingIn": "जांच हो रही है...",
+    "loginFailedFallback": "फ़िंगरप्रिंट / स्क्रीन लॉक सत्यापित नहीं हो सका। पासवर्ड या पिन का उपयोग करें।",
+    "lockTitle": "{{brand}} अनलॉक करें",
+    "unlockButton": "अनलॉक करें",
+    "unlocking": "खुल रहा है...",
+    "unlockFailed": "सत्यापन नहीं हो सका। फिर से कोशिश करें या पासवर्ड / पिन का उपयोग करें।",
+    "usePasswordPin": "पासवर्ड / पिन का उपयोग करें"
   }
 }

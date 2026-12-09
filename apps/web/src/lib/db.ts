@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import {
+  normalizeBarcode,
   normalizeStockReason,
   type BusinessType,
   type CoinRules,
@@ -161,6 +162,7 @@ export interface LocalVariant {
   businessId: string;
   sku: string;
   barcode: string;
+  barcodeNorm?: string | null;
   attributes: { size?: string; color?: string };
   mrpPaise: number;
   pricePaise: number;
@@ -627,6 +629,47 @@ export class TillivoDB extends Dexie {
       quarantine: 'id, table, rowId, createdAt',
       syncMeta: 'key, updatedAt',
     });
+    this.version(8)
+      .stores({
+        preferences: 'key, updatedAt',
+        organizations: 'id, updatedAt',
+        businesses: 'id, orgId, code, updatedAt',
+        categories: 'id, businessId, name, updatedAt',
+        authAccounts: 'id, orgId, [shopCode+username], username',
+        sessions: 'key',
+        devices: 'id, businessId, code, updatedAt',
+        productImages: 'id, businessId, [businessId+sha256], productId, variantId, status, updatedAt',
+        localImages: 'id, orgId, businessId, productId, status, createdAt',
+        businessVocab: 'id, orgId, businessId, [businessId+kind], usesCount, updatedAt',
+        products: 'id, businessId, categoryId, name, imageId, updatedAt',
+        variants:
+          'id, productId, businessId, [businessId+barcode], [businessId+barcodeNorm], barcode, barcodeNorm, sku, imageId, updatedAt',
+        stockMovements: 'id, businessId, variantId, createdAt, updatedAt',
+        customers: 'id, orgId, [orgId+phone], phone, updatedAt',
+        bills: 'id, businessId, billNo, customerId, publicToken, createdAt, updatedAt',
+        billItems: 'id, billId, businessId, variantId, updatedAt',
+        payments: 'id, billId, businessId, method, updatedAt',
+        coinLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+        creditLedger: 'id, orgId, customerId, businessId, billId, createdAt, updatedAt',
+        returns: 'id, businessId, originalBillId, createdAt, updatedAt',
+        returnItems: 'id, returnId, businessId, billItemId, updatedAt',
+        auditLog: 'id, orgId, businessId, createdAt, updatedAt',
+        heldBills: 'id, businessId, createdAt',
+        outbox: 'id, status, table, createdAt, nextRetryAt',
+        syncState: 'table',
+        quarantine: 'id, table, rowId, createdAt',
+        syncMeta: 'key, updatedAt',
+      })
+      .upgrade(async (tx) => {
+        await tx
+          .table('variants')
+          .toCollection()
+          .modify((v: { barcode?: string; barcodeNorm?: string | null }) => {
+            if (!v.barcodeNorm && v.barcode) {
+              v.barcodeNorm = normalizeBarcode(v.barcode) || null;
+            }
+          });
+      });
   }
 }
 

@@ -74,3 +74,14 @@ Always deploy in this order to avoid client/server schema drift:
   1. Point camera at real Indian shoe box labels (Bata, Campus, Sparx, Paragon, Relaxo, Woodland) and verify pre-fill speed and accuracy.
   2. Test dark/glossy labels with flash toggle and "Too dark" / "Glare" hints.
   3. Verify offline scanning in airplane mode after first login prefetch.
+
+## 8. Persistent Sessions, Passkeys & Barcode Norm (Live Supabase)
+
+- **Apply new migrations to live Supabase `lbjmacztqjsubvqxkont`:**
+  1. `supabase/migrations/20261209000001_device_sessions.sql`
+  2. `supabase/migrations/20261209000002_webauthn_passkeys.sql`
+  3. `supabase/migrations/20261209000003_barcode_norm.sql`
+- **Deploy Passkey Edge Functions:** `passkey_register_options`, `passkey_register_verify`, `passkey_login_options`, `passkey_login_verify`, `passkey_revoke`, and set `WEBAUTHN_RP_ID=tillivo.pages.dev` and `WEBAUTHN_ORIGIN=https://tillivo.pages.dev` in Supabase Edge Function secrets.
+- **Supabase Auth Settings:** Enable Custom Access Token Hook (`public.custom_access_token_hook`) in Auth > Hooks if on a plan that supports it, and keep refresh token rotation enabled with a 60s reuse interval and JWT expiry of 3600s.
+- **Custom Domain Note:** Passkeys are bound to `WEBAUTHN_RP_ID`. Moving from `tillivo.pages.dev` to a custom domain later requires updating `WEBAUTHN_RP_ID` / `WEBAUTHN_ORIGIN` and having users re-enable passkeys (password and staff PIN continue working without interruption).
+

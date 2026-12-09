@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { DEFAULT_GRACE_DAYS, DEFAULT_TRIAL_DAYS, type AccessEvaluation } from '@tillivo/shared';
+import { BRAND, DEFAULT_GRACE_DAYS, DEFAULT_TRIAL_DAYS, type AccessEvaluation } from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
 import {
   getCachedAccessEvaluation,
@@ -8,6 +8,9 @@ import {
   subscribeAuthSync,
 } from '../../data/sync/silentSync';
 import { scheduleOcrAssetPrefetch } from '../../device/ocrClient';
+import { startProactiveSessionManager } from '../../lib/supabase';
+import { getLocalPasskeyDescriptor, getLockTimeoutMinutes } from '../../lib/passkey';
+import { LockScreen } from './LockScreen';
 import type { LocalBusiness, LocalOrganization, LocalSession } from '../../lib/db';
 
 interface AuthContextValue {
@@ -17,6 +20,9 @@ interface AuthContextValue {
   accessEvaluation: AccessEvaluation;
   supportContact: string;
   loading: boolean;
+  locked: boolean;
+  lockApp: () => void;
+  unlockApp: () => void;
   refreshSession: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -36,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessEvaluation, setAccessEvaluation] = useState<AccessEvaluation>(DEFAULT_ACCESS);
   const [supportContact, setSupportContact] = useState('support@tillivo.in');
   const [loading, setLoading] = useState(true);
+  const [locked, setLocked] = useState(false);
 
   const refreshSession = async () => {
     setLoading(true);
@@ -85,11 +92,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (localStorage.getItem('tillivo.labelReader.enabled') !== 'false') {
       scheduleOcrAssetPrefetch();
     }
-    return startSilentSyncLifecycle();
+    const stopProactive = startProactiveSessionManager();
+    const stopSync = startSilentSyncLifecycle();
+
+    let hiddenAt: number | null = null;
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now();
+      } else if (document.visibilityState === 'visible' && hiddenAt !== null) {
+        const mins = getLockTimeoutMinutes();
+        if (mins > 0 && getLocalPasskeyDescriptor() && Date.now() - hiddenAt >= mins * 60_000) {
+          setLocked(true);
+        }
+        hiddenAt = null;
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+
+    return () => {
+      stopProactive();
+      stopSync();
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [sessionUserId, sessionOrgId]);
 
   const logout = async () => {
     await authRepo.logout();
+    setLocked(false);
     setSession(null);
     setOrganization(null);
     setBusiness(null);
@@ -105,11 +134,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         accessEvaluation,
         supportContact,
         loading,
+        locked,
+        lockApp: () => setLocked(true),
+        unlockApp: () => setLocked(false),
         refreshSession,
         logout,
       }}
     >
       {children}
+      {session && locked && (
+        <LockScreen
+          displayName={session.displayName}
+          shopName={business?.name ?? organization?.name ?? BRAND.name}
+          onUnlocked={() => setLocked(false)}
+          onFallbackPassword={logout}
+        />
+      )}
     </AuthContext.Provider>
   );
 }

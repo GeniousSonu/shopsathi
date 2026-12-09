@@ -1454,6 +1454,7 @@ export type Database = {
           active: boolean;
           attributes: NonNullable<Json>;
           barcode: string;
+          barcode_norm: string | null;
           business_id: string;
           cost_paise: number;
           created_at: string;
@@ -1473,6 +1474,7 @@ export type Database = {
           active?: boolean;
           attributes?: NonNullable<Json>;
           barcode: string;
+          barcode_norm?: string | null;
           business_id: string;
           cost_paise?: number;
           created_at?: string;
@@ -1491,6 +1493,7 @@ export type Database = {
           active?: boolean;
           attributes?: NonNullable<Json>;
           barcode?: string;
+          barcode_norm?: string | null;
           business_id?: string;
           cost_paise?: number;
           created_at?: string;

@@ -1,4 +1,6 @@
 export * from './access.js';
+export * from './barcode.js';
+export * from './sessionPolicy.js';
 export * from './database.types.js';
 export * from './generatedSchema.js';
 export * from './imageStore.js';

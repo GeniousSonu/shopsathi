@@ -1,103 +1,174 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { classifyNonProductQr, type NonProductQrKind } from '@tillivo/shared';
 import {
   AlertCircle,
   CheckCircle2,
   Flashlight,
+  Image as ImageIcon,
   Keyboard,
+  PlusCircle,
   RefreshCw,
   ScanBarcode,
   X,
 } from 'lucide-react';
-import { playScanBeep, startCameraScanner, type ScannerHandle } from '../../device/scanner';
+import {
+  decodeBarcodeFromBlob,
+  playScanBeep,
+  startCameraScanner,
+  type ScannerHandle,
+} from '../../device/scanner';
 
 export type ScanFeedback =
   | { status: 'added'; productName: string; detail?: string }
   | { status: 'not_found'; code: string }
   | { status: 'captured'; code: string };
 
-type ScannerUiState = 'ready' | 'scanning' | 'added' | 'captured' | 'not_found' | 'camera_error';
+type ScannerUiState =
+  | 'ready'
+  | 'scanning'
+  | 'added'
+  | 'captured'
+  | 'not_found'
+  | 'non_product_qr'
+  | 'camera_error';
 
 interface BarcodeScannerModalProps {
   open: boolean;
   /**
-   * When true, pauses after each scan to display feedback and waits for the user
-   * to tap "Scan next item" or "Done". When false, stops and closes immediately after capture.
+   * When true, offers a "Scan many items" toggle so billing cashiers can
+   * either single-shot (default: closes immediately on match) or scan continuously.
+   */
+  allowContinuous?: boolean;
+  /**
+   * Legacy prop kept compatible: when true without allowContinuous, pauses on result card.
    */
   pauseAfterScan?: boolean;
   onScan: (code: string) => Promise<ScanFeedback | void> | ScanFeedback | void;
+  onAddMissingItem?: (code: string) => void;
   onClose: () => void;
 }
 
+const INACTIVITY_TIMEOUT_MS = 45_000;
+
 export function BarcodeScannerModal({
   open,
+  allowContinuous = false,
   pauseAfterScan = false,
   onScan,
+  onAddMissingItem,
   onClose,
 }: BarcodeScannerModalProps) {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const handleRef = useRef<ScannerHandle | null>(null);
   const onScanRef = useRef(onScan);
   const onCloseRef = useRef(onClose);
   const processingRef = useRef(false);
   const scanActiveRef = useRef(false);
   const lastScanRef = useRef<{ code: string; at: number }>({ code: '', at: 0 });
+  const inactivityTimerRef = useRef<number>(0);
 
   onScanRef.current = onScan;
   onCloseRef.current = onClose;
 
   const [scanSessionKey, setScanSessionKey] = useState(0);
   const [uiState, setUiState] = useState<ScannerUiState>('ready');
+  const [scanMany, setScanMany] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
+  const [torchSupported, setTorchSupported] = useState(false);
   const [cameraError, setCameraError] = useState<'permission_denied' | 'unavailable' | null>(null);
+  const [nonProductKind, setNonProductKind] = useState<NonProductQrKind | null>(null);
   const [manualCode, setManualCode] = useState('');
   const [feedback, setFeedback] = useState<ScanFeedback | null>(null);
+  const [continuousToast, setContinuousToast] = useState<string | null>(null);
 
-  const stopCamera = () => {
+  const clearInactivityTimer = useCallback(() => {
+    if (inactivityTimerRef.current) {
+      window.clearTimeout(inactivityTimerRef.current);
+      inactivityTimerRef.current = 0;
+    }
+  }, []);
+
+  const stopCamera = useCallback(() => {
+    clearInactivityTimer();
     scanActiveRef.current = false;
     handleRef.current?.stop();
     handleRef.current = null;
     setTorchOn(false);
-  };
+    setTorchSupported(false);
+  }, [clearInactivityTimer]);
+
+  const resetInactivityTimer = useCallback(() => {
+    clearInactivityTimer();
+    inactivityTimerRef.current = window.setTimeout(() => {
+      stopCamera();
+      onCloseRef.current();
+    }, INACTIVITY_TIMEOUT_MS);
+  }, [clearInactivityTimer, stopCamera]);
 
   const handleDetectedCode = async (rawCode: string) => {
     const code = rawCode.trim();
     if (!code || processingRef.current) return;
+
+    const qrKind = classifyNonProductQr(code);
+    if (qrKind) {
+      stopCamera();
+      setNonProductKind(qrKind);
+      setUiState('non_product_qr');
+      return;
+    }
+
     const now = Date.now();
-    if (lastScanRef.current.code === code && now - lastScanRef.current.at < 1500) {
+    if (lastScanRef.current.code === code && now - lastScanRef.current.at < 1200) {
       return;
     }
 
     processingRef.current = true;
     lastScanRef.current = { code, at: now };
+    resetInactivityTimer();
     setUiState('scanning');
 
-    // Immediately stop camera stream so duplicate scans cannot occur
-    stopCamera();
+    if (!scanMany) {
+      // Single-shot default: immediately stop camera stream (< 100ms) so duplicate scans cannot occur
+      stopCamera();
+    }
     playScanBeep();
 
     try {
       const result = await onScanRef.current(code);
       if (result && result.status === 'not_found') {
+        stopCamera();
         setFeedback(result);
         setUiState('not_found');
         return;
       }
       if (result && result.status === 'added') {
         setFeedback(result);
-        setUiState('added');
-        if (!pauseAfterScan) {
-          onCloseRef.current();
+        if (scanMany) {
+          setContinuousToast(
+            `${result.productName}${result.detail ? ` (${result.detail})` : ''}`,
+          );
+          setUiState('ready');
+          return;
         }
+        if (pauseAfterScan && !allowContinuous) {
+          setUiState('added');
+          return;
+        }
+        onCloseRef.current();
         return;
       }
       const captured: ScanFeedback = result ?? { status: 'captured', code };
       setFeedback(captured);
-      setUiState('captured');
-      if (!pauseAfterScan) {
-        onCloseRef.current();
+      if (scanMany) {
+        setContinuousToast(code);
+        setUiState('ready');
+        return;
       }
+      setUiState('captured');
+      onCloseRef.current();
     } finally {
       processingRef.current = false;
     }
@@ -112,44 +183,64 @@ export function BarcodeScannerModal({
       processingRef.current = false;
       setFeedback(null);
       setCameraError(null);
+      setNonProductKind(null);
+      setContinuousToast(null);
       setUiState('ready');
       return;
     }
 
     setCameraError(null);
     setFeedback(null);
+    setNonProductKind(null);
     setUiState('ready');
     processingRef.current = false;
     scanActiveRef.current = true;
     let cancelled = false;
 
+    const onVisibility = () => {
+      if (document.hidden) {
+        stopCamera();
+        onCloseRef.current();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    resetInactivityTimer();
+
     const init = async () => {
       if (!videoRef.current) return;
-      const handle = await startCameraScanner(
-        videoRef.current,
-        (code) => {
-          void handleDetectedCodeRef.current(code);
+      const handle = await startCameraScanner(videoRef.current, {
+        continuous: scanMany,
+        cooldownMs: 1200,
+        onDetected: (detection) => {
+          void handleDetectedCodeRef.current(detection.normalized);
         },
-        (errKind) => {
+        onStatusChange: (status) => {
+          if (!cancelled && scanActiveRef.current) {
+            setUiState(status);
+          }
+        },
+        onError: (errKind) => {
           if (!cancelled && scanActiveRef.current) {
             setCameraError(errKind);
             setUiState('camera_error');
           }
         },
-      );
+      });
       if (cancelled || !scanActiveRef.current) {
         handle.stop();
       } else {
         handleRef.current = handle;
+        setTorchSupported(handle.supportsTorch());
       }
     };
 
     void init();
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', onVisibility);
       stopCamera();
     };
-  }, [open, scanSessionKey]);
+  }, [open, scanSessionKey, scanMany, resetInactivityTimer, stopCamera]);
 
   if (!open) return null;
 
@@ -157,6 +248,7 @@ export function BarcodeScannerModal({
     lastScanRef.current = { code: '', at: 0 };
     setFeedback(null);
     setCameraError(null);
+    setNonProductKind(null);
     setUiState('ready');
     setScanSessionKey((k) => k + 1);
   };
@@ -175,6 +267,20 @@ export function BarcodeScannerModal({
     if (ok) setTorchOn(next);
   };
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const detection = await decodeBarcodeFromBlob(file);
+    if (detection) {
+      await handleDetectedCode(detection.normalized);
+    } else {
+      stopCamera();
+      setFeedback({ status: 'not_found', code: file.name });
+      setUiState('not_found');
+    }
+  };
+
   const statusPill = (() => {
     switch (uiState) {
       case 'ready':
@@ -187,6 +293,8 @@ export function BarcodeScannerModal({
         return { text: t('scanner.stateCaptured'), cls: 'bg-success text-on-accent' };
       case 'not_found':
         return { text: t('scanner.stateNotFound'), cls: 'bg-danger text-on-accent' };
+      case 'non_product_qr':
+        return { text: t('scanner.stateNonProductQr'), cls: 'bg-warning text-ink' };
       case 'camera_error':
         return { text: t('scanner.stateCameraError'), cls: 'bg-warning text-ink' };
     }
@@ -213,13 +321,22 @@ export function BarcodeScannerModal({
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={() => {
+            stopCamera();
+            onClose();
+          }}
           aria-label={t('scanner.close')}
           className="inline-flex items-center justify-center rounded-md border border-border-strong min-h-touch min-w-touch px-3 text-on-accent shrink-0"
         >
           <X className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
+
+      {continuousToast && showLiveView && (
+        <div className="mx-4 rounded-md bg-success px-3 py-2 text-label font-semibold text-on-accent text-center">
+          {t('scanner.addedBanner', { item: continuousToast })}
+        </div>
+      )}
 
       <div className="relative flex-1 flex items-center justify-center overflow-hidden px-4">
         {uiState === 'camera_error' && cameraError && (
@@ -243,6 +360,40 @@ export function BarcodeScannerModal({
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               <span>{t('scanner.retryCamera')}</span>
             </button>
+          </div>
+        )}
+
+        {uiState === 'non_product_qr' && (
+          <div
+            data-testid="scanner-non-product-qr-card"
+            className="w-full max-w-sm rounded-md bg-surface p-5 text-ink space-y-4 text-center border border-warning"
+          >
+            <AlertCircle className="h-10 w-10 mx-auto text-warning" aria-hidden="true" />
+            <div className="space-y-1">
+              <h2 className="text-heading text-ink">{t('scanner.stateNonProductQr')}</h2>
+              <p className="text-label text-ink-2">
+                {nonProductKind === 'upi'
+                  ? t('scanner.nonProductQrUpi')
+                  : t('scanner.nonProductQrGeneric')}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={handleRestartScan}
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-touch px-4 text-label font-semibold text-on-accent"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                <span>{t('scanner.scanAgain')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex-1 inline-flex items-center justify-center rounded-md border border-border bg-surface min-h-touch px-4 text-label font-medium text-ink"
+              >
+                {t('scanner.close')}
+              </button>
+            </div>
           </div>
         )}
 
@@ -292,10 +443,23 @@ export function BarcodeScannerModal({
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
+              {onAddMissingItem && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopCamera();
+                    onAddMissingItem(feedback.code);
+                  }}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-touch px-4 text-label font-semibold text-on-accent"
+                >
+                  <PlusCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('scanner.addItem')}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleRestartScan}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-touch px-4 text-label font-semibold text-on-accent"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface-2 min-h-touch px-4 text-label font-semibold text-ink"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 <span>{t('scanner.scanAgain')}</span>
@@ -324,6 +488,18 @@ export function BarcodeScannerModal({
       </div>
 
       <div className="bg-surface text-ink p-4 space-y-3 rounded-t-lg">
+        {allowContinuous && (
+          <label className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2 px-3 min-h-touch cursor-pointer">
+            <span className="text-label font-medium text-ink">{t('scanner.scanManyToggle')}</span>
+            <input
+              type="checkbox"
+              checked={scanMany}
+              onChange={(e) => setScanMany(e.target.checked)}
+              className="h-5 w-5 accent-accent"
+            />
+          </label>
+        )}
+
         <form onSubmit={handleManualSubmit} className="flex items-end gap-2">
           <div className="flex-1">
             <label htmlFor="manual-barcode" className="block text-label text-ink mb-1">
@@ -346,16 +522,33 @@ export function BarcodeScannerModal({
           </button>
         </form>
 
-        {showLiveView && (
+        <div className="flex gap-2">
+          {showLiveView && torchSupported && (
+            <button
+              type="button"
+              onClick={() => void handleTorchToggle()}
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface-2 min-h-touch px-3 text-label font-medium text-ink"
+            >
+              <Flashlight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              <span>{torchOn ? t('scanner.torchOff') : t('scanner.torchOn')}</span>
+            </button>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={(e) => void handleImageUpload(e)}
+            className="hidden"
+          />
           <button
             type="button"
-            onClick={() => void handleTorchToggle()}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface-2 min-h-touch text-label font-medium text-ink"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface-2 min-h-touch px-3 text-label font-medium text-ink"
           >
-            <Flashlight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>{torchOn ? t('scanner.torchOff') : t('scanner.torchOn')}</span>
+            <ImageIcon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span>{t('scanner.fromPhoto')}</span>
           </button>
-        )}
+        </div>
       </div>
     </div>
   );

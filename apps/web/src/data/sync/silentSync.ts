@@ -16,7 +16,13 @@ import {
   type SyncTableName,
   type TillivoDB,
 } from '../../lib/db';
-import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import {
+  getDeviceLabel,
+  getOrCreateDeviceId,
+  isSupabaseConfigured,
+  refreshSessionSingleFlight,
+  supabase,
+} from '../../lib/supabase';
 import { computeBackoffMs } from './syncEngine';
 
 const CHANNEL_NAME = 'tillivo-auth-sync';
@@ -234,6 +240,34 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
       return;
     }
 
+    // Touch sliding device session (15d owner / 7d staff, 90d cap); end local session if revoked
+    const touchRes = await supabase.rpc('session_touch', {
+      p_device_id: getOrCreateDeviceId(),
+      p_device_label: getDeviceLabel(),
+    });
+    if (touchRes.data && typeof touchRes.data === 'object' && 'ok' in touchRes.data) {
+      const td = touchRes.data as {
+        ok: boolean;
+        reason?: string;
+        expires_at?: string;
+        staff_session_days?: number;
+      };
+      if (!td.ok && (td.reason === 'revoked' || td.reason === 'membership_inactive' || td.reason === 'expired')) {
+        await metaDb.sessions.delete('current');
+        broadcastAuthSync({ type: 'logout' });
+        if (typeof window !== 'undefined') {
+          window.location.assign('/login');
+        }
+        return;
+      }
+      if (td.ok && td.expires_at) {
+        await metaDb.sessions.update('current', {
+          expiresAt: td.expires_at,
+          updatedAt: nowIso,
+        });
+      }
+    }
+
     if (sub) {
       const snap: SubscriptionSnapshot = {
         plan: sub.plan,
@@ -326,7 +360,7 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
       });
 
       if (pushRes.error && /401|jwt|expired|unauthorized/i.test(pushRes.error.message)) {
-        await supabase.auth.refreshSession().catch(() => undefined);
+        await refreshSessionSingleFlight().catch(() => undefined);
         pushRes = await supabase.rpc('sync_push', {
           batch: sendBatch.map(({ entry, payload }) => ({
             id: entry.rowId,

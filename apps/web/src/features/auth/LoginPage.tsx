@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, Store, UserCheck, Zap } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Fingerprint, KeyRound, Loader2, Store, UserCheck, Zap } from 'lucide-react';
 import { normalizeUsername } from '@tillivo/shared';
 import { AuthRepoError, authRepo } from '../../data/repos/authRepo';
 import { whatsappRepo } from '../../data/repos/whatsappRepo';
+import { getLocalPasskeyDescriptor, isPlatformPasskeySupported } from '../../lib/passkey';
 import { useAuth } from './AuthContext';
 
 const ownerLoginSchema = z.object({
@@ -43,6 +44,27 @@ export function LoginPage() {
   const [recCode, setRecCode] = useState('');
   const [recPassword, setRecPassword] = useState('');
   const [recMessage, setRecMessage] = useState<string | null>(null);
+  const [passkeySupported, setPasskeySupported] = useState(false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const hasPasskeyHint = Boolean(getLocalPasskeyDescriptor());
+
+  useEffect(() => {
+    void isPlatformPasskeySupported().then(setPasskeySupported);
+  }, []);
+
+  const handlePasskeyLogin = async () => {
+    setServerError(null);
+    setPasskeyBusy(true);
+    try {
+      await authRepo.loginWithPasskey();
+      await refreshSession();
+      navigate('/bill');
+    } catch {
+      setServerError({ message: t('passkey.loginFailedFallback') });
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
 
   const ownerForm = useForm<OwnerLoginForm>({
     resolver: zodResolver(ownerLoginSchema),
@@ -124,6 +146,20 @@ export function LoginPage() {
 
       <div className="rounded-lg border border-border bg-surface p-5 md:p-6 space-y-4">
         <h1 className="text-title text-ink">{t('auth.logIn')}</h1>
+
+        {passkeySupported && hasPasskeyHint && (
+          <button
+            type="button"
+            disabled={passkeyBusy}
+            onClick={() => void handlePasskeyLogin()}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-50 min-h-[52px] px-4 text-body font-semibold text-on-accent"
+          >
+            <Fingerprint className="h-5 w-5" aria-hidden="true" />
+            <span>
+              {passkeyBusy ? t('passkey.signingIn') : t('passkey.loginWithPasskey')}
+            </span>
+          </button>
+        )}
 
         {localAccounts.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">

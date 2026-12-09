@@ -1,20 +1,33 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronRight, Download, ShieldCheck, Trash2 } from 'lucide-react';
+import { Check, ChevronRight, Download, Fingerprint, ScanBarcode, ShieldCheck, Trash2 } from 'lucide-react';
 import { BRAND } from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
 import { imageRepo } from '../../data/repos/imageRepo';
 import { vocabRepo } from '../../data/repos/vocabRepo';
+import {
+  getLocalPasskeyDescriptor,
+  getLockTimeoutMinutes,
+  isPlatformPasskeySupported,
+  listServerPasskeys,
+  registerPasskey,
+  revokePasskey,
+  setLockTimeoutMinutes,
+  type LockTimeoutMinutes,
+} from '../../lib/passkey';
 import { useAuth } from '../auth/AuthContext';
 import { businessRepo } from '../../data/repos/businessRepo';
 import { db } from '../../lib/db';
 import { WhatsAppSettingsCard } from './WhatsAppSettingsCard';
+import { BarcodeScannerModal } from '../items/BarcodeScannerModal';
 
 export function SettingsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { session, business, accessEvaluation, supportContact, refreshSession } = useAuth();
+  const [scannerTestOpen, setScannerTestOpen] = useState(false);
+  const [scannerTestResult, setScannerTestResult] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
   const [storageStats, setStorageStats] = useState<{
@@ -24,12 +37,51 @@ export function SettingsPage() {
     nearLimit: boolean;
     full: boolean;
   } | null>(null);
+  const [devices, setDevices] = useState<
+    Array<{
+      id: string;
+      user_id: string;
+      device_id: string;
+      device_label: string;
+      role: string;
+      last_seen_at: string;
+      expires_at: string;
+    }>
+  >([]);
+  const [staffSessionDays, setStaffSessionDays] = useState<7 | 15>(() =>
+    localStorage.getItem('tillivo.staffSessionDays') === '15' ? 15 : 7,
+  );
+  const [passkeySupported, setPasskeySupported] = useState(false);
+  const [passkeys, setPasskeys] = useState<
+    Array<{
+      id: string;
+      credential_id: string;
+      device_label: string;
+      created_at: string;
+      last_used_at: string | null;
+    }>
+  >([]);
+  const [localPasskeyId, setLocalPasskeyId] = useState<string | null>(
+    () => getLocalPasskeyDescriptor()?.credentialId ?? null,
+  );
+  const [lockTimeout, setLockTimeout] = useState<LockTimeoutMinutes>(() =>
+    getLockTimeoutMinutes(),
+  );
+  const [allowStaffPasskeys, setAllowStaffPasskeys] = useState<boolean>(
+    () => localStorage.getItem('tillivo.allowStaffPasskeys') !== 'false',
+  );
+  const [passkeyMsg, setPasskeyMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    void isPlatformPasskeySupported().then(setPasskeySupported);
+    if (session) {
+      void listServerPasskeys().then(setPasskeys);
+    }
     if (session?.role === 'owner') {
       void imageRepo.getStorageQuotaStatus().then(setStorageStats);
+      void authRepo.listDeviceSessions(session.orgId).then(setDevices);
     }
-  }, [session?.role]);
+  }, [session, session?.role, session?.orgId]);
 
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
@@ -229,6 +281,172 @@ export function SettingsPage() {
           </span>
         </div>
         <p className="text-caption text-ink-2">Support: {supportContact}</p>
+
+        {session?.role === 'owner' && (
+          <div className="pt-2 border-t border-border space-y-3">
+            <label className="flex items-center justify-between gap-2 min-h-touch">
+              <span className="text-label text-ink">{t('settings.staffLoginDuration')}</span>
+              <select
+                value={staffSessionDays}
+                onChange={async (e) => {
+                  const val = Number(e.target.value) === 15 ? 15 : 7;
+                  setStaffSessionDays(val);
+                  localStorage.setItem('tillivo.staffSessionDays', String(val));
+                  await authRepo.updateStaffSessionDays(val);
+                }}
+                className="h-10 rounded-md border border-border bg-surface px-2.5 text-label text-ink"
+              >
+                <option value={7}>{t('settings.days7')}</option>
+                <option value={15}>{t('settings.days15')}</option>
+              </select>
+            </label>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-label font-medium text-ink">
+                  {t('settings.loggedInDevices')}
+                </span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await authRepo.revokeDeviceSession({ revokeAll: true });
+                    setDevices([]);
+                  }}
+                  className="text-caption font-medium text-danger hover:underline"
+                >
+                  {t('settings.logoutEverywhere')}
+                </button>
+              </div>
+              {devices.length === 0 ? (
+                <p className="text-caption text-ink-2">{t('settings.noOtherDevices')}</p>
+              ) : (
+                <ul className="divide-y divide-border rounded-md border border-border">
+                  {devices.map((d) => (
+                    <li key={d.id} className="p-2.5 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-label text-ink truncate">
+                          {d.device_label} ({d.role})
+                        </p>
+                        <p className="text-caption text-ink-2">
+                          {new Date(d.last_seen_at).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await authRepo.revokeDeviceSession({ sessionId: d.id });
+                          setDevices((prev) => prev.filter((x) => x.id !== d.id));
+                        }}
+                        className="rounded-md border border-border px-2.5 py-1.5 text-caption font-medium text-danger"
+                      >
+                        {t('settings.logoutDevice')}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
+        {session && passkeySupported && (
+          <div className="pt-3 border-t border-border space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-label font-medium text-ink flex items-center gap-1.5">
+                <Fingerprint className="h-4 w-4 text-accent" aria-hidden="true" />
+                <span>{t('passkey.quickLoginTitle')}</span>
+              </span>
+              {!localPasskeyId && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setPasskeyMsg(null);
+                    try {
+                      const desc = await registerPasskey({
+                        userId: session.userId,
+                        orgId: session.orgId,
+                        displayName: session.displayName,
+                      });
+                      setLocalPasskeyId(desc.credentialId);
+                      setLockTimeout(getLockTimeoutMinutes());
+                      void listServerPasskeys().then(setPasskeys);
+                      setPasskeyMsg(t('passkey.enabledNotice'));
+                    } catch {
+                      setPasskeyMsg(t('passkey.setupFailed'));
+                    }
+                  }}
+                  className="rounded-md bg-accent px-3 py-1.5 text-caption font-semibold text-on-accent"
+                >
+                  {t('passkey.enableButton')}
+                </button>
+              )}
+            </div>
+
+            {passkeyMsg && <p className="text-caption text-ink-2">{passkeyMsg}</p>}
+
+            <label className="flex items-center justify-between gap-2 min-h-touch">
+              <span className="text-label text-ink">{t('passkey.lockAfterLabel')}</span>
+              <select
+                value={lockTimeout}
+                onChange={(e) => {
+                  const val = Number(e.target.value) as LockTimeoutMinutes;
+                  setLockTimeout(val);
+                  setLockTimeoutMinutes(val);
+                }}
+                className="h-10 rounded-md border border-border bg-surface px-2.5 text-label text-ink"
+              >
+                <option value={0}>{t('passkey.lockNever')}</option>
+                <option value={1}>{t('passkey.lock1m')}</option>
+                <option value={5}>{t('passkey.lock5m')}</option>
+                <option value={15}>{t('passkey.lock15m')}</option>
+              </select>
+            </label>
+
+            {session.role === 'owner' && (
+              <label className="flex items-center justify-between gap-2 min-h-touch cursor-pointer">
+                <span className="text-label text-ink">{t('passkey.allowStaff')}</span>
+                <input
+                  type="checkbox"
+                  checked={allowStaffPasskeys}
+                  onChange={async (e) => {
+                    const next = e.target.checked;
+                    setAllowStaffPasskeys(next);
+                    localStorage.setItem('tillivo.allowStaffPasskeys', String(next));
+                    await authRepo.updateAllowStaffPasskeys(next);
+                  }}
+                  className="h-5 w-5 accent-accent"
+                />
+              </label>
+            )}
+
+            {passkeys.length > 0 && (
+              <ul className="divide-y divide-border rounded-md border border-border">
+                {passkeys.map((pk) => (
+                  <li key={pk.id} className="p-2.5 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-label text-ink truncate">{pk.device_label}</p>
+                      <p className="text-caption text-ink-2">
+                        {new Date(pk.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await revokePasskey(pk.credential_id);
+                        setPasskeys((prev) =>
+                          prev.filter((x) => x.credential_id !== pk.credential_id),
+                        );
+                        if (localPasskeyId === pk.credential_id) setLocalPasskeyId(null);
+                      }}
+                      className="rounded-md border border-border px-2.5 py-1.5 text-caption font-medium text-danger"
+                    >
+                      {t('passkey.remove')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="rounded-md border border-border bg-surface divide-y divide-border">
@@ -288,6 +506,36 @@ export function SettingsPage() {
         </div>
         <p className="text-caption text-ink-2">{t('settings.aboutText')}</p>
       </div>
+
+      <div className="rounded-md border border-border bg-surface p-4 space-y-3">
+        <h2 className="text-heading text-ink">{t('scanner.testTitle')}</h2>
+        <p className="text-caption text-ink-2">{t('scanner.testHint')}</p>
+        {scannerTestResult && (
+          <div
+            role="status"
+            className="rounded-sm bg-success-soft px-3 py-2 text-label font-medium text-success tabular-nums"
+          >
+            {t('scanner.testSuccess', { code: scannerTestResult })}
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => setScannerTestOpen(true)}
+          className="inline-flex items-center gap-2 rounded-md border border-border bg-surface-2 px-4 min-h-touch text-label font-medium text-ink"
+        >
+          <ScanBarcode className="h-5 w-5 text-accent" aria-hidden="true" />
+          <span>{t('scanner.testButton')}</span>
+        </button>
+      </div>
+
+      <BarcodeScannerModal
+        open={scannerTestOpen}
+        onScan={(code) => {
+          setScannerTestResult(code);
+          return { status: 'captured', code };
+        }}
+        onClose={() => setScannerTestOpen(false)}
+      />
 
       <WhatsAppSettingsCard />
 

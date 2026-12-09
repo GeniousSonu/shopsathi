@@ -34,3 +34,18 @@ for (const [srcRel, dest] of copies) {
 }
 
 console.log('Copied self-hosted Tesseract.js OCR assets to apps/web/public/ocr/');
+
+// Copy self-hosted zxing-wasm reader binary for barcode-detector (MIT/Apache-2.0, zero CDN)
+const scanDir = path.resolve(root, 'apps/web/public/scan');
+fs.mkdirSync(scanDir, { recursive: true });
+const zxingPkgDir = path.dirname(
+  path.resolve(
+    root,
+    'node_modules/.pnpm/zxing-wasm@3.1.8_@types+emscripten@1.41.6/node_modules/zxing-wasm/package.json',
+  ),
+);
+const zxingWasmSrc = path.join(zxingPkgDir, 'dist/reader/zxing_reader.wasm');
+if (fs.existsSync(zxingWasmSrc)) {
+  fs.copyFileSync(zxingWasmSrc, path.join(scanDir, 'zxing_reader.wasm'));
+  console.log('Copied self-hosted zxing_reader.wasm to apps/web/public/scan/');
+}

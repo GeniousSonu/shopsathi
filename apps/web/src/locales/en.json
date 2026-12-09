@@ -209,7 +209,18 @@
     "retryCamera": "Retry camera",
     "notFoundMessage": "No product found for code {{code}}.",
     "scannedCode": "Scanned code: {{code}}",
-    "addedToBill": "Added to bill: {{name}} ({{price}})"
+    "addedToBill": "Added to bill: {{name}} ({{price}})",
+    "stateNonProductQr": "Not a product barcode",
+    "nonProductQrUpi": "This looks like a UPI payment QR code, not a product barcode.",
+    "nonProductQrGeneric": "This QR code is a link or Wi-Fi setup, not a product barcode.",
+    "addedBanner": "Added: {{item}}",
+    "addItem": "Add item",
+    "scanManyToggle": "Scan many items",
+    "fromPhoto": "Scan from photo",
+    "testTitle": "Scanner check",
+    "testHint": "Scan any barcode to verify your camera or scanner gun works.",
+    "testButton": "Test barcode scanner",
+    "testSuccess": "Scanner working! Read code: {{code}}"
   },
   "stock": {
     "title": "Stock",
@@ -398,7 +409,14 @@
     "storageTitle": "Storage",
     "photosUsage": "Photos: {{usedMb}} MB of {{quotaMb}} MB",
     "photoStorageNear": "Photo storage is almost full.",
-    "photoStorageFull": "Photo storage is full. Contact support."
+    "photoStorageFull": "Photo storage is full. Contact support.",
+    "staffLoginDuration": "Staff login duration",
+    "days7": "7 days",
+    "days15": "15 days",
+    "loggedInDevices": "Logged-in devices",
+    "logoutEverywhere": "Log out everywhere",
+    "logoutDevice": "Log out device",
+    "noOtherDevices": "No active devices recorded yet."
   },
   "reports": {
     "days1": "Today",
@@ -552,5 +570,28 @@
     "enableIndianScripts": "Read Hindi, Bengali & Odia labels (uses extra storage)",
     "resetLearnedWords": "Reset learned words",
     "learnedWordsCleared": "Learned words cleared"
+  },
+  "passkey": {
+    "promptTitle": "Log in faster with your fingerprint or screen lock",
+    "notNow": "Not now",
+    "enableButton": "Enable",
+    "quickLoginTitle": "Quick login (fingerprint or screen lock)",
+    "enabledNotice": "Fingerprint / screen lock enabled for this phone.",
+    "setupFailed": "Could not set up fingerprint / screen lock. You can still use password or PIN.",
+    "lockAfterLabel": "Lock app when returning after",
+    "lockNever": "Never",
+    "lock1m": "1 minute",
+    "lock5m": "5 minutes",
+    "lock15m": "15 minutes",
+    "allowStaff": "Allow staff to use fingerprint or screen lock",
+    "remove": "Remove",
+    "loginWithPasskey": "Log in with fingerprint or screen lock",
+    "signingIn": "Verifying...",
+    "loginFailedFallback": "Could not verify fingerprint / screen lock. Use your username and password or PIN.",
+    "lockTitle": "Unlock {{brand}}",
+    "unlockButton": "Unlock",
+    "unlocking": "Unlocking...",
+    "unlockFailed": "Could not verify. Try again or use password / PIN.",
+    "usePasswordPin": "Use password / PIN"
   }
 }

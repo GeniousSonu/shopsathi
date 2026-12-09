@@ -66,7 +66,7 @@ export default defineConfig({
       workbox: {
         cacheId: 'tillivo-pwa',
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
-        globIgnores: ['ocr/**'],
+        globIgnores: ['ocr/**', 'scan/**'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
@@ -77,6 +77,21 @@ export default defineConfig({
               cacheName: 'tillivo-ocr-assets',
               expiration: {
                 maxEntries: 20,
+                maxAgeSeconds: 90 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            urlPattern: /\/scan\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tillivo-scan-assets',
+              expiration: {
+                maxEntries: 10,
                 maxAgeSeconds: 90 * 24 * 60 * 60,
                 purgeOnQuotaError: true,
               },

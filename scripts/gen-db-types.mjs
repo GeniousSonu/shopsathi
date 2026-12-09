@@ -51,8 +51,11 @@ async function main() {
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
           CREATE ROLE service_role NOLOGIN;
         END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_auth_admin') THEN
+          CREATE ROLE supabase_auth_admin NOLOGIN;
+        END IF;
       END $$;
-      GRANT USAGE ON SCHEMA public, auth TO authenticated, anon, service_role;
+      GRANT USAGE ON SCHEMA public, auth TO authenticated, anon, service_role, supabase_auth_admin;
     `);
 
     const migrationsDir = path.resolve(process.cwd(), 'supabase/migrations');

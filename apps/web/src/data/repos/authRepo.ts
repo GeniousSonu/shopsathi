@@ -2,8 +2,11 @@ import {
   DEFAULT_COIN_RULES,
   DEFAULT_MAX_DISCOUNT_PERCENT,
   ROLE_PRESETS,
+  computeSlidingExpiryMs,
   generateShopCode,
+  getDefaultSessionDays,
   getPreloadedCategories,
+  isDeviceSessionValid,
   mapAuthError,
   normalizeUsername,
   toAuthEmail,
@@ -26,10 +29,10 @@ import {
 import { generateRecoveryCodes, generateUuid, hashSaltedSecret, randomHex } from '../../lib/crypto';
 import { extractEdgeError } from '../../lib/edgeError';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { authenticateWithPasskey } from '../../lib/passkey';
 import { broadcastAuthSync, flushOutboxWithTimeout } from '../sync/silentSync';
 import { requestPersistentStorage } from '../sync/syncEngine';
 
-const SESSION_DAYS = 30;
 const MAX_PIN_ATTEMPTS = 5;
 const LOCK_MINUTES = 10;
 const LAST_SIGNIN_KEY = 'tillivo:last_signin';
@@ -122,8 +125,9 @@ export interface CreateStaffInput {
   maxDiscountPercent?: number;
 }
 
-function sessionExpiryIso(): string {
-  return new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+function sessionExpiryIso(role: RoleName = 'owner', staffDays = 7): string {
+  const days = getDefaultSessionDays(role, staffDays);
+  return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
 }
 
 function throwMappedAuthError(input: Parameters<typeof mapAuthError>[0]): never {
@@ -158,11 +162,30 @@ export const authRepo = {
   async getCurrentSession(): Promise<LocalSession | null> {
     const session = await metaDb.sessions.get('current');
     if (!session) return null;
-    if (new Date(session.expiresAt).getTime() <= Date.now()) {
+    const createdAt = (session as LocalSession & { createdAt?: string }).createdAt ?? session.updatedAt;
+    const check = isDeviceSessionValid({
+      createdAt,
+      expiresAt: session.expiresAt,
+      revokedAt: null,
+    });
+    if (!check.valid) {
       await metaDb.sessions.delete('current');
       return null;
     }
     setActiveOrgDb(session.orgId);
+
+    // Slide local expiry forward on active use (at most once per hour)
+    const nowMs = Date.now();
+    const updatedMs = new Date(session.updatedAt).getTime();
+    if (Number.isFinite(updatedMs) && nowMs - updatedMs > 60 * 60 * 1000) {
+      const days = getDefaultSessionDays(session.role);
+      const createdMs = new Date(createdAt).getTime() || updatedMs;
+      const nextExp = new Date(computeSlidingExpiryMs(nowMs, days, createdMs)).toISOString();
+      await metaDb.sessions.update('current', {
+        expiresAt: nextExp,
+        updatedAt: new Date(nowMs).toISOString(),
+      });
+    }
     return session;
   },
 
@@ -398,7 +421,7 @@ export const authRepo = {
         permissions: account.permissions,
         maxDiscountPercent: account.maxDiscountPercent,
         onboardingCompleted: true,
-        expiresAt: sessionExpiryIso(),
+        expiresAt: sessionExpiryIso(account.role as RoleName),
         updatedAt: new Date().toISOString(),
       };
       await metaDb.sessions.put(session);
@@ -693,7 +716,7 @@ export const authRepo = {
         permissions: account.permissions,
         maxDiscountPercent: account.maxDiscountPercent,
         onboardingCompleted: true,
-        expiresAt: sessionExpiryIso(),
+        expiresAt: sessionExpiryIso(account.role as RoleName),
         updatedAt: new Date().toISOString(),
       };
       await metaDb.sessions.put(session);
@@ -930,5 +953,156 @@ export const authRepo = {
     }
     await metaDb.sessions.delete('current');
     broadcastAuthSync({ type: 'logout' });
+  },
+
+  async listDeviceSessions(orgId: string): Promise<
+    Array<{
+      id: string;
+      user_id: string;
+      device_id: string;
+      device_label: string;
+      role: string;
+      last_seen_at: string;
+      expires_at: string;
+      revoked_at: string | null;
+    }>
+  > {
+    if (!isSupabaseConfigured || !supabase || !navigator.onLine) return [];
+    const { data, error } = await supabase
+      .from('device_sessions')
+      .select('id, user_id, device_id, device_label, role, last_seen_at, expires_at, revoked_at')
+      .eq('org_id', orgId)
+      .is('revoked_at', null)
+      .order('last_seen_at', { ascending: false });
+    if (error || !data) return [];
+    return data;
+  },
+
+  async revokeDeviceSession(params: {
+    sessionId?: string;
+    revokeAll?: boolean;
+    targetUserId?: string;
+  }): Promise<void> {
+    if (!isSupabaseConfigured || !supabase || !navigator.onLine) return;
+    await supabase.rpc('revoke_device_session', {
+      p_session_id: params.sessionId ?? null,
+      p_revoke_all: Boolean(params.revokeAll),
+      p_target_user_id: params.targetUserId ?? null,
+    });
+  },
+
+  async updateStaffSessionDays(days: 7 | 15): Promise<void> {
+    if (!isSupabaseConfigured || !supabase || !navigator.onLine) return;
+    await supabase.rpc('update_org_auth_policy', {
+      p_staff_session_days: days,
+    });
+  },
+
+  async updateAllowStaffPasskeys(allow: boolean): Promise<void> {
+    if (!isSupabaseConfigured || !supabase || !navigator.onLine) return;
+    await supabase.rpc('update_org_auth_policy', {
+      p_allow_staff_passkeys: allow,
+    });
+  },
+
+  async loginWithPasskey(): Promise<LocalSession> {
+    if (!isSupabaseConfigured || !supabase || !navigator.onLine) {
+      throw new AuthRepoError('auth.errors.offlineFirstLogin');
+    }
+    const { userId } = await authenticateWithPasskey();
+
+    const { data: profile, error: profErr } = await supabase
+      .from('profiles')
+      .select('user_id, org_id, display_name, username, language')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (profErr || !profile) {
+      throw new AuthRepoError('auth.errors.missingShopData', 'ERR_PROFILE_MISSING');
+    }
+
+    const [
+      { data: org, error: orgErr },
+      { data: membership, error: memErr },
+      { data: bizRows, error: bizErr },
+    ] = await Promise.all([
+      supabase
+        .from('organizations')
+        .select('id, name, coin_rules, is_demo, demo_expires_at, created_at, updated_at')
+        .eq('id', profile.org_id)
+        .maybeSingle(),
+      supabase
+        .from('memberships')
+        .select('role, permissions, max_discount_percent, active, business_id')
+        .eq('user_id', userId)
+        .eq('org_id', profile.org_id)
+        .maybeSingle(),
+      supabase.from('businesses').select('*').eq('org_id', profile.org_id),
+    ]);
+
+    if (orgErr || memErr || bizErr || !org || !membership || !bizRows?.length) {
+      throw new AuthRepoError('auth.errors.missingShopData', 'ERR_ORG_MISSING');
+    }
+
+    const firstBiz = bizRows[0]!;
+    const activeBizId = membership.business_id ?? firstBiz.id;
+    const now = new Date().toISOString();
+    setActiveOrgDb(org.id);
+
+    await db.transaction('rw', [db.organizations, db.businesses], async () => {
+      await db.organizations.put({
+        id: org.id,
+        name: org.name,
+        coinRules: (org.coin_rules ?? DEFAULT_COIN_RULES) as CoinRules,
+        createdAt: org.created_at ?? now,
+        updatedAt: org.updated_at ?? now,
+      });
+      for (const b of bizRows) {
+        await db.businesses.put({
+          id: b.id,
+          orgId: b.org_id,
+          name: b.name,
+          type: b.type as BusinessType,
+          code: b.code,
+          address: b.address ?? '',
+          phone: b.phone ?? '',
+          gstin: b.gstin ?? null,
+          upiId: b.upi_id ?? null,
+          receiptFooter: b.receipt_footer ?? '',
+          printerPaper: (b.printer_paper === 80 ? 80 : 58) as 58 | 80,
+          allowNegativeStock: b.allow_negative_stock ?? true,
+          roundOffEnabled: b.round_off_enabled ?? true,
+          requirePinForRedeem: b.require_pin_for_redeem ?? false,
+          redeemVerification: (b.redeem_verification ?? 'off') as
+            | 'off'
+            | 'manager_pin'
+            | 'whatsapp_otp',
+          verifyCustomerPhone: b.verify_customer_phone ?? false,
+          coinOverride: null,
+          createdAt: b.created_at ?? now,
+          updatedAt: b.updated_at ?? now,
+        });
+      }
+    });
+
+    const role = membership.role as RoleName;
+    const session: LocalSession = {
+      key: 'current',
+      userId,
+      orgId: org.id,
+      activeBusinessId: activeBizId,
+      displayName: profile.display_name,
+      username: profile.username,
+      role,
+      permissions: (membership.permissions ?? ROLE_PRESETS[role]) as LocalSession['permissions'],
+      maxDiscountPercent: membership.max_discount_percent ?? DEFAULT_MAX_DISCOUNT_PERCENT[role],
+      onboardingCompleted: true,
+      expiresAt: sessionExpiryIso(role),
+      updatedAt: now,
+    };
+    await metaDb.sessions.put(session);
+    void requestPersistentStorage();
+    broadcastAuthSync({ type: 'login', orgId: org.id });
+    return session;
   },
 };

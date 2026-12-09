@@ -146,6 +146,7 @@ export const DEXIE_FIELDS_BY_TABLE: Record<SyncedTableName, readonly string[]> =
     'businessId',
     'sku',
     'barcode',
+    'barcodeNorm',
     'attributes',
     'mrpPaise',
     'pricePaise',

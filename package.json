@@ -28,6 +28,7 @@
     "smoke:sync": "node scripts/smoke-sync.mjs",
     "smoke:images": "node scripts/smoke-images.mjs",
     "bench:ocr": "node scripts/bench-ocr.mjs",
+    "bench:scan": "node scripts/bench-scan.mjs",
     "ocr:assets": "node scripts/copy-ocr-assets.mjs",
     "admin:make-admin": "node scripts/admin-cli.mjs make-admin",
     "admin:grant": "node scripts/admin-cli.mjs grant",

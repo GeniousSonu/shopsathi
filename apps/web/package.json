@@ -22,6 +22,7 @@
     "@tesseract.js-data/eng": "^1.0.0",
     "@tillivo/shared": "workspace:*",
     "@zxing/browser": "^0.2.1",
+    "barcode-detector": "^3.2.5",
     "dexie": "^4.0.10",
     "dexie-react-hooks": "^1.1.7",
     "i18next": "^24.2.2",
