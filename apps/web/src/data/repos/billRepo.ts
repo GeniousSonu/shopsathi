@@ -6,6 +6,7 @@ import {
 } from '@tillivo/shared';
 import {
   db,
+  metaDb,
   type LocalAuditLog,
   type LocalBill,
   type LocalBillItem,
@@ -40,7 +41,7 @@ export interface CompletedBillBundle {
 
 export const billRepo = {
   async verifyApproverPin(orgId: string, pin: string): Promise<string | null> {
-    const accounts = await db.authAccounts
+    const accounts = await metaDb.authAccounts
       .where('orgId')
       .equals(orgId)
       .filter((a) => a.active && (a.role === 'owner' || a.role === 'manager'))

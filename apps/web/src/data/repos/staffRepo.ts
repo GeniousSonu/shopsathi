@@ -1,12 +1,12 @@
 import { generateUuidV7, type PermissionSet, type RoleName } from '@tillivo/shared';
-import { db, type LocalAuditLog, type LocalAuthAccount } from '../../lib/db';
+import { db, metaDb, type LocalAuditLog, type LocalAuthAccount } from '../../lib/db';
 import { hashSaltedSecret, randomHex } from '../../lib/crypto';
 import { enqueueOutbox } from '../sync/syncEngine';
 import { authRepo, type CreateStaffInput } from './authRepo';
 
 export const staffRepo = {
   async listStaff(orgId: string): Promise<LocalAuthAccount[]> {
-    const accounts = await db.authAccounts.where('orgId').equals(orgId).toArray();
+    const accounts = await metaDb.authAccounts.where('orgId').equals(orgId).toArray();
     return accounts.filter((a) => a.role !== 'owner');
   },
 
@@ -57,8 +57,8 @@ export const staffRepo = {
       createdAt: now,
       updatedAt: now,
     };
-    await db.transaction('rw', [db.authAccounts, db.auditLog, db.outbox], async () => {
-      await db.authAccounts.update(userId, { active, updatedAt: now });
+    await metaDb.authAccounts.update(userId, { active, updatedAt: now });
+    await db.transaction('rw', [db.auditLog, db.outbox], async () => {
       await db.auditLog.put(audit);
       await enqueueOutbox(
         db,
@@ -91,13 +91,13 @@ export const staffRepo = {
       createdAt: now,
       updatedAt: now,
     };
-    await db.transaction('rw', [db.authAccounts, db.auditLog, db.outbox], async () => {
-      await db.authAccounts.update(params.userId, {
-        role: params.role,
-        permissions: params.permissions,
-        maxDiscountPercent: params.maxDiscountPercent,
-        updatedAt: now,
-      });
+    await metaDb.authAccounts.update(params.userId, {
+      role: params.role,
+      permissions: params.permissions,
+      maxDiscountPercent: params.maxDiscountPercent,
+      updatedAt: now,
+    });
+    await db.transaction('rw', [db.auditLog, db.outbox], async () => {
       await db.auditLog.put(audit);
       await enqueueOutbox(
         db,
@@ -112,7 +112,7 @@ export const staffRepo = {
   async resetStaffPin(userId: string, newPin: string): Promise<void> {
     const salt = randomHex(16);
     const secretHash = await hashSaltedSecret(newPin, salt);
-    await db.authAccounts.update(userId, {
+    await metaDb.authAccounts.update(userId, {
       salt,
       secretHash,
       failedAttempts: 0,

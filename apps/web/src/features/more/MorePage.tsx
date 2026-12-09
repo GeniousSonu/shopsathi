@@ -30,6 +30,7 @@ export function MorePage() {
     useLiveQuery(() => db.outbox.where('status').equals('pending').count(), [session?.orgId]) ?? 0;
 
   const isOwner = session?.role === 'owner';
+  const isCashier = session?.role === 'cashier';
 
   const operations = [
     {
@@ -37,28 +38,28 @@ export function MorePage() {
       label: t('returns.title'),
       desc: 'Refund items or void completed bills',
       icon: RotateCcw,
-      show: true,
+      show: !isCashier,
     },
     {
       to: '/labels',
       label: t('labels.title'),
       desc: 'Print product barcode sticker sheets',
       icon: Tag,
-      show: true,
+      show: !isCashier,
     },
     {
       to: '/stock',
       label: t('stock.title'),
       desc: 'Adjust opening stock & inventory counts',
       icon: ClipboardList,
-      show: true,
+      show: !isCashier,
     },
     {
       to: '/reports',
       label: t('more.reports'),
       desc: 'Daily sales summary & cash close',
       icon: BarChart3,
-      show: true,
+      show: !isCashier,
     },
   ].filter((item) => item.show);
 

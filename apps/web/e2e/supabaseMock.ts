@@ -304,6 +304,33 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
     await route.fulfill({ status: 200, body: '' });
   });
 
+  await context.route('**/functions/v1/staff-create', async (route: Route) => {
+    const body = route.request().postDataJSON() as {
+      username: string;
+      displayName: string;
+      role: string;
+    };
+    const staffId = `00000000-0000-4000-8000-${String(state.users.size + 101).padStart(12, '0')}`;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        userId: staffId,
+        username: body.username,
+        displayName: body.displayName,
+        role: body.role,
+      }),
+    });
+  });
+
+  await context.route('**/functions/v1/staff-login', async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+
   await context.route('**/functions/v1/image_confirm', async (route: Route) => {
     const body = route.request().postDataJSON() as { image_id: string };
     await route.fulfill({
@@ -317,4 +344,25 @@ export async function attachSupabaseMocks(context: BrowserContext, state: MockSe
       }),
     });
   });
+}
+
+export async function signupOwner(
+  page: import('@playwright/test').Page,
+  context: BrowserContext,
+  opts: {
+    shopName: string;
+    username: string;
+    password?: string;
+    businessType?: string;
+  },
+): Promise<MockServerState> {
+  const state: MockServerState = { users: new Map() };
+  await attachSupabaseMocks(context, state);
+  await page.goto('/signup');
+  await page.getByLabel('Shop name').fill(opts.shopName);
+  await page.getByLabel('Username').fill(opts.username);
+  await page.locator('#signup-password').fill(opts.password ?? 'secret1234');
+  await page.locator('button[type="submit"]').click();
+  await page.getByRole('button', { name: opts.businessType ?? 'Shoe store' }).click();
+  return state;
 }

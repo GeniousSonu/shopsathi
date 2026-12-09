@@ -72,16 +72,7 @@ function AppRoutes() {
           path="/customers/:id"
           element={session ? <CustomerDetailPage /> : <Navigate to="/login" replace />}
         />
-        <Route
-          path="/more"
-          element={
-            session && session.role !== 'cashier' ? (
-              <MorePage />
-            ) : (
-              <Navigate to={session ? '/bill' : '/login'} replace />
-            )
-          }
-        />
+        <Route path="/more" element={session ? <MorePage /> : <Navigate to="/login" replace />} />
         <Route
           path="/returns"
           element={session ? <ReturnsPage /> : <Navigate to="/login" replace />}

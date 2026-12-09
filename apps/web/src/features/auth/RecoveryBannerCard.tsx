@@ -41,7 +41,7 @@ export function RecoveryBannerCard() {
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="inline-flex items-center gap-1 rounded-sm border border-border bg-surface px-2.5 h-8 text-caption font-medium text-ink"
+            className="inline-flex items-center gap-1 rounded-sm border border-border bg-surface px-3 min-h-touch text-caption font-medium text-ink"
           >
             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{copied ? 'Copied' : 'Copy all'}</span>
@@ -49,7 +49,7 @@ export function RecoveryBannerCard() {
           <button
             type="button"
             onClick={handleSaved}
-            className="inline-flex items-center rounded-sm bg-accent px-3 h-8 text-caption font-semibold text-on-accent"
+            className="inline-flex items-center rounded-sm bg-accent px-3 min-h-touch text-caption font-semibold text-on-accent"
           >
             {t('onboarding.recoveryBannerSaved')}
           </button>

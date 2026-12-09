@@ -1,22 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { signupOwner } from './supabaseMock';
 
 test('M3: Add product with barcode, search offline, bulk-add size, and block duplicate barcode', async ({
   page,
+  context,
 }) => {
-  // Sign up & quick onboard
-  await page.goto('/signup');
-  await page.getByLabel('Shop name').fill('Station Shoes');
-  await page.getByLabel('Your name').fill('Uncle');
-  await page.getByLabel('Username').fill('unclem3');
-  await page.getByLabel('Password (min 8 characters)').fill('secret1234');
-  await page.getByRole('button', { name: 'Create new shop' }).click();
-  await page.getByLabel('I have saved these recovery codes safely').check();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Shoe store' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start billing' }).click();
+  await signupOwner(page, context, { shopName: 'Station Shoes', username: 'unclem3' });
 
   // Navigate to Items
   await page.getByRole('link', { name: 'Items' }).click();

@@ -221,3 +221,7 @@ Status: Complete (hardware/live-pilot steps documented in `docs/MANUAL_STEPS.md`
   - Added `supabase/migrations/20261208000007_business_vocab.sql`, updated `generatedSchema.ts`, `database.types.ts`, `syncMapper.ts`, `rls-matrix.mjs`, `sync-contract.mjs`, Dexie v7 `businessVocab`, and `vocabRepo.ts`.
   - Built self-hosted OCR client (`apps/web/src/device/ocrClient.ts`, `ocrQuality.ts`), `LiveLabelCameraModal.tsx`, `ProductFormPage.tsx` (`Scan label`, `Suggested` tags, candidate chips, `Same model, new size`, `Clear suggestions`, dominant color chips), `ItemsPage.tsx` unknown-barcode prompt, `SettingsPage.tsx` toggles + `Reset learned words`, and 4-language i18n (`455/455` keys in `hi`, `bn`, `or`).
   - Verified `audit:schema` (17 tables), `test:rls`, `test:rls:matrix` (17 × 6 × 4 = 408 assertions), `test:sync:contract` (17 rows), `check:i18n`, `check:brand`, `check:env`, `lint`, `typecheck`, `build`, `test` (27 tests in `apps/web`), `bench:ocr --limit 60 --assert-floors`, and Playwright `e2e/label-reader.spec.ts` (2 passed in 3.2s).
+- **Autonomous QA Pass (2026-12-09):**
+  - Full `TEST_MATRIX.md` (`T-001`..`T-028`): 28/28 PASS.
+  - Found 7 bugs (5 P1, 2 P2), fixed 6 (`BUG-001`..`BUG-005`, `BUG-007`), 1 `n/a` by design (`BUG-006`).
+  - Final regression: `check:i18n`, `check:brand`, `check:env`, `lint`, `format:check`, `typecheck`, `build`, `test`, `audit:schema` (17 tables), `test:rls`, `test:rls:matrix` (408 assertions), `test:sync:contract`, `bench:ocr`, and Playwright E2E (25/25 passed in 35.8s).

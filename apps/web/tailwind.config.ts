@@ -14,6 +14,7 @@ export default {
         'ink-2': 'var(--color-ink-2)',
         'ink-3': 'var(--color-ink-3)',
         'on-ink': 'var(--color-on-ink)',
+        'on-accent': 'var(--color-on-accent)',
         accent: {
           DEFAULT: 'var(--color-accent)',
           hover: 'var(--color-accent-hover)',

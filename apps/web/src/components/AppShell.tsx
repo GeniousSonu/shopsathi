@@ -100,7 +100,7 @@ export function AppShell() {
       to: '/more',
       label: t('nav.more'),
       icon: MoreHorizontal,
-      show: session?.role !== 'cashier',
+      show: true,
     },
   ].filter((item) => item.show);
 

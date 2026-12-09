@@ -1,18 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { signupOwner } from './supabaseMock';
 
-test('M11: Offline reports reconcile sales and record day close', async ({ page }) => {
-  await page.goto('/signup');
-  await page.getByLabel('Shop name').fill('M11 Shoes');
-  await page.getByLabel('Your name').fill('Uncle');
-  await page.getByLabel('Username').fill('unclem11');
-  await page.getByLabel('Password (min 8 characters)').fill('secret1234');
-  await page.getByRole('button', { name: 'Create new shop' }).click();
-  await page.getByLabel('I have saved these recovery codes safely').check();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start billing' }).click();
+test('M11: Offline reports reconcile sales and record day close', async ({ page, context }) => {
+  await signupOwner(page, context, { shopName: 'M11 Shoes', username: 'unclem11' });
 
   await page.getByRole('link', { name: 'Items' }).click();
   await page.getByRole('link', { name: 'Add item' }).click();

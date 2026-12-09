@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { signupOwner } from './supabaseMock';
 
 test.describe('M16: WhatsApp Automation, OTP & Fallbacks', () => {
   test.use({ viewport: { width: 360, height: 740 } });
@@ -8,20 +9,7 @@ test.describe('M16: WhatsApp Automation, OTP & Fallbacks', () => {
     context,
   }) => {
     const suffix = Date.now().toString().slice(-5);
-    await page.goto('/signup');
-    await context.setOffline(true);
-    await page.getByLabel('Shop name').fill('WA Shop');
-    await page.getByLabel('Your name').fill('Owner');
-    await page.getByLabel('Username').fill(`waowner${suffix}`);
-    await page.getByLabel('Password (min 8 characters)').fill('secret1234');
-    await page.getByRole('button', { name: 'Create new shop' }).click();
-    await page.getByLabel('I have saved these recovery codes safely').check();
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await page.getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('button', { name: 'Start billing' }).click();
-    await context.setOffline(false);
+    await signupOwner(page, context, { shopName: 'WA Shop', username: `waowner${suffix}` });
 
     // Go to Settings > WhatsApp
     await page.getByRole('link', { name: 'More' }).click();
@@ -41,7 +29,7 @@ test.describe('M16: WhatsApp Automation, OTP & Fallbacks', () => {
     expect(overflowSettings).toBe(false);
 
     // Add item worth ₹600 so customer earns 10 coins
-    await page.getByRole('link', { name: 'Items' }).click();
+    await page.getByRole('link', { name: 'Items', exact: true }).click();
     await page.getByRole('link', { name: 'Add item' }).click();
     await page.getByLabel('Product name').fill('Leather Shoe');
     await page.getByLabel('Selling price (₹)').fill('600');

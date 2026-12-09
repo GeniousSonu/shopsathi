@@ -1,18 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { signupOwner } from './supabaseMock';
 
-test('M10: Multi-business isolation with shared loyalty coins', async ({ page }) => {
-  await page.goto('/signup');
-  await page.getByLabel('Shop name').fill('Shop A Shoes');
-  await page.getByLabel('Your name').fill('Uncle');
-  await page.getByLabel('Username').fill('unclem10');
-  await page.getByLabel('Password (min 8 characters)').fill('secret1234');
-  await page.getByRole('button', { name: 'Create new shop' }).click();
-  await page.getByLabel('I have saved these recovery codes safely').check();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start billing' }).click();
+test('M10: Multi-business isolation with shared loyalty coins', async ({ page, context }) => {
+  await signupOwner(page, context, { shopName: 'Shop A Shoes', username: 'unclem10' });
 
   // Add customer & earn 10 coins in Shop A
   await page.getByRole('link', { name: 'Customers' }).click();

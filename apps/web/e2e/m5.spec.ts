@@ -1,23 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { signupOwner } from './supabaseMock';
 
 test('M5: Offline 30-second POS bill with qty, hold/resume, and split payment', async ({
   page,
   context,
 }) => {
-  // Sign up & onboard
-  await page.goto('/signup');
-  await page.getByLabel('Shop name').fill('M5 Shoes');
-  await page.getByLabel('Your name').fill('Uncle');
-  await page.getByLabel('Username').fill('unclem5');
-  await page.getByLabel('Password (min 8 characters)').fill('secret1234');
-  await page.getByRole('button', { name: 'Create new shop' }).click();
-  await page.getByLabel('I have saved these recovery codes safely').check();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByLabel('yourname@upi').fill('uncle@upi');
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start billing' }).click();
+  await signupOwner(page, context, { shopName: 'M5 Shoes', username: 'unclem5' });
 
   // Add item
   await page.getByRole('link', { name: 'Items' }).click();
@@ -27,6 +15,7 @@ test('M5: Offline 30-second POS bill with qty, hold/resume, and split payment', 
   await page.getByLabel('Opening stock').fill('10');
   await page.getByLabel('Barcode').fill('8905555555555');
   await page.getByRole('button', { name: 'Save item' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByText('Bata Shoe')).toBeVisible();
 
   // Go offline and complete a bill

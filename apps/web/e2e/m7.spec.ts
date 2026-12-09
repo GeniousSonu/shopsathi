@@ -1,20 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { signupOwner } from './supabaseMock';
 
 test('M7: Customer capture, coin earn, capped redemption, and public bill coin balance', async ({
   page,
+  context,
 }) => {
-  await page.goto('/signup');
-  await page.getByLabel('Shop name').fill('M7 Bazaar');
-  await page.getByLabel('Your name').fill('Uncle');
-  await page.getByLabel('Username').fill('unclem7');
-  await page.getByLabel('Password (min 8 characters)').fill('secret1234');
-  await page.getByRole('button', { name: 'Create new shop' }).click();
-  await page.getByLabel('I have saved these recovery codes safely').check();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start billing' }).click();
+  await signupOwner(page, context, { shopName: 'M7 Bazaar', username: 'unclem7' });
 
   // Add ₹600 shoe
   await page.getByRole('link', { name: 'Items' }).click();
@@ -23,6 +14,7 @@ test('M7: Customer capture, coin earn, capped redemption, and public bill coin b
   await page.getByLabel('Selling price (₹)').fill('600');
   await page.getByLabel('Barcode').fill('8907777777771');
   await page.getByRole('button', { name: 'Save item' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByText('Shoe 600')).toBeVisible();
 
   // Add customer with invalid phone first (failure path), then valid phone
