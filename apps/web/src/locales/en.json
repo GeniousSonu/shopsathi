@@ -39,7 +39,9 @@
     "items": "Items",
     "customers": "Customers",
     "more": "More",
-    "logout": "Log out"
+    "logout": "Log out",
+    "sectionOperations": "Operations",
+    "sectionShop": "Shop"
   },
   "auth": {
     "loginTitle": "Sign in to {{brand}}",
@@ -176,7 +178,8 @@
       "categoryRequired": "Enter a category name",
       "invalidAmount": "Enter a valid amount in rupees",
       "imageFailed": "Could not process photo",
-      "saveFailed": "Could not save item"
+      "saveFailed": "Could not save item",
+      "notFound": "Item not found"
     },
     "changePhoto": "Change photo",
     "removePhoto": "Remove photo",
@@ -188,7 +191,12 @@
     "takePhoto": "Take photo",
     "chooseFromGallery": "Choose from gallery",
     "retakePhoto": "Retake",
-    "usePhoto": "Use photo"
+    "usePhoto": "Use photo",
+    "price": "Price",
+    "outOfStock": "Out of stock",
+    "flash": "Flash",
+    "cameraPermissionDenied": "Allow camera access to scan the label, or choose a photo from your gallery.",
+    "cameraUnavailable": "Camera unavailable. Choose a photo from your gallery instead."
   },
   "scanner": {
     "title": "Scan barcode",
@@ -224,7 +232,10 @@
     "testTitle": "Scanner check",
     "testHint": "Scan any barcode to verify your camera or scanner gun works.",
     "testButton": "Test barcode scanner",
-    "testSuccess": "Scanner working! Read code: {{code}}"
+    "testSuccess": "Scanner working! Read code: {{code}}",
+    "torch": "Torch",
+    "permissionDenied": "Allow camera access to take a photo, or choose a photo from your gallery.",
+    "cameraUnavailable": "Camera unavailable. Choose a photo from your gallery instead."
   },
   "stock": {
     "title": "Stock",
@@ -400,7 +411,8 @@
     "reports": "Reports & Day Close",
     "staff": "Staff & Permissions",
     "businesses": "Businesses",
-    "settings": "Settings"
+    "settings": "Settings",
+    "labels": "Labels"
   },
   "staff": {
     "title": "Staff & Permissions",
@@ -424,6 +436,9 @@
     }
   },
   "businesses": {
+    "errors": {
+      "duplicateName": "You already have a shop with this name."
+    },
     "add": "Add business",
     "type": "Business type",
     "save": "Create business",
@@ -452,6 +467,7 @@
     "days15": "15 days",
     "loggedInDevices": "Logged-in devices",
     "logoutEverywhere": "Log out everywhere",
+    "confirmLogoutEverywhere": "Log out of all other devices? They will need to log in again.",
     "logoutDevice": "Log out device",
     "noOtherDevices": "No active devices recorded yet."
   },
@@ -633,11 +649,6 @@
     "unlocking": "Unlocking...",
     "unlockFailed": "Could not verify. Try again or use password / PIN.",
     "usePasswordPin": "Use password / PIN"
-  },
-  "businesses": {
-    "errors": {
-      "duplicateName": "You already have a shop with this name."
-    }
   },
   "categories": {
     "title": "Categories",

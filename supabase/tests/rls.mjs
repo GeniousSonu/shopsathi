@@ -310,7 +310,9 @@ async function main() {
 
     // Part A: device_sessions + session_touch + revoke_device_session
     await asUser(cashierA, async () => {
-      const res = await client.query(`SELECT public.session_touch('dev-cashier-1', 'Cashier Phone') AS st`);
+      const res = await client.query(
+        `SELECT public.session_touch('dev-cashier-1', 'Cashier Phone') AS st`,
+      );
       assert.equal(res.rows[0].st.ok, true);
       const mine = await client.query('SELECT * FROM public.device_sessions');
       assert.equal(mine.rows.length, 1);
@@ -327,23 +329,32 @@ async function main() {
 
     await asUser(ownerA, async () => {
       // Owner sees orgA device sessions (including cashierA)
-      const orgSessions = await client.query('SELECT * FROM public.device_sessions WHERE org_id = $1', [orgA]);
+      const orgSessions = await client.query(
+        'SELECT * FROM public.device_sessions WHERE org_id = $1',
+        [orgA],
+      );
       assert.equal(orgSessions.rows.length, 1);
       await client.query('SELECT public.revoke_device_session($1, false)', [targetDeviceSessionId]);
       // Within the same tx, revoked_at is set; session_touch for cashier would see revoked once committed
     });
 
-    await client.query(`UPDATE public.device_sessions SET revoked_at = now() WHERE id = $1`, [targetDeviceSessionId]);
+    await client.query(`UPDATE public.device_sessions SET revoked_at = now() WHERE id = $1`, [
+      targetDeviceSessionId,
+    ]);
 
     await asUser(cashierA, async () => {
       // Revoked device cannot refresh via session_touch
-      const res = await client.query(`SELECT public.session_touch('dev-cashier-2', 'Cashier Phone') AS st`);
+      const res = await client.query(
+        `SELECT public.session_touch('dev-cashier-2', 'Cashier Phone') AS st`,
+      );
       assert.equal(res.rows[0].st.ok, false);
       assert.equal(res.rows[0].st.reason, 'revoked');
     });
 
     await asUser(outsiderB, async () => {
-      const ds = await client.query('SELECT * FROM public.device_sessions WHERE org_id = $1', [orgA]);
+      const ds = await client.query('SELECT * FROM public.device_sessions WHERE org_id = $1', [
+        orgA,
+      ]);
       assert.equal(ds.rows.length, 0);
     });
 
@@ -360,15 +371,23 @@ async function main() {
       assert.equal(challenges.rows.length, 0);
     });
     await asUser(ownerA, async () => {
-      const creds = await client.query('SELECT * FROM public.webauthn_credentials WHERE org_id = $1', [orgA]);
+      const creds = await client.query(
+        'SELECT * FROM public.webauthn_credentials WHERE org_id = $1',
+        [orgA],
+      );
       assert.equal(creds.rows.length, 1);
     });
     await asUser(outsiderB, async () => {
-      const creds = await client.query('SELECT * FROM public.webauthn_credentials WHERE org_id = $1', [orgA]);
+      const creds = await client.query(
+        'SELECT * FROM public.webauthn_credentials WHERE org_id = $1',
+        [orgA],
+      );
       assert.equal(creds.rows.length, 0);
     });
 
-    console.log('RLS_TESTS_PASSED: all M1 + M2 + M6 + M16 + Session + Passkey policies verified against Postgres');
+    console.log(
+      'RLS_TESTS_PASSED: all M1 + M2 + M6 + M16 + Session + Passkey policies verified against Postgres',
+    );
   } finally {
     await client.end();
   }

@@ -16,12 +16,7 @@ function stripControlAndZeroWidth(input: string): string {
   let out = '';
   for (let i = 0; i < input.length; i++) {
     const code = input.charCodeAt(i);
-    if (
-      code <= 0x1f ||
-      code === 0x7f ||
-      (code >= 0x200b && code <= 0x200d) ||
-      code === 0xfeff
-    ) {
+    if (code <= 0x1f || code === 0x7f || (code >= 0x200b && code <= 0x200d) || code === 0xfeff) {
       continue;
     }
     out += input[i];
@@ -125,7 +120,12 @@ export function isValidBarcodeChecksum(code: string, format?: string): boolean {
 
   // If format is unknown/omitted and code is 8/12/13/14 digits, enforce GS1 checksum
   if (!fmt || fmt === 'unknown') {
-    if (/^\d{8}$/.test(norm) || /^\d{12}$/.test(norm) || /^\d{13}$/.test(norm) || /^\d{14}$/.test(norm)) {
+    if (
+      /^\d{8}$/.test(norm) ||
+      /^\d{12}$/.test(norm) ||
+      /^\d{13}$/.test(norm) ||
+      /^\d{14}$/.test(norm)
+    ) {
       return isValidGs1Checksum(norm);
     }
   }
@@ -168,4 +168,3 @@ export function classifyNonProductQr(raw: string): NonProductQrKind | null {
   if (/^WIFI:/i.test(s)) return 'wifi';
   return null;
 }
-

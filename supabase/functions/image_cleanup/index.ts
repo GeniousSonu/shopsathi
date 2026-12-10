@@ -6,10 +6,21 @@ Deno.serve(async (req) => {
     return new Response('ok', { headers: corsHeaders });
   }
 
+  if (req.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
   try {
+    // This function deletes storage objects and rows, and it runs with verify_jwt = false
+    // so the keep-alive Worker cron can call it. The shared secret is therefore the ONLY
+    // thing standing between the public internet and a delete loop: fail closed when it is
+    // not configured instead of treating "no secret" as "allow everyone".
     const secret = Deno.env.get('IMAGE_CLEANUP_SECRET');
-    const provided = req.headers.get('x-cleanup-secret');
-    if (secret && provided !== secret) {
+    if (!secret) {
+      console.error(JSON.stringify({ event: 'image_cleanup_misconfigured' }));
+      return jsonResponse({ error: 'Cleanup secret is not configured' }, 500);
+    }
+    if (req.headers.get('x-cleanup-secret') !== secret) {
       return jsonResponse({ error: 'Forbidden' }, 403);
     }
 

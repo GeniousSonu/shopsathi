@@ -252,7 +252,10 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
         expires_at?: string;
         staff_session_days?: number;
       };
-      if (!td.ok && (td.reason === 'revoked' || td.reason === 'membership_inactive' || td.reason === 'expired')) {
+      if (
+        !td.ok &&
+        (td.reason === 'revoked' || td.reason === 'membership_inactive' || td.reason === 'expired')
+      ) {
         await metaDb.sessions.delete('current');
         broadcastAuthSync({ type: 'logout' });
         if (typeof window !== 'undefined') {

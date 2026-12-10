@@ -1,24 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import {
-  bufferToBase64Url,
-  derEcdsaToP1363,
-  verifyWebAuthnAssertionLocal,
-} from './passkey';
+import { bufferToBase64Url, derEcdsaToP1363, verifyWebAuthnAssertionLocal } from './passkey';
 
 describe('passkey local assertion verification', () => {
   it('verifies a valid P-256 WebAuthn assertion offline', async () => {
-    const keyPair = await crypto.subtle.generateKey(
-      { name: 'ECDSA', namedCurve: 'P-256' },
-      true,
-      ['sign', 'verify'],
-    );
+    const keyPair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
+      'sign',
+      'verify',
+    ]);
     const spki = await crypto.subtle.exportKey('spki', keyPair.publicKey);
     const spkiB64u = bufferToBase64Url(spki);
 
     const challengeBytes = crypto.getRandomValues(new Uint8Array(32));
     const challengeB64u = bufferToBase64Url(challengeBytes);
     const clientDataJSON = new TextEncoder().encode(
-      JSON.stringify({ type: 'webauthn.get', challenge: challengeB64u, origin: 'https://tillivo.pages.dev' }),
+      JSON.stringify({
+        type: 'webauthn.get',
+        challenge: challengeB64u,
+        origin: 'https://tillivo.pages.dev',
+      }),
     );
     const authenticatorData = new Uint8Array(37);
     authenticatorData[32] = 0x05; // UP (0x01) + UV (0x04)
@@ -77,4 +76,3 @@ describe('passkey local assertion verification', () => {
     expect(p1363[63]).toBe(2);
   });
 });
-

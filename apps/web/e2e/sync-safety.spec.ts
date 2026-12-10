@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { attachSupabaseMocks, type MockServerState } from './supabaseMock';
+import { logOut } from './nav';
 
 test.describe('Silent sync, multi-org isolation, and safe reset (reproduction)', () => {
   test('(a) offline logout with pending items allows gentle confirm without blocking or manual sync UI', async ({
@@ -30,8 +31,7 @@ test.describe('Silent sync, multi-org isolation, and safe reset (reproduction)',
     await page.getByRole('button', { name: 'Save item' }).click();
 
     // Logout while offline with pending items -> gentle confirm, NOT disabled
-    await page.getByRole('link', { name: 'More' }).click();
-    await page.getByRole('button', { name: 'Log out' }).click();
+    await logOut(page);
     const confirmLogout = page.getByRole('dialog').getByRole('button', { name: 'Log out' });
     await expect(confirmLogout).toBeEnabled();
     await confirmLogout.click();

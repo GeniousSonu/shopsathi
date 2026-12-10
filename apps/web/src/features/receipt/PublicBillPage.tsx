@@ -31,6 +31,15 @@ interface PublicBillData {
   customer_coin_balance: number;
 }
 
+function isPublicBillPayload(value: unknown): value is PublicBillData {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    typeof (value as { bill_no?: unknown }).bill_no === 'string'
+  );
+}
+
 export function PublicBillPage() {
   const { token } = useParams<{ token: string }>();
   const { t, i18n } = useTranslation();
@@ -44,8 +53,11 @@ export function PublicBillPage() {
       try {
         if (supabase && navigator.onLine && token) {
           const { data: rpcData } = await supabase.rpc('get_public_bill', { p_token: token });
-          if (rpcData && !cancelled) {
-            setData(rpcData as PublicBillData);
+          // get_public_bill returns a single jsonb object or null. Anything else (an array,
+          // a scalar, or an object without a bill number) means the response is not a bill,
+          // so fall through to the local copy instead of rendering an empty receipt.
+          if (isPublicBillPayload(rpcData) && !cancelled) {
+            setData(rpcData);
             return;
           }
         }

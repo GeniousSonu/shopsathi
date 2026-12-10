@@ -1,5 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { BRAND, DEFAULT_GRACE_DAYS, DEFAULT_TRIAL_DAYS, type AccessEvaluation } from '@tillivo/shared';
+import {
+  BRAND,
+  DEFAULT_GRACE_DAYS,
+  DEFAULT_TRIAL_DAYS,
+  type AccessEvaluation,
+} from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
 import {
   getCachedAccessEvaluation,

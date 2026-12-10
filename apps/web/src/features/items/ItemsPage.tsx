@@ -62,8 +62,7 @@ export function ItemsPage() {
         filtered = list
           .filter((item) => hitOrder.has(item.variant.id))
           .sort(
-            (a, b) =>
-              (hitOrder.get(a.variant.id) ?? 9999) - (hitOrder.get(b.variant.id) ?? 9999),
+            (a, b) => (hitOrder.get(a.variant.id) ?? 9999) - (hitOrder.get(b.variant.id) ?? 9999),
           );
       }
       if (!cancelled) {

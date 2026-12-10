@@ -322,4 +322,3 @@ export function CategoriesPage() {
     </section>
   );
 }
-

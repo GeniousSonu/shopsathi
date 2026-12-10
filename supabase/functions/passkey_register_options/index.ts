@@ -70,4 +70,3 @@ Deno.serve(async (req) => {
 
   return jsonResponse({ options });
 });
-

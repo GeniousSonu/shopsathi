@@ -1,0 +1,6 @@
+{
+  "name": "tillivo-keepalive-worker",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker cron: keeps the Supabase project awake and runs the daily product-photo cleanup. Deployed with `wrangler deploy` from this directory; not a pnpm workspace package (see pnpm-workspace.yaml), so it has no dependencies to install."
+}

@@ -220,11 +220,13 @@ export async function registerPasskey(params: {
       ...opts.user,
       id: base64UrlToUint8Array(opts.user.id).buffer as ArrayBuffer,
     },
-    excludeCredentials: (opts.excludeCredentials ?? []).map((c: { id: string; transports?: AuthenticatorTransport[] }) => ({
-      id: base64UrlToUint8Array(c.id).buffer as ArrayBuffer,
-      type: 'public-key' as const,
-      transports: c.transports,
-    })),
+    excludeCredentials: (opts.excludeCredentials ?? []).map(
+      (c: { id: string; transports?: AuthenticatorTransport[] }) => ({
+        id: base64UrlToUint8Array(c.id).buffer as ArrayBuffer,
+        type: 'public-key' as const,
+        transports: c.transports,
+      }),
+    ),
   };
 
   const cred = (await navigator.credentials.create({ publicKey })) as PublicKeyCredential | null;
@@ -241,7 +243,8 @@ export async function registerPasskey(params: {
     response: {
       clientDataJSON: bufferToBase64Url(attResp.clientDataJSON),
       attestationObject: bufferToBase64Url(attResp.attestationObject),
-      transports: typeof attResp.getTransports === 'function' ? attResp.getTransports() : ['internal'],
+      transports:
+        typeof attResp.getTransports === 'function' ? attResp.getTransports() : ['internal'],
     },
     clientExtensionResults: cred.getClientExtensionResults?.() ?? {},
   };
@@ -309,15 +312,12 @@ export async function authenticateWithPasskey(): Promise<{
     clientExtensionResults: assertion.getClientExtensionResults?.() ?? {},
   };
 
-  const { data: verData, error: verErr } = await supabase.functions.invoke(
-    'passkey_login_verify',
-    {
-      body: {
-        response: serialized,
-        challenge: opts.challenge,
-      },
+  const { data: verData, error: verErr } = await supabase.functions.invoke('passkey_login_verify', {
+    body: {
+      response: serialized,
+      challenge: opts.challenge,
     },
-  );
+  });
   if (verErr || !verData?.verified || !verData?.tokenHash) {
     throw new Error('Fingerprint / screen lock sign-in failed');
   }
@@ -392,4 +392,3 @@ export async function revokePasskey(credentialId: string): Promise<void> {
     clearLocalPasskeyDescriptor();
   }
 }
-

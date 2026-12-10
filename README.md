@@ -8,7 +8,7 @@ Offline-first PWA for small Indian shops: barcode billing, inventory, cross-shop
 - `packages/shared` — Pure money (integer paise), loyalty coin, permission, and billing domain logic (`@tillivo/shared`)
 - `supabase/migrations` — Postgres schema + Row-Level Security (RLS) + `get_public_bill` RPC
 - `supabase/functions` — Edge Functions (`owner-signup`, `staff-create`, `staff-login`, `recovery-codes`, `seed-demo`)
-- `infra/keepalive-worker` — Cloudflare Worker cron to keep Supabase free tier awake
+- `infra/keepalive-worker` — Cloudflare Worker daily cron: keeps the Supabase free tier awake and runs the product-photo cleanup (`pnpm test:keepalive`)
 
 ## Quick Start
 

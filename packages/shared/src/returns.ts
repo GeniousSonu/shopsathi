@@ -99,8 +99,7 @@ export function calculateReturnPreview(input: {
     refundPaise += lineRefund;
   }
 
-  const ratio =
-    input.billTotalPaise > 0 ? Math.min(1, refundPaise / input.billTotalPaise) : 0;
+  const ratio = input.billTotalPaise > 0 ? Math.min(1, refundPaise / input.billTotalPaise) : 0;
   const earnedCoinsReversed = Math.floor(Math.max(0, input.earnedCoinsOnBill) * ratio);
   const redeemedCoinsRestored = Math.floor(Math.max(0, input.redeemedCoinsOnBill) * ratio);
 
@@ -122,4 +121,3 @@ export function isOutsideReturnWindow(
   if (!Number.isFinite(createdMs)) return false;
   return nowMs - createdMs > windowDays * 86400_000;
 }
-

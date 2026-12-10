@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { attachSupabaseMocks, type MockServerState } from './supabaseMock';
+import { logOut } from './nav';
 
 test.describe('Part B: Passkey quick login & offline quick unlock (Virtual Authenticator)', () => {
   test('registers passkey, logs in without username, and unlocks offline preserving cart', async ({
@@ -108,9 +109,9 @@ test.describe('Part B: Passkey quick login & offline quick unlock (Virtual Authe
       page.getByText('Log in faster with your fingerprint or screen lock'),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Enable' }).click();
-    await expect(
-      page.getByText('Log in faster with your fingerprint or screen lock'),
-    ).toHaveCount(0);
+    await expect(page.getByText('Log in faster with your fingerprint or screen lock')).toHaveCount(
+      0,
+    );
 
     // Add an item so we can verify cart preservation across quick unlock
     await page.getByRole('link', { name: 'Items', exact: true }).click();
@@ -122,8 +123,7 @@ test.describe('Part B: Passkey quick login & offline quick unlock (Virtual Authe
     await page.getByRole('button', { name: 'Skip' }).click();
 
     // Logout & log back in WITHOUT username via passkey button
-    await page.getByRole('link', { name: 'More' }).click();
-    await page.getByRole('button', { name: 'Log out' }).click();
+    await logOut(page);
     await expect(
       page.getByRole('button', { name: 'Log in with fingerprint or screen lock' }),
     ).toBeVisible();
@@ -154,4 +154,3 @@ test.describe('Part B: Passkey quick login & offline quick unlock (Virtual Authe
     await expect(page.getByText('PK Sneaker', { exact: true })).toBeVisible();
   });
 });
-

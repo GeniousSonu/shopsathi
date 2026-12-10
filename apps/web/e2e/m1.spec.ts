@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { attachSupabaseMocks, type MockServerState } from './supabaseMock';
+import { appNav, logOut } from './nav';
 
 test('M1: Simplified owner signup, 1-tap onboarding, logout, and login failure/success', async ({
   context,
@@ -23,11 +24,10 @@ test('M1: Simplified owner signup, 1-tap onboarding, logout, and login failure/s
   // Lands on Bill screen with dismissible recovery banner & bottom nav
   await expect(page.getByRole('button', { name: 'Scan barcode' })).toBeVisible();
   await expect(page.getByText('Save your recovery code')).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
+  await expect(appNav(page)).toBeVisible();
 
   // Logout via More -> Log out (online auto-flushes and signs out directly)
-  await page.getByRole('link', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 
   // Failure path: wrong password

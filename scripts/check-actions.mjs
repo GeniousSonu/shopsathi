@@ -28,4 +28,3 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log('ACTION_CHECK_PASSED: no silent catch blocks in feature UI components');
-

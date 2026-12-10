@@ -19,9 +19,7 @@ describe('useAction', () => {
         }),
     );
 
-    const { result } = renderHook(() =>
-      useAction(spy, { successMessageKey: 'saved.ok' }),
-    );
+    const { result } = renderHook(() => useAction(spy, { successMessageKey: 'saved.ok' }));
 
     let p1!: Promise<string | undefined>;
     let p2!: Promise<string | undefined>;

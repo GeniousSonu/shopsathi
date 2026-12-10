@@ -48,6 +48,44 @@ for (const lang of LANGUAGES) {
   }
 }
 
+// Keys referenced by the app but absent from en.json render as the raw key on screen
+// (e.g. "businesses.add"). Comparing hi/bn/or against en cannot catch that, so scan the
+// source for t('...') calls and require every one of them to be defined.
+const SRC_DIR = path.resolve(process.cwd(), 'apps/web/src');
+
+function collectSourceFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...collectSourceFiles(full));
+    else if (/\.(ts|tsx)$/.test(entry.name) && !/\.test\./.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+const usedKeys = new Map();
+const callPattern = /\bt\(\s*'([A-Za-z0-9_.]+)'/g;
+for (const file of collectSourceFiles(SRC_DIR)) {
+  const source = fs.readFileSync(file, 'utf8');
+  let match;
+  while ((match = callPattern.exec(source)) !== null) {
+    const rel = path.relative(process.cwd(), file);
+    if (!usedKeys.has(match[1])) usedKeys.set(match[1], new Set());
+    usedKeys.get(match[1]).add(rel);
+  }
+}
+
+const undefinedKeys = [...usedKeys.keys()].filter((k) => !enKeys.has(k)).sort();
+if (undefinedKeys.length > 0) {
+  console.error(`[en] Keys used in code but not defined (${undefinedKeys.length}):`);
+  for (const key of undefinedKeys) {
+    console.error(`  ${key} -> ${[...usedKeys.get(key)].join(', ')}`);
+  }
+  hasError = true;
+} else {
+  console.log(`[en] All ${usedKeys.size} keys used in code are defined`);
+}
+
 if (hasError) {
   process.exit(1);
 }

@@ -113,7 +113,10 @@ function normalizeQueryTokens(query: string): string[] {
   const out: string[] = [];
   for (let i = 0; i < raw.length; i++) {
     const tok = raw[i]!;
-    if ((tok === 'uk' || tok === 'eu' || tok === 'us' || tok === 'size' || tok === 'sz') && i + 1 < raw.length) {
+    if (
+      (tok === 'uk' || tok === 'eu' || tok === 'us' || tok === 'size' || tok === 'sz') &&
+      i + 1 < raw.length
+    ) {
       continue;
     }
     out.push(tok);
@@ -273,7 +276,9 @@ export class ProductSearchEngine {
       const aSales = a.salesCount ?? 0;
       const bSales = b.salesCount ?? 0;
       if (aSales !== bSales) return bSales - aSales;
-      return (b.lastSoldAt ?? 0) - (a.lastSoldAt ?? 0) || a.productName.localeCompare(b.productName);
+      return (
+        (b.lastSoldAt ?? 0) - (a.lastSoldAt ?? 0) || a.productName.localeCompare(b.productName)
+      );
     });
     return all.slice(0, limit);
   }
@@ -282,7 +287,8 @@ export class ProductSearchEngine {
     if (!doc.active) return false;
     if (filters.categoryId && doc.categoryId !== filters.categoryId) return false;
     if (filters.inStockOnly && doc.onHand <= 0) return false;
-    if (filters.size && foldSearchText(doc.size ?? '') !== foldSearchText(filters.size)) return false;
+    if (filters.size && foldSearchText(doc.size ?? '') !== foldSearchText(filters.size))
+      return false;
     if (filters.color) {
       const expanded = expandColorText(doc.color);
       const target = foldSearchText(filters.color);

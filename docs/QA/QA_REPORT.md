@@ -14,6 +14,19 @@
 
 ## 2. Test Summary
 
+> **Correction (2026-12-10).** Two lines in this summary were wrong when written, and the
+> whole suite was re-run from a clean install to establish the true figures. Specifically:
+> `format:check` is listed as PASS but was failing on 62 files; "Playwright E2E: 25/25 tests
+> PASS" was not reproducible — 18 of 32 tests failed, because neither CI nor a local run
+> created `apps/web/.env.local`, so the build produced no Supabase client and login could
+> never succeed; and `check:i18n` "455/455" predates both new keys and a new check, which
+> found 21 keys referenced in code but missing from `en.json` (those screens were rendering
+> raw key names to the user). All are now fixed and green: `chromium` 32/32,
+> `chromium-desktop` 32/32, `check:i18n` 602/602 plus 471/471 used keys. The current,
+> verified numbers live in `docs/FINAL_REPORT.md` §2; its §4 lists what remains unverified
+> (above all, the live Supabase project, which is unreachable from a sandbox). Figures in the
+> rest of this document are left as originally recorded and should be read as of its date.
+
 - **TEST_MATRIX:** 28/28 items (`T-001`..`T-028`) **PASS** (0 `todo`, 0 `fail`).
 - **Unit Tests:**
   - `@tillivo/shared`: 12 files, 53 tests PASS

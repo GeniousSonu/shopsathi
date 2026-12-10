@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { attachSupabaseMocks, type MockServerState } from './supabaseMock';
+import { openSection } from './nav';
 
 test.use({
   launchOptions: {
@@ -60,17 +61,29 @@ test.describe('Label Reader: on-device OCR, privacy, same-model-new-size, offlin
     fs.writeFileSync(labelPath, labelBuf);
 
     // Network privacy audit during OCR
-    const externalRequests: string[] = [];
+    // The label reader must run fully on-device: no third-party OCR/vision service may be
+    // contacted, and the scanned text must never appear in any request body. The app's own
+    // Supabase backend keeps syncing in the background, which is expected and not a leak,
+    // so only requests outside the app origin and the Supabase API surface are flagged.
+    const SUPABASE_API_PATHS = [
+      '/rest/v1/',
+      '/auth/v1/',
+      '/functions/v1/',
+      '/storage/v1/',
+      '/realtime/v1/',
+    ];
+    const thirdPartyRequests: string[] = [];
     const leakedPayloads: string[] = [];
     page.on('request', (req) => {
       const url = req.url();
-      if (
-        !url.startsWith('http://localhost') &&
-        !url.startsWith('http://127.0.0.1') &&
-        !url.startsWith('data:') &&
-        !url.startsWith('blob:')
-      ) {
-        externalRequests.push(url);
+      const isLocal =
+        url.startsWith('http://localhost') ||
+        url.startsWith('http://127.0.0.1') ||
+        url.startsWith('data:') ||
+        url.startsWith('blob:');
+      const isOwnBackend = SUPABASE_API_PATHS.some((p) => url.includes(p));
+      if (!isLocal && !isOwnBackend) {
+        thirdPartyRequests.push(url);
       }
       const body = req.postData() ?? '';
       if (/8901234567890|Runner Sports/i.test(body)) {
@@ -87,7 +100,7 @@ test.describe('Label Reader: on-device OCR, privacy, same-model-new-size, offlin
       timeout: 15000,
     });
 
-    expect(externalRequests).toEqual([]);
+    expect(thirdPartyRequests).toEqual([]);
     expect(leakedPayloads).toEqual([]);
 
     // Fields are suggested & editable, not auto-saved
@@ -127,8 +140,7 @@ test.describe('Label Reader: on-device OCR, privacy, same-model-new-size, offlin
     expect(hasOverflow).toBe(false);
 
     // Settings > Label reader > Reset learned words
-    await page.getByRole('link', { name: 'More' }).click();
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await openSection(page, '/settings');
     await expect(page.getByRole('heading', { name: 'Label reader' })).toBeVisible();
     await page.getByRole('button', { name: 'Reset learned words' }).click();
     await expect(page.getByText('Learned words cleared')).toBeVisible();

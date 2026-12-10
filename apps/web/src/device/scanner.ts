@@ -1,8 +1,4 @@
-import {
-  isValidBarcodeChecksum,
-  normalizeBarcode,
-  requiresTwoReadConfirm,
-} from '@tillivo/shared';
+import { isValidBarcodeChecksum, normalizeBarcode, requiresTwoReadConfirm } from '@tillivo/shared';
 import { acquireCameraStream, releaseCameraStream } from './camera';
 import type { ScanWorkerResponse } from './scannerWorker';
 
@@ -196,11 +192,7 @@ export async function startCameraScanner(
           }
 
           if (requiresTwoReadConfirm(res.format)) {
-            if (
-              !pendingConfirm ||
-              pendingConfirm.value !== norm ||
-              now - pendingConfirm.ts > 400
-            ) {
+            if (!pendingConfirm || pendingConfirm.value !== norm || now - pendingConfirm.ts > 400) {
               pendingConfirm = { value: norm, format: res.format, ts: now };
               options.onStatusChange?.('scanning');
               continue;

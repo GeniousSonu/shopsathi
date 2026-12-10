@@ -170,17 +170,15 @@ Deno.serve(async (req) => {
       recoveryCodes: codes,
     };
     if (cleanIdemKey) {
-      await admin
-        .from('idempotency_keys')
-        .upsert(
-          {
-            key: cleanIdemKey,
-            user_id: userId,
-            scope: 'owner_signup',
-            response: responsePayload,
-          },
-          { onConflict: 'key' },
-        );
+      await admin.from('idempotency_keys').upsert(
+        {
+          key: cleanIdemKey,
+          user_id: userId,
+          scope: 'owner_signup',
+          response: responsePayload,
+        },
+        { onConflict: 'key' },
+      );
     }
 
     return jsonResponse(responsePayload);

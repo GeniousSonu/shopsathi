@@ -173,10 +173,7 @@ export const catalogRepo = {
             .equals([input.businessId, barcodeNorm])
             .first()
         : undefined) ??
-      (await db.variants
-        .where('[businessId+barcode]')
-        .equals([input.businessId, barcode])
-        .first());
+      (await db.variants.where('[businessId+barcode]').equals([input.businessId, barcode]).first());
 
     if (duplicate && duplicate.id !== input.variantId) {
       throw new Error('items.errors.duplicateBarcode');

@@ -1,16 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeft,
-  Copy,
-  Edit3,
-  Package,
-  Plus,
-  Power,
-  Printer,
-  Trash2,
-} from 'lucide-react';
+import { ArrowLeft, Copy, Edit3, Package, Plus, Power, Printer, Trash2 } from 'lucide-react';
 import { formatINR, hasPermission, paiseToRupees, rupeesToPaise } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo } from '../../data/repos/catalogRepo';
@@ -315,7 +306,9 @@ export function ProductDetailPage() {
           <table className="w-full text-left text-label">
             <thead>
               <tr className="border-b border-border text-caption text-ink-2">
-                <th className="py-2 pr-3">{t('items.size')} / {t('items.color')}</th>
+                <th className="py-2 pr-3">
+                  {t('items.size')} / {t('items.color')}
+                </th>
                 <th className="py-2 pr-3">{t('items.barcode')}</th>
                 <th className="py-2 pr-3">MRP</th>
                 <th className="py-2 pr-3">{t('items.price')}</th>
@@ -328,10 +321,13 @@ export function ProductDetailPage() {
               {variants.map(({ variant, onHand }) => (
                 <tr key={variant.id}>
                   <td className="py-2.5 pr-3 font-medium text-ink">
-                    {[variant.attributes.size, variant.attributes.color].filter(Boolean).join(' · ') ||
-                      variant.sku}
+                    {[variant.attributes.size, variant.attributes.color]
+                      .filter(Boolean)
+                      .join(' · ') || variant.sku}
                   </td>
-                  <td className="py-2.5 pr-3 font-code text-caption text-ink-2">{variant.barcode}</td>
+                  <td className="py-2.5 pr-3 font-code text-caption text-ink-2">
+                    {variant.barcode}
+                  </td>
                   <td className="py-2.5 pr-3 tabular-nums text-ink-2">
                     {formatINR(variant.mrpPaise)}
                   </td>
@@ -474,7 +470,9 @@ export function ProductDetailPage() {
                 />
               </div>
               <div>
-                <label className="block text-label text-ink mb-1">{t('productDetail.modelNo')}</label>
+                <label className="block text-label text-ink mb-1">
+                  {t('productDetail.modelNo')}
+                </label>
                 <input
                   type="text"
                   value={prodModelNo}
@@ -528,7 +526,7 @@ export function ProductDetailPage() {
                 }}
                 className="h-5 w-5 accent-accent"
               />
-              <span className="text-label text-ink">{t('items.quickSellLabel')}</span>
+              <span className="text-label text-ink">{t('items.quickSellPin')}</span>
             </label>
             <div className="flex gap-2 pt-2">
               <button

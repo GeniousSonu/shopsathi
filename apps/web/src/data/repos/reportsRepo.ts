@@ -50,9 +50,7 @@ export const reportsRepo = {
           .filter((c) => bizSet.has(c.businessId) && c.createdAt >= cutoffIso)
           .toArray(),
         db.creditLedger.where('orgId').equals(params.orgId).toArray(),
-        db.returns
-          .filter((r) => bizSet.has(r.businessId) && r.createdAt >= cutoffIso)
-          .toArray(),
+        db.returns.filter((r) => bizSet.has(r.businessId) && r.createdAt >= cutoffIso).toArray(),
       ]);
 
     const billIdSet = new Set(bills.map((b) => b.id));

@@ -64,7 +64,7 @@
 
 - **Storage Provider:** Chose Supabase Storage (`product-images` bucket) behind `ImageStore` (`SupabaseImageStore`). No Cloudinary or third-party image CDN is used; all cropping/resizing/EXIF-stripping runs client-side in a Web Worker. Documented how to swap in Cloudflare R2 or Cloudinary later in `ARCHITECTURE.md` §9.
 - **Public-Read Bucket Trade-off:** `product-images` is public-read with unguessable `{org_id}/{business_id}/products/{image_id}.webp` UUID paths, zero listing policies, and zero client write policies (all uploads use short-lived signed URLs from `image_upload_url` + verification in `image_confirm`). This enables fast CDN and Workbox `CacheFirst` offline caching without signed-read churn.
-- **Cleanup Schedule:** `image_cleanup` Edge Function runs daily (invoked by the Cloudflare keep-alive Worker with `x-cleanup-secret`) to purge `orphaned` images (>7 days) and incomplete `pending`/`rejected` rows (>3 days) that are not referenced by any product or variant.
+- **Cleanup Schedule:** `image_cleanup` Edge Function runs daily (invoked by the Cloudflare keep-alive Worker with `x-cleanup-secret`) to purge `orphaned` images (>7 days) and incomplete `pending`/`rejected` rows (>3 days) that are not referenced by any product or variant. **(Implemented 2026-12-10 — see the entry of that date. This decision was recorded on 2026-12-08 but the Worker only ever pinged `/auth/v1/health`, so no cleanup ever ran.)**
 
 ## 2026-12-08: On-Device Label Reader (`tesseract.js` + `parseLabel` + `business_vocab`)
 
@@ -86,3 +86,40 @@
 - **Fast Product Search (`minisearch`, MIT):** Chose `minisearch` over `flexsearch` for built-in prefix/fuzzy search, `Intl.Segmenter` Unicode tokenization, and small footprint (~7 KB gzipped). Runs in `searchWorker.ts` with Dexie hooks and 4-language colour aliases (`5,000` variants p95 = `12.53 ms`, `50,000` variants p95 = `72.04 ms`).
 - **Returns, Exchanges & Voids:** Largest-remainder integer paise allocation (`allocateProportionalPaise`) and floor coin reversals live in `packages/shared/src/returns.ts`; returns write atomic `returns`, `return_items`, `stock_movements` (`return`/`damage`), negative `payments`, `coin_ledger`, `credit_ledger`, and `audit_log` rows; over-returns flag `bills.needs_review = true`.
 
+## 2026-12-10: Audit Corrections (Scheduled Cleanup, i18n Guard, Offline vs Bundle Size)
+
+- **Keep-Alive Worker Now Runs Both Scheduled Jobs:** The 2026-12-08 decision above recorded a
+  daily `image_cleanup` invocation, but `infra/keepalive-worker` only pinged
+  `/auth/v1/health`, so orphaned photos were never purged and `storage_usage` never fell —
+  a shop that filled its 100 MB quota could not free it. The Worker now also POSTs
+  `/functions/v1/image_cleanup` with `x-cleanup-secret`, and its cron moved from every two
+  days (`0 4 */2 * *`) to daily (`0 4 * * *`) to match the documented schedule. The two jobs
+  are independently fault-isolated: either can fail without stopping the other, because the
+  health ping is what keeps the Supabase free tier from pausing the project.
+- **`verify_jwt = false` for `image_cleanup` Only:** The cron has no user JWT, so the call
+  would have been rejected with 401 regardless. `supabase/config.toml` now disables JWT
+  verification for that single function. Because the shared secret is then the only barrier
+  in front of a delete loop, `image_cleanup` was changed to **fail closed**: it returns 500
+  when `IMAGE_CLEANUP_SECRET` is unset, where it previously treated an unset secret as
+  "allow every caller". It also rejects non-`POST` requests. Every other Edge Function is
+  called from the browser with the anon key and keeps JWT verification.
+- **`check:i18n` Now Scans Source for Used Keys:** Comparing `hi`/`bn`/`or` against `en.json`
+  cannot catch a key that is missing from `en.json` itself — those render the raw key name to
+  the shopkeeper. 21 such keys were live (for example the Businesses page showed
+  `businesses.add`). `scripts/check-i18n.mjs` now extracts every `t('...')` call from
+  `apps/web/src` and fails when any is undefined.
+- **Offline Navigation Beats Bundle Size:** Route-level `React.lazy` splitting cut the initial
+  bundle from `417 kB` to `383 kB` gzipped but broke offline navigation, since a route chunk
+  that was never fetched cannot be fetched with no network; the `sync-safety` and
+  `product-photos` offline specs failed. Reverted. `RULES.md` requires billing, scanning,
+  stock and reports to work with no network, so that constraint wins over the size target.
+  Revisiting this requires precaching every route chunk in the service worker first.
+- **New `hi`/`bn`/`or` Strings Are AI Drafts — `needs native review`:** The locale keys added
+  on 2026-12-10 (`businesses.*` additions, `items.price`, `items.outOfStock`, `items.flash`,
+  `items.cameraPermissionDenied`, `items.cameraUnavailable`, `items.errors.notFound`,
+  `scanner.torch`, `scanner.permissionDenied`, `scanner.cameraUnavailable`, `more.labels`,
+  `settings.confirmLogoutEverywhere`, `nav.sectionOperations`, `nav.sectionShop`) are
+  AI-drafted and carry the same `needs native review` status as the rest, per `RULES.md` §7.
+- **`--size-touch-min` Discrepancy Left Open:** `tokens.css` sets `44px` while `RULES.md` §8
+  requires `48px`. Not changed — it is a contradiction between two authored specs, and
+  silently picking one would hide the question rather than settle it.

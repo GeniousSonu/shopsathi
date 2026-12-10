@@ -105,4 +105,3 @@ const outPath = path.resolve(process.cwd(), 'docs/QA/SEARCH_BENCH.md');
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, lines.join('\n'));
 console.log(lines.join('\n'));
-

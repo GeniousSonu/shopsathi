@@ -75,4 +75,3 @@ describe('returns domain logic', () => {
     expect(isOutsideReturnWindow(new Date().toISOString(), Date.now(), 30)).toBe(false);
   });
 });
-

@@ -121,4 +121,3 @@ describe('requiresTwoReadConfirm & classifyNonProductQr', () => {
     expect(classifyNonProductQr('SKU-NK-42-BLK')).toBeNull();
   });
 });
-

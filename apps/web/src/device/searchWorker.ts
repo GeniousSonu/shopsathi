@@ -23,15 +23,27 @@ self.onmessage = (event: MessageEvent<SearchWorkerRequest>) => {
     switch (msg.type) {
       case 'replaceAll':
         engine.replaceAll(msg.docs);
-        self.postMessage({ id: msg.id, ok: true, count: engine.size() } satisfies SearchWorkerResponse);
+        self.postMessage({
+          id: msg.id,
+          ok: true,
+          count: engine.size(),
+        } satisfies SearchWorkerResponse);
         break;
       case 'upsert':
         engine.upsert(msg.doc);
-        self.postMessage({ id: msg.id, ok: true, count: engine.size() } satisfies SearchWorkerResponse);
+        self.postMessage({
+          id: msg.id,
+          ok: true,
+          count: engine.size(),
+        } satisfies SearchWorkerResponse);
         break;
       case 'remove':
         engine.remove(msg.variantId);
-        self.postMessage({ id: msg.id, ok: true, count: engine.size() } satisfies SearchWorkerResponse);
+        self.postMessage({
+          id: msg.id,
+          ok: true,
+          count: engine.size(),
+        } satisfies SearchWorkerResponse);
         break;
       case 'search': {
         const results = engine.search(msg.query, msg.filters);
@@ -52,4 +64,3 @@ self.onmessage = (event: MessageEvent<SearchWorkerRequest>) => {
     } satisfies SearchWorkerResponse);
   }
 };
-

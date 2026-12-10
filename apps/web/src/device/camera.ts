@@ -26,15 +26,16 @@ function bindGlobalLifecycle(): void {
   window.addEventListener('popstate', () => releaseCameraStream());
 
   // Expose leak check helper for dev & automated E2E leak tests
-  (window as unknown as { __tillivoCameraStats?: () => { liveTracks: number; state: CameraState } }).__tillivoCameraStats =
-    () => {
-      let liveTracks = 0;
-      for (const t of trackedMediaTracks) {
-        if (t.readyState === 'live') liveTracks++;
-        else trackedMediaTracks.delete(t);
-      }
-      return { liveTracks, state: currentState };
-    };
+  (
+    window as unknown as { __tillivoCameraStats?: () => { liveTracks: number; state: CameraState } }
+  ).__tillivoCameraStats = () => {
+    let liveTracks = 0;
+    for (const t of trackedMediaTracks) {
+      if (t.readyState === 'live') liveTracks++;
+      else trackedMediaTracks.delete(t);
+    }
+    return { liveTracks, state: currentState };
+  };
 }
 
 export function getCameraState(): CameraState {

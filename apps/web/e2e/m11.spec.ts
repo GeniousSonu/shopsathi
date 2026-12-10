@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signupOwner } from './supabaseMock';
+import { openSection } from './nav';
 
 test('M11: Offline reports reconcile sales and record day close', async ({ page, context }) => {
   await signupOwner(page, context, { shopName: 'M11 Shoes', username: 'unclem11' });
@@ -17,8 +18,7 @@ test('M11: Offline reports reconcile sales and record day close', async ({ page,
   await page.getByRole('button', { name: 'Payment' }).click();
   await page.getByRole('button', { name: 'Payment received' }).click();
 
-  await page.getByRole('link', { name: 'More' }).click();
-  await page.getByRole('link', { name: 'Reports & Day Close' }).click();
+  await openSection(page, '/reports');
   await expect(page.getByText('₹500').first()).toBeVisible();
   await expect(page.getByText('Expected cash: ₹500')).toBeVisible();
 

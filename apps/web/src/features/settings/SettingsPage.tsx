@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronRight, Download, Fingerprint, ScanBarcode, ShieldCheck, Trash2 } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  Download,
+  Fingerprint,
+  ScanBarcode,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react';
 import { BRAND } from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
 import { imageRepo } from '../../data/repos/imageRepo';
@@ -64,9 +72,7 @@ export function SettingsPage() {
   const [localPasskeyId, setLocalPasskeyId] = useState<string | null>(
     () => getLocalPasskeyDescriptor()?.credentialId ?? null,
   );
-  const [lockTimeout, setLockTimeout] = useState<LockTimeoutMinutes>(() =>
-    getLockTimeoutMinutes(),
-  );
+  const [lockTimeout, setLockTimeout] = useState<LockTimeoutMinutes>(() => getLockTimeoutMinutes());
   const [allowStaffPasskeys, setAllowStaffPasskeys] = useState<boolean>(
     () => localStorage.getItem('tillivo.allowStaffPasskeys') !== 'false',
   );
@@ -309,10 +315,11 @@ export function SettingsPage() {
                 <button
                   type="button"
                   onClick={async () => {
+                    if (!window.confirm(t('settings.confirmLogoutEverywhere'))) return;
                     await authRepo.revokeDeviceSession({ revokeAll: true });
                     setDevices([]);
                   }}
-                  className="text-caption font-medium text-danger hover:underline"
+                  className="inline-flex items-center justify-center min-h-touch px-2 -mr-2 text-caption font-medium text-danger hover:underline"
                 >
                   {t('settings.logoutEverywhere')}
                 </button>

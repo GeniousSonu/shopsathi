@@ -55,4 +55,3 @@ describe('categoryRepo', () => {
     expect(list2.map((c) => c.name)).toEqual(['पुरुष']);
   });
 });
-

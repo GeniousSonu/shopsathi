@@ -109,4 +109,3 @@ Deno.serve(async (req) => {
     role: mem.role,
   });
 });
-

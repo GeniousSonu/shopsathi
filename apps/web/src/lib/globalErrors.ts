@@ -32,7 +32,9 @@ export function reportSafeError(err: unknown): void {
   } catch {
     // ignore telemetry failures
   }
-  window.dispatchEvent(new CustomEvent<GlobalErrorPayload>(GLOBAL_ERROR_EVENT, { detail: { code } }));
+  window.dispatchEvent(
+    new CustomEvent<GlobalErrorPayload>(GLOBAL_ERROR_EVENT, { detail: { code } }),
+  );
 }
 
 export function installGlobalErrorHandlers(): void {
@@ -56,4 +58,3 @@ export function subscribeGlobalErrors(cb: (payload: GlobalErrorPayload) => void)
   window.addEventListener(GLOBAL_ERROR_EVENT, handler);
   return () => window.removeEventListener(GLOBAL_ERROR_EVENT, handler);
 }
-

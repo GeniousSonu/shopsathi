@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signupOwner } from './supabaseMock';
+import { openSection } from './nav';
 
 test('M8: Process return restocks item and labels page generates QR', async ({ page, context }) => {
   await signupOwner(page, context, { shopName: 'M8 Shop', username: 'unclem8' });
@@ -22,18 +23,17 @@ test('M8: Process return restocks item and labels page generates QR', async ({ p
   await expect(page.getByRole('heading', { name: 'Bill saved' })).toBeVisible();
 
   // Go to More -> Returns & Voids and return
-  await page.getByRole('link', { name: 'More' }).click();
-  await page.getByRole('link', { name: 'Returns & Voids' }).click();
+  await openSection(page, '/returns');
   await page.getByRole('button', { name: /-D1-000001/ }).click();
   await page.getByRole('button', { name: 'Process return' }).click();
-  await expect(page.getByText('Return recorded')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Return saved' })).toBeVisible();
+  await expect(page.getByText(/refunded ₹200 \(cash\)/)).toBeVisible();
 
   // Stock is back to 5
   await page.getByRole('link', { name: 'Items' }).click();
   await expect(page.getByText('Stock: 5')).toBeVisible();
 
   // Labels page shows QR
-  await page.getByRole('link', { name: 'More' }).click();
-  await page.getByRole('link', { name: 'Barcode Labels' }).click();
+  await openSection(page, '/labels');
   await expect(page.getByAltText('8908888888881')).toBeVisible();
 });

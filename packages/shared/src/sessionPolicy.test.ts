@@ -35,17 +35,30 @@ describe('sessionPolicy', () => {
     const created = new Date(Date.UTC(2026, 0, 1)).toISOString();
     const exp = new Date(Date.UTC(2026, 0, 16)).toISOString();
     expect(
-      isDeviceSessionValid({ createdAt: created, expiresAt: exp, revokedAt: null }, Date.UTC(2026, 0, 5)),
+      isDeviceSessionValid(
+        { createdAt: created, expiresAt: exp, revokedAt: null },
+        Date.UTC(2026, 0, 5),
+      ),
     ).toEqual({ valid: true });
     expect(
-      isDeviceSessionValid({ createdAt: created, expiresAt: exp, revokedAt: created }, Date.UTC(2026, 0, 5)),
+      isDeviceSessionValid(
+        { createdAt: created, expiresAt: exp, revokedAt: created },
+        Date.UTC(2026, 0, 5),
+      ),
     ).toEqual({ valid: false, reason: 'revoked' });
     expect(
-      isDeviceSessionValid({ createdAt: created, expiresAt: exp, revokedAt: null }, Date.UTC(2026, 0, 17)),
+      isDeviceSessionValid(
+        { createdAt: created, expiresAt: exp, revokedAt: null },
+        Date.UTC(2026, 0, 17),
+      ),
     ).toEqual({ valid: false, reason: 'expired' });
     expect(
       isDeviceSessionValid(
-        { createdAt: created, expiresAt: new Date(Date.UTC(2026, 5, 1)).toISOString(), revokedAt: null },
+        {
+          createdAt: created,
+          expiresAt: new Date(Date.UTC(2026, 5, 1)).toISOString(),
+          revokedAt: null,
+        },
         Date.UTC(2026, 0, 1) + 91 * DAY_MS,
       ),
     ).toEqual({ valid: false, reason: 'absolute_cap' });
@@ -55,8 +68,12 @@ describe('sessionPolicy', () => {
     expect(isTransientAuthError({ status: 503, message: 'Service Unavailable' })).toBe(true);
     expect(isTransientAuthError({ message: 'Failed to fetch' })).toBe(true);
     expect(isTransientAuthError({ status: 429, message: 'Too Many Requests' })).toBe(true);
-    expect(isTransientAuthError({ status: 400, message: 'Invalid Refresh Token: Refresh Token Not Found' })).toBe(false);
+    expect(
+      isTransientAuthError({
+        status: 400,
+        message: 'Invalid Refresh Token: Refresh Token Not Found',
+      }),
+    ).toBe(false);
     expect(isTransientAuthError({ code: 'refresh_token_not_found' })).toBe(false);
   });
 });
-

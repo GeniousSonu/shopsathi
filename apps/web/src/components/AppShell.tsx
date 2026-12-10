@@ -252,7 +252,7 @@ export function AppShell() {
           {session?.role !== 'cashier' && (
             <div className="space-y-1">
               <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">
-                Operations
+                {t('nav.sectionOperations')}
               </p>
               {sidebarOps.map((item) => {
                 const Icon = item.icon;
@@ -279,7 +279,7 @@ export function AppShell() {
           {sidebarShop.length > 0 && (
             <div className="space-y-1">
               <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">
-                Shop
+                {t('nav.sectionShop')}
               </p>
               {sidebarShop.map((item) => {
                 const Icon = item.icon;

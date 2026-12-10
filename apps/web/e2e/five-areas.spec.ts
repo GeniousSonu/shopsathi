@@ -266,4 +266,3 @@ test.describe('Five Areas End-to-End', () => {
     await expect(page.getByText(/Bill FIV-0001: refunded ₹1,299/)).toBeVisible();
   });
 });
-

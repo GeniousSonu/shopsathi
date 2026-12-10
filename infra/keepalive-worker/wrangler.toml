@@ -9,5 +9,8 @@ enabled = true
 enabled = true
 
 [triggers]
-# Run every 2 days at 04:00 UTC so Supabase free tier never pauses
-crons = ["0 4 */2 * *"]
+# Daily at 04:00 UTC. Two jobs ride this cron: the /auth/v1/health ping that stops the
+# Supabase free tier from pausing the project, and the daily image_cleanup call that
+# reclaims orphaned product photos (docs/decisions.md). Cleanup needs to run daily, so
+# this is no longer every other day.
+crons = ["0 4 * * *"]

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signupOwner } from './supabaseMock';
+import { openSection } from './nav';
 
 test.describe('M16: WhatsApp Automation, OTP & Fallbacks', () => {
   test.use({ viewport: { width: 360, height: 740 } });
@@ -12,8 +13,7 @@ test.describe('M16: WhatsApp Automation, OTP & Fallbacks', () => {
     await signupOwner(page, context, { shopName: 'WA Shop', username: `waowner${suffix}` });
 
     // Go to Settings > WhatsApp
-    await page.getByRole('link', { name: 'More' }).click();
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await openSection(page, '/settings');
 
     await expect(page.getByRole('heading', { name: 'WhatsApp Automation' })).toBeVisible();
     await expect(

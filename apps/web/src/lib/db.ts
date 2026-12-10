@@ -645,7 +645,8 @@ export class TillivoDB extends Dexie {
         authAccounts: 'id, orgId, [shopCode+username], username',
         sessions: 'key',
         devices: 'id, businessId, code, updatedAt',
-        productImages: 'id, businessId, [businessId+sha256], productId, variantId, status, updatedAt',
+        productImages:
+          'id, businessId, [businessId+sha256], productId, variantId, status, updatedAt',
         localImages: 'id, orgId, businessId, productId, status, createdAt',
         businessVocab: 'id, orgId, businessId, [businessId+kind], usesCount, updatedAt',
         products: 'id, businessId, categoryId, name, imageId, updatedAt',

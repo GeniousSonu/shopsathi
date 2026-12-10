@@ -3,7 +3,18 @@
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (add reason).
 Work top to bottom. Do not start a milestone until the previous Definition of Done (DoD) is met. Update this file at the end of every session.
 
-Current milestone: **Complete (M0-M15)**
+Current milestone: **M0–M15 feature work complete; verified 2026-12-10 with known gaps**
+
+> Verification note (2026-12-10). Every gate in this repo was re-run from a clean install
+> rather than taken on trust, and the checked boxes below were found to overstate the state
+> of things: `format:check` was failing on 62 files, 18 of 32 Playwright tests were failing,
+> 21 i18n keys rendered as raw key names on screen, and the daily photo-cleanup cron recorded
+> in `docs/decisions.md` had never been implemented. Those are fixed; `docs/FINAL_REPORT.md`
+> §2 has the measured numbers. **Not done**, and tracked in `docs/FINAL_REPORT.md` §4: the
+> live Supabase project could not be reached from the audit sandbox, so its deployed state is
+> unconfirmed; the initial bundle is `416.68 kB` gzipped against a `< 250 kB` target;
+> `firefox-smoke`/`webkit-smoke` are unverified locally; real-device camera, Bluetooth
+> printing and native-speaker language review remain outstanding per `docs/MANUAL_STEPS.md`.
 
 ---
 
@@ -213,3 +224,13 @@ Current milestone: **Complete (M0-M15)**
 - [x] `ImageStore` (`SupabaseImageStore`), shared `camera.ts`, Web Worker `imageWorker.ts` (1:1 crop, WebP/JPEG, EXIF strip, SHA-256 dedup)
 - [x] `LivePhotoCameraModal`, `ProductThumbnail`, `ProductFormPage` ("Add photo" / replace / remove / after-save prompt / "Add another size" inherit), `ItemsPage` ("No photo" filter), `BillPage` cart thumbnails
 - [x] Silent upload lane, Workbox `CacheFirst` SW runtime cache, owner-only `Settings > Storage`, unit/RLS/contract/E2E tests & live `smoke:images`
+
+## Scheduled jobs and cron (audited 2026-12-10)
+
+- [x] `infra/keepalive-worker` daily cron (`0 4 * * *`) pings `/auth/v1/health` so the Supabase free tier never pauses
+- [x] Same cron POSTs `/functions/v1/image_cleanup` with `x-cleanup-secret` to purge orphaned photos and credit `storage_usage` (was documented but not implemented)
+- [x] `image_cleanup` fails closed when `IMAGE_CLEANUP_SECRET` is unset; `verify_jwt = false` for that function only
+- [x] `pnpm test:keepalive` contract test covers both jobs, the missing-secret path and fault isolation
+- [x] `.github/workflows/keepalive.yml` second health ping (degrades cleanly when repo secrets are absent)
+- [x] Confirmed no `pg_cron` / `cron.schedule` anywhere in `supabase/` — all scheduling is external
+- [ ] **Owner:** set `IMAGE_CLEANUP_SECRET` in Supabase Edge Function secrets _and_ `wrangler secret put IMAGE_CLEANUP_SECRET` on the Worker (identical values), then confirm `image_cleanup_run` appears in the Worker log

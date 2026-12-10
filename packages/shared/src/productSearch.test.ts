@@ -120,4 +120,3 @@ describe('ProductSearchEngine', () => {
     expect(engine.search('Sparx')).toHaveLength(0);
   });
 });
-

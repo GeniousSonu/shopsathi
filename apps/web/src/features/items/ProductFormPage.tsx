@@ -584,7 +584,7 @@ export function ProductFormPage() {
                 </span>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 flex-wrap gap-2">
               <select
                 id="item-category"
                 value={categoryId}
@@ -592,7 +592,7 @@ export function ProductFormPage() {
                   markDirty('categoryId');
                   setCategoryId(e.target.value);
                 }}
-                className="flex-1 h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+                className="min-w-0 flex-1 h-12 rounded-md border border-border bg-surface px-2 text-body text-ink"
               >
                 <option value="">{t('items.noCategory')}</option>
                 {categories.map((c) => (
@@ -617,7 +617,7 @@ export function ProductFormPage() {
                       setError(t(err instanceof Error ? err.message : 'errors.actionFailed'));
                     });
                 }}
-                className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-3 min-h-touch text-label font-medium text-ink shrink-0"
+                className="inline-flex items-center justify-center gap-1 rounded-md border border-border bg-surface-2 px-3 min-h-touch text-label font-medium text-ink shrink-0"
               >
                 <span>+ {t('categories.add')}</span>
               </button>

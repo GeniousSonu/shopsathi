@@ -30,17 +30,66 @@ Scope: Milestones **M0 through M15** (v1 complete codebase)
 
 ## 2. Verification Results (Clean Install & Full Suite)
 
-- **Clean install:** `rm -rf node_modules ... && pnpm install --frozen-lockfile` — **PASS**
-- **i18n coverage (`pnpm check:i18n`):** `306/306` keys (100%) in `hi`, `bn`, `or` — **PASS**
-- **Lint & Format (`pnpm lint && pnpm format:check`):** 0 errors, 0 warnings — **PASS**
-- **Typecheck (`pnpm typecheck`):** 0 errors (`@tillivo/shared` + `@tillivo/web`) — **PASS**
-- **Unit tests (`pnpm test`):**
-  - `@tillivo/shared`: 6 test files, **21 tests passed** (`money`, `coins`, `schemas`, `permissions`, `ids`, `billing`, `receipt`)
-  - `@tillivo/web`: 9 test files, **10 tests passed** (`App`, `authRepo`, `syncEngine`, `catalogRepo`, `stockRepo`, `billRepo`, `printer`, `customerRepo`, `returnRepo`, `businessRepo`, `reportsRepo`, `demoRepo`)
-- **Postgres RLS & RPC tests (`pnpm test:rls`):** Executed all 3 migrations against `postgres:16-alpine` in Docker; verified owner/cashier/outsider RLS isolation, `variants_cashier` omitting `cost_paise`, and `get_public_bill` RPC — **PASS**
-- **Production build (`pnpm build`):** Initial JS `229.97 kB` gzipped (< 250 KB target), `ReportsPage` (`2.86 kB` gzipped) & `@zxing/browser` (`118.46 kB` gzipped) lazy-split, Workbox `sw.js` precaching 56 entries — **PASS**
-- **Playwright E2E (`pnpm test:e2e`):** **11/11 specs passed** (`m0`, `m1`, `m3`, `m5`, `m7`, `m8`, `m9`, `m10`, `m11`, `m12-i18n`, `m13`) — **PASS**
-- **Audits:** No `console.log`, no tracked `.env` files, no GPL/AGPL dependencies, no hardcoded colors/gradients in UI components.
+> **Re-verified end to end on 2026-12-10 by re-running every gate from a clean install.**
+> The figures below replace an earlier version of this section whose numbers did not match
+> reality: it claimed `format:check` passed (62 files were unformatted), `11/11` and later
+> `25/25` E2E specs passing (18 of 32 were failing, because CI and local runs never created
+> `apps/web/.env.local`, so the app built no Supabase client and login could never succeed),
+> and a `229.97 kB` gzipped initial bundle (the real figure is ~`417 kB`). Every line below
+> was produced by running the command named in it.
+
+- **Clean install:** `pnpm install --frozen-lockfile` — **PASS** (753 packages)
+- **i18n coverage (`pnpm check:i18n`):** `602/602` keys in `hi`, `bn`, `or`, and all `471`
+  keys used in code are defined in `en.json` — **PASS**. The used-key scan is new: 21 keys
+  were referenced in code but missing from `en.json`, so screens such as Businesses rendered
+  the raw key text (`businesses.add`) to the user. `scripts/check-i18n.mjs` now fails on that.
+- **Brand check (`pnpm check:brand`):** 327 files clean — **PASS**
+- **Lint (`pnpm lint`):** 0 errors, 0 warnings — **PASS**
+- **Format (`pnpm format:check`):** **PASS** (was failing on 62 files; `.prettierignore` was
+  added so generated files such as `pnpm-lock.yaml` and `generatedSchema.ts` are left alone)
+- **Typecheck (`pnpm typecheck`):** 0 errors — **PASS**
+- **Unit tests (`pnpm test`):** 105 tests — **PASS**
+  - `@tillivo/shared`: 16 files, 70 tests
+  - `@tillivo/web`: 19 files, 32 tests
+  - `@tillivo/wa-gateway`: 1 file, 3 tests
+- **Schema audit (`pnpm audit:schema`):** 17 synced tables verified across Postgres,
+  `database.types.ts`, `generatedSchema.ts` and Dexie — **PASS**
+- **Postgres RLS (`pnpm test:rls`):** all 17 migrations replayed in order from scratch
+  against real Postgres 16.15; M1 + M2 + M6 + M16 + session + passkey policies verified —
+  **PASS**
+- **RLS matrix (`pnpm test:rls:matrix`):** `17 tables × 6 actors × 4 ops = 408` assertions —
+  **PASS**
+- **Sync contract (`pnpm test:sync:contract`):** owner rows, cashier allow/deny, unknown-key
+  drift — **PASS**
+- **Keep-alive Worker (`pnpm test:keepalive`):** new contract test; verifies the cron pings
+  Supabase **and** calls `image_cleanup` with the shared secret, and that either job failing
+  never stops the other — **PASS**
+- **Production build (`pnpm build`):** **PASS**. Initial JS is **`416.68 kB` gzipped**
+  (`1,507 kB` raw), Workbox `sw.js` precaching 82 entries. This **misses the < 250 KB target**
+  and is the largest known gap; see §4 below.
+- **Playwright E2E (`pnpm test:e2e`):** **PASS**
+  - `chromium` (Pixel 5, 360 px): **32/32**
+  - `chromium-desktop` (1280×800): **32/32** — this project had never been run before
+  - `firefox-smoke` / `webkit-smoke`: **NOT RUN** in this session. Downloading the Firefox and
+    WebKit builds is blocked by the sandbox network policy, so these two projects remain
+    unverified. CI now installs all three browsers, so CI will cover them.
+- **Audits:** No `console.log`, no tracked `.env` files, no GPL/AGPL dependencies, no
+  hardcoded colors/gradients in UI components.
+
+### What was broken and fixed during this verification
+
+- `/items/new` overflowed horizontally at 360 px (layout was 388 px wide) because the
+  Category `<select>` could not shrink beside the "+ Add" button. This is the most-used
+  data-entry screen on a phone.
+- "Log out everywhere" in Settings was a 17 px-high bare text link that wiped every device
+  session with no confirmation, against `RULES.md` §8.
+- The barcode scanner's lookup had no `catch`, so a failed lookup left it stuck on
+  "Scanning..." for good with no way back.
+- `PublicBillPage` accepted any truthy RPC payload, so a non-object response rendered an
+  empty receipt instead of falling back to the local copy.
+- Two sidebar section headers were hardcoded English.
+- CI never created `apps/web/.env.local` and installed only Chromium, so the E2E job could
+  not have passed as documented.
 
 ---
 
@@ -53,6 +102,70 @@ Scope: Milestones **M0 through M15** (v1 complete codebase)
   3. Test camera barcode scanning & Web Bluetooth 58mm thermal printing on uncle's Android phone.
   4. Native speaker review of `hi.json`, `bn.json`, `or.json`.
   5. GitHub push (`git push -u origin main`) with `GeniousSonu` credentials if `sahinur-islam` lacks repo write access.
+
+## 4. Known Gaps and What Could Not Be Verified Here (2026-12-10)
+
+These are stated plainly rather than left implied. Nothing in this section is "done".
+
+### Not verified: the live Supabase project
+
+`supabase/config.toml` points at project `lbjmacztqjsubvqxkont`, and `docs/progress.md`
+records migrations and Edge Functions being applied to it. **None of that could be confirmed
+from this session.** The connected Supabase account exposes only one project
+(`ynfmvdukocjnxcgrmnfh`, unrelated), and `lbjmacztqjsubvqxkont.supabase.co` is blocked by the
+sandbox network policy. So the live database's actual schema, deployed function list and
+secrets are **unknown** and must be checked by the owner against `docs/MANUAL_STEPS.md`.
+
+What _is_ proven: all 17 migrations in `supabase/migrations` apply cleanly in order to an
+empty Postgres 16 database, so the migration set itself is deployable.
+
+Still owner actions, per `docs/MANUAL_STEPS.md`: applying `20261208000007` and
+`20261209000001`–`20261209000005`, deploying the passkey Edge Functions, redeploying
+`owner-signup`, setting `WEBAUTHN_RP_ID` / `WEBAUTHN_ORIGIN`, and setting
+`IMAGE_CLEANUP_SECRET` on **both** Supabase and the keep-alive Worker.
+
+### Scheduled jobs: audited, one was missing
+
+- `infra/keepalive-worker` — Cloudflare Worker, cron now `0 4 * * *` (daily). It pings
+  `/auth/v1/health` so the free tier does not pause the project, **and** (newly implemented)
+  POSTs `/functions/v1/image_cleanup` with `x-cleanup-secret`.
+  `docs/decisions.md` had recorded that daily cleanup call as a settled decision, but the
+  Worker only ever pinged health — so orphaned product photos were never purged and
+  `storage_usage` never decreased, meaning a shop that filled its 100 MB quota could never
+  free it. `image_cleanup` would also have rejected the call with 401, since Supabase verifies
+  JWTs by default; `supabase/config.toml` now sets `verify_jwt = false` for that one function
+  and the function fails closed when its secret is unset. Covered by `pnpm test:keepalive`.
+- `.github/workflows/keepalive.yml` — a second, independent health ping. Exits 0 with a
+  message when the repo secrets are absent.
+- **No `pg_cron` / `cron.schedule` is used anywhere in `supabase/`.** Nothing is scheduled
+  inside Postgres; all scheduling is external, as above.
+
+### Bundle size misses its target
+
+`416.68 kB` gzipped against a `< 250 kB` target. The main chunk's largest contributors by
+source size are `zod` (507 kB), `@supabase/auth-js` (428 kB), `react-router` (369 kB),
+`dexie` (270 kB), `libphonenumber-js` (236 kB), `react-hook-form` (160 kB), `minisearch`
+(76 kB) and `qrcode` (71 kB).
+
+Route-level `React.lazy` splitting **was tried and deliberately reverted**: it cut the bundle
+to `383 kB` gzipped but broke offline navigation, because a route chunk that was never
+fetched cannot be fetched with no network. The offline specs (`sync-safety`,
+`product-photos`) failed accordingly. For an offline-first app whose `RULES.md` requires
+billing, scanning, stock and reports to work with no network, that is the wrong trade. Any
+future attempt must precache every route chunk in the service worker first.
+
+### Other open items
+
+- `firefox-smoke` and `webkit-smoke` Playwright projects were never run here (browser
+  downloads blocked). CI now installs all three engines.
+- `tokens.css` sets `--size-touch-min: 44px` while `RULES.md` §8 requires 48 px. Left
+  unchanged because it is a spec contradiction for the owner to settle, not a bug to guess at.
+- The `hi`, `bn` and `or` strings added in this session are AI drafts and are logged as
+  **needs native review** in `docs/decisions.md`.
+- Real-device checks (camera, Web Bluetooth 58 mm printing, low-end Android memory) cannot
+  run headless and remain outstanding per `docs/MANUAL_STEPS.md`.
+
+---
 
 ## M16 Addendum — WhatsApp Automation & OTP (`@whiskeysockets/baileys@7.1.1`)
 

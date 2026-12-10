@@ -25,13 +25,7 @@ export type ScanFeedback =
   | { status: 'captured'; code: string };
 
 type ScannerUiState =
-  | 'ready'
-  | 'scanning'
-  | 'added'
-  | 'captured'
-  | 'not_found'
-  | 'non_product_qr'
-  | 'camera_error';
+  'ready' | 'scanning' | 'added' | 'captured' | 'not_found' | 'non_product_qr' | 'camera_error';
 
 interface BarcodeScannerModalProps {
   open: boolean;
@@ -147,9 +141,7 @@ export function BarcodeScannerModal({
       if (result && result.status === 'added') {
         setFeedback(result);
         if (scanMany) {
-          setContinuousToast(
-            `${result.productName}${result.detail ? ` (${result.detail})` : ''}`,
-          );
+          setContinuousToast(`${result.productName}${result.detail ? ` (${result.detail})` : ''}`);
           setUiState('ready');
           return;
         }
@@ -169,6 +161,12 @@ export function BarcodeScannerModal({
       }
       setUiState('captured');
       onCloseRef.current();
+    } catch {
+      // Never leave the scanner stuck on "Scanning..." if the lookup fails: stop the camera
+      // and show the not-found card so the cashier can retype the code or add the item.
+      stopCamera();
+      setFeedback({ status: 'not_found', code });
+      setUiState('not_found');
     } finally {
       processingRef.current = false;
     }

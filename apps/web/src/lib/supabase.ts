@@ -176,10 +176,16 @@ function scheduleProactiveRefresh(session: Session | null): void {
   }
   if (!session?.expires_at || typeof window === 'undefined') return;
   const nowSec = Math.floor(Date.now() / 1000);
-  const refreshInMs = Math.max(5_000, (session.expires_at - nowSec - PROACTIVE_REFRESH_MARGIN_SEC) * 1000);
-  proactiveTimer = setTimeout(() => {
-    void refreshSessionSingleFlight();
-  }, Math.min(refreshInMs, 24 * 60 * 60 * 1000));
+  const refreshInMs = Math.max(
+    5_000,
+    (session.expires_at - nowSec - PROACTIVE_REFRESH_MARGIN_SEC) * 1000,
+  );
+  proactiveTimer = setTimeout(
+    () => {
+      void refreshSessionSingleFlight();
+    },
+    Math.min(refreshInMs, 24 * 60 * 60 * 1000),
+  );
 }
 
 async function runLockedRefresh(): Promise<Session | null> {

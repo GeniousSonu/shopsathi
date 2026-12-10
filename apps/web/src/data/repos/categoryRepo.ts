@@ -212,10 +212,7 @@ export const categoryRepo = {
     });
   },
 
-  async copyCategoriesFromBusiness(
-    fromBusinessId: string,
-    toBusinessId: string,
-  ): Promise<number> {
+  async copyCategoriesFromBusiness(fromBusinessId: string, toBusinessId: string): Promise<number> {
     const [source, target] = await Promise.all([
       this.listCategories(fromBusinessId),
       this.listCategories(toBusinessId),
@@ -260,4 +257,3 @@ export const categoryRepo = {
     return toCreate.length;
   },
 };
-

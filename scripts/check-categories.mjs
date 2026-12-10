@@ -34,5 +34,6 @@ if (errors.length > 0) {
   console.error('CATEGORY_CHECK_FAILED:\n' + errors.join('\n'));
   process.exit(1);
 }
-console.log('CATEGORY_CHECK_PASSED: starter category literals exist only in packages/shared/src/categories.ts');
-
+console.log(
+  'CATEGORY_CHECK_PASSED: starter category literals exist only in packages/shared/src/categories.ts',
+);

@@ -208,7 +208,9 @@ test.describe('Part C: Supermarket-grade scanner', () => {
     await expect(page.getByRole('button', { name: 'Scan next item' })).toBeVisible();
 
     const stats1 = await page.evaluate(() =>
-      (window as unknown as { __tillivoCameraStats: () => { liveTracks: number; state: string } }).__tillivoCameraStats(),
+      (
+        window as unknown as { __tillivoCameraStats: () => { liveTracks: number; state: string } }
+      ).__tillivoCameraStats(),
     );
     expect(stats1.liveTracks).toBe(0);
 
@@ -243,7 +245,9 @@ test.describe('Part C: Supermarket-grade scanner', () => {
       await page.getByRole('button', { name: 'Close scanner' }).click();
     }
     const statsAfterStress = await page.evaluate(() =>
-      (window as unknown as { __tillivoCameraStats: () => { liveTracks: number; state: string } }).__tillivoCameraStats(),
+      (
+        window as unknown as { __tillivoCameraStats: () => { liveTracks: number; state: string } }
+      ).__tillivoCameraStats(),
     );
     expect(statsAfterStress.liveTracks).toBe(0);
 
@@ -261,4 +265,3 @@ test.describe('Part C: Supermarket-grade scanner', () => {
     expect(overflow).toBe(false);
   });
 });
-

@@ -10,3 +10,10 @@ refresh_token_reuse_interval = 60
 enable_signup = true
 enable_confirmations = false
 
+
+# image_cleanup is invoked by the Cloudflare keep-alive Worker cron, which has no Supabase
+# user JWT. It authenticates with the IMAGE_CLEANUP_SECRET shared secret instead and fails
+# closed when that secret is unset, so JWT verification is turned off for this one function.
+# Every other function is called from the browser with the anon key and keeps verification.
+[functions.image_cleanup]
+verify_jwt = false

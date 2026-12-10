@@ -6,7 +6,10 @@ export const PROACTIVE_REFRESH_MARGIN_SEC = 300; // 5 minutes before JWT expiry
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function getDefaultSessionDays(role: 'owner' | 'manager' | 'cashier', staffDays = DEFAULT_STAFF_SESSION_DAYS): number {
+export function getDefaultSessionDays(
+  role: 'owner' | 'manager' | 'cashier',
+  staffDays = DEFAULT_STAFF_SESSION_DAYS,
+): number {
   if (role === 'owner') return OWNER_SESSION_DAYS;
   return staffDays === 15 ? 15 : DEFAULT_STAFF_SESSION_DAYS;
 }
@@ -59,10 +62,15 @@ export function isTransientAuthError(
   ) {
     return false;
   }
-  if (typeof err.status === 'number' && err.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429) {
+  if (
+    typeof err.status === 'number' &&
+    err.status >= 400 &&
+    err.status < 500 &&
+    err.status !== 408 &&
+    err.status !== 429
+  ) {
     // 400/401/403 from auth token endpoint without network failure
     if (/invalid_grant|invalid refresh/i.test(msg)) return false;
   }
   return true;
 }
-

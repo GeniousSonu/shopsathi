@@ -194,4 +194,3 @@ export async function searchCatalog(
   });
   return res.ok ? (res.results ?? []) : [];
 }
-

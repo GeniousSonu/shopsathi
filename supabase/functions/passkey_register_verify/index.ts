@@ -65,4 +65,3 @@ Deno.serve(async (req) => {
 
   return jsonResponse({ verified: true, credentialId: credential.id });
 });
-

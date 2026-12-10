@@ -35,12 +35,7 @@ export function useScannerGun({ enabled = true, onScan }: UseScannerGunOptions):
       const target = e.target as HTMLElement | null;
       if (target) {
         const tag = target.tagName;
-        if (
-          tag === 'INPUT' ||
-          tag === 'TEXTAREA' ||
-          tag === 'SELECT' ||
-          target.isContentEditable
-        ) {
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
           return;
         }
       }
@@ -78,4 +73,3 @@ export function useScannerGun({ enabled = true, onScan }: UseScannerGunOptions):
     };
   }, [enabled]);
 }
-

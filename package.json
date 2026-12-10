@@ -18,6 +18,7 @@
     "test:rls": "node supabase/tests/rls.mjs",
     "test:rls:matrix": "node supabase/tests/rls-matrix.mjs",
     "test:sync:contract": "node supabase/tests/sync-contract.mjs",
+    "test:keepalive": "node scripts/test-keepalive.mjs",
     "audit:schema": "node scripts/audit-schema.mjs",
     "audit:duplicates": "node scripts/audit-duplicates.mjs",
     "test:e2e": "pnpm --filter @tillivo/web test:e2e",

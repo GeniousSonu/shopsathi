@@ -59,7 +59,10 @@ Always deploy in this order to avoid client/server schema drift:
 
 ## 6. Product Photos: Real-Device Checks & Cleanup Secret
 
-- Set `IMAGE_CLEANUP_SECRET` in Supabase Edge Function secrets and configure the Cloudflare keep-alive Worker cron to `POST /functions/v1/image_cleanup` daily with header `x-cleanup-secret`.
+- **The daily cleanup call is now implemented in `infra/keepalive-worker`** (it previously only pinged `/auth/v1/health`, so orphaned photos were never purged and `storage_usage` never went down). Two secrets must match for it to work:
+  1. `supabase secrets set IMAGE_CLEANUP_SECRET=<random-value>` (Supabase Edge Function secret).
+  2. `wrangler secret put IMAGE_CLEANUP_SECRET` in `infra/keepalive-worker` with the **same** value, alongside the Worker's `SUPABASE_URL` and `SUPABASE_ANON_KEY` vars.
+     With the secret unset on the Worker the cron still pings Supabase and logs `image_cleanup_skipped`; with it unset on the function the function returns 500 and refuses to delete anything (it fails closed, because `supabase/config.toml` sets `verify_jwt = false` for this function so the cron can reach it). Verify the wiring with `pnpm test:keepalive`, and after deploying check the Worker log for `image_cleanup_run`.
 - Optional: set `IMAGE_QUOTA_BYTES_PER_ORG` (defaults to `104857600` = 100 MB).
 - **Manual low-end Android phone checks (cannot run in headless CI):**
   1. Capture speed & UI responsiveness while opening the live camera and tapping "Use photo" (target < 500 ms to thumbnail).
@@ -92,4 +95,3 @@ Always deploy in this order to avoid client/server schema drift:
   2. `supabase/migrations/20261209000005_sync_push_v3_and_returns.sql`
 - **Redeploy Edge Function:** `owner-signup` (adds `idempotency_keys` support).
 - **Duplicate Audit:** Run `DATABASE_URL=<prod-db-url> pnpm audit:duplicates` (dry run first), then `pnpm audit:duplicates -- --fix` if empty duplicate businesses/categories are found.
-

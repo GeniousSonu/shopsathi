@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signupOwner } from './supabaseMock';
+import { openSection } from './nav';
 
 test('M10: Multi-business isolation with shared loyalty coins', async ({ page, context }) => {
   await signupOwner(page, context, { shopName: 'Shop A Shoes', username: 'unclem10' });
@@ -27,8 +28,7 @@ test('M10: Multi-business isolation with shared loyalty coins', async ({ page, c
   await page.getByRole('button', { name: 'Payment received' }).click();
 
   // Add Shop B (Nursery)
-  await page.getByRole('link', { name: 'More' }).click();
-  await page.getByRole('link', { name: 'Businesses' }).click();
+  await openSection(page, '/businesses');
   await page.getByRole('button', { name: 'Add business' }).click();
   await page.getByLabel('Shop name').fill('Shop B Nursery');
   await page.getByRole('button', { name: 'Create business' }).click();

@@ -23,6 +23,37 @@ export interface MockServerState {
 }
 
 export async function attachSupabaseMocks(context: BrowserContext, state: MockServerState) {
+  // Supabase realtime opens a WebSocket for cross-device sync. Handle it locally so the
+  // suite never dials out: an unreachable socket logs console errors and makes tests that
+  // assert a clean console depend on the machine's network.
+  await context.routeWebSocket(/\/realtime\/v1\/websocket/, () => {
+    // Accept the connection and never forward it to a real server.
+  });
+
+  // Catch-all fallbacks registered FIRST so the specific routes below take precedence
+  // (Playwright gives later-registered routes priority). These guarantee the E2E suite never
+  // reaches the real network: an un-mocked Supabase call must fail fast and locally, otherwise
+  // the request hangs and components that wait on it never leave their loading state.
+  await context.route('**/rest/v1/**', async (route: Route) => {
+    // PostgREST returns a JSON value for /rpc/ calls and a row array for table reads.
+    const isRpc = new URL(route.request().url()).pathname.includes('/rest/v1/rpc/');
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: isRpc ? 'null' : '[]',
+    });
+  });
+  await context.route('**/functions/v1/**', async (route: Route) => {
+    await route.fulfill({
+      status: 404,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'not mocked' }),
+    });
+  });
+  await context.route('**/auth/v1/**', async (route: Route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+
   await context.route('**/functions/v1/owner-signup', async (route: Route) => {
     if (state.forceServerError) {
       await route.fulfill({

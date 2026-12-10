@@ -169,10 +169,7 @@ export const returnRepo = {
     );
 
     const preview = calculateReturnPreview({
-      billSubtotalAfterLineDiscountsPaise: Math.max(
-        0,
-        bill.subtotalPaise - bill.itemDiscountPaise,
-      ),
+      billSubtotalAfterLineDiscountsPaise: Math.max(0, bill.subtotalPaise - bill.itemDiscountPaise),
       billDiscountPaise: bill.billDiscountPaise,
       coinDiscountPaise: bill.coinDiscountPaise,
       billTotalPaise: bill.totalPaise,

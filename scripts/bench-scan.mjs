@@ -3,7 +3,9 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { barcodeCandidates, computeGs1CheckDigit } from '../packages/shared/dist/index.js';
 
-const bdDir = fs.realpathSync(path.resolve(process.cwd(), 'apps/web/node_modules/barcode-detector'));
+const bdDir = fs.realpathSync(
+  path.resolve(process.cwd(), 'apps/web/node_modules/barcode-detector'),
+);
 const zxingPkgDir = path.resolve(bdDir, '../zxing-wasm');
 const { writeBarcode, readBarcodes } = await import(
   path.join(zxingPkgDir, 'dist/es/full/index.js')
@@ -70,9 +72,7 @@ async function main() {
   allLatencies.sort((a, b) => a - b);
   const overallP50 = Number(percentile(allLatencies, 50).toFixed(2));
   const overallP95 = Number(percentile(allLatencies, 95).toFixed(2));
-  const totalAccuracy = Math.round(
-    results.reduce((s, r) => s + r.accuracyPct, 0) / results.length,
-  );
+  const totalAccuracy = Math.round(results.reduce((s, r) => s + r.accuracyPct, 0) / results.length);
 
   const lines = [
     '# Barcode Scanner Benchmark (`pnpm bench:scan`)',

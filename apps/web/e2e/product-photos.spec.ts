@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { attachSupabaseMocks, type MockServerState } from './supabaseMock';
+import { openSection } from './nav';
 
 test.use({
   launchOptions: {
@@ -58,8 +59,7 @@ test.describe('Product photos: live camera, offline saving, thumbnails, and 360p
     expect(hasOverflow).toBe(false);
 
     // Owner Settings > Storage card visible
-    await page.getByRole('link', { name: 'More' }).click();
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await openSection(page, '/settings');
     await expect(page.getByText(/Photos: .* MB of 100 MB/)).toBeVisible();
   });
 

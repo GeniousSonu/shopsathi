@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signupOwner } from './supabaseMock';
+import { logOut, openNavMenu, openSection } from './nav';
 
 test('M9: Owner creates cashier, cashier restricted from More/Staff/Cost, and 5-PIN lockout works', async ({
   page,
@@ -8,8 +9,7 @@ test('M9: Owner creates cashier, cashier restricted from More/Staff/Cost, and 5-
   await signupOwner(page, context, { shopName: 'M9 Shoes', username: 'unclem9' });
 
   // Create cashier
-  await page.getByRole('link', { name: 'More' }).click();
-  await page.getByRole('link', { name: 'Staff & Permissions' }).click();
+  await openSection(page, '/staff');
   const shopCode = (await page.locator('p.text-heading').first().textContent())?.trim() ?? '';
   await page.getByRole('button', { name: 'Add staff' }).click();
   await page.getByLabel('Staff name').fill('Raju Boy');
@@ -19,8 +19,7 @@ test('M9: Owner creates cashier, cashier restricted from More/Staff/Cost, and 5-
   await expect(page.getByText('Raju Boy')).toBeVisible();
 
   // Logout & login as cashier
-  await page.getByRole('link', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await page.getByRole('tab', { name: 'Staff PIN' }).click();
   await page.getByLabel('Shop code').fill(shopCode);
   await page.getByLabel('Username').fill('raju');
@@ -29,15 +28,14 @@ test('M9: Owner creates cashier, cashier restricted from More/Staff/Cost, and 5-
   await expect(page.getByRole('button', { name: 'Scan barcode' })).toBeVisible();
 
   // Cashier restrictions: no Staff/Settings in More, /staff redirects to /bill
-  await page.getByRole('link', { name: 'More' }).click();
+  await openNavMenu(page);
   await expect(page.getByRole('link', { name: 'Staff & Permissions' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
   await page.goto('/staff');
   await expect(page).toHaveURL(/\/bill/);
 
   // Logout via More & verify 5 wrong PIN attempts lock account
-  await page.getByRole('link', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await page.getByRole('tab', { name: 'Staff PIN' }).click();
   await page.getByLabel('Shop code').fill(shopCode);
   await page.getByLabel('Username').fill('raju');

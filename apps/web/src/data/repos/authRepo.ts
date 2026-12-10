@@ -179,7 +179,8 @@ export const authRepo = {
   async getCurrentSession(): Promise<LocalSession | null> {
     const session = await metaDb.sessions.get('current');
     if (!session) return null;
-    const createdAt = (session as LocalSession & { createdAt?: string }).createdAt ?? session.updatedAt;
+    const createdAt =
+      (session as LocalSession & { createdAt?: string }).createdAt ?? session.updatedAt;
     const check = isDeviceSessionValid({
       createdAt,
       expiresAt: session.expiresAt,
@@ -892,7 +893,14 @@ export const authRepo = {
     const now = new Date().toISOString();
     const preloaded = getPreloadedCategories(input.businessType, input.language);
     const orgDb = getOrgDb(input.orgId);
-    const seededCategories: Array<{ id: string; businessId: string; name: string; sortOrder: number; createdAt: string; updatedAt: string }> = [];
+    const seededCategories: Array<{
+      id: string;
+      businessId: string;
+      name: string;
+      sortOrder: number;
+      createdAt: string;
+      updatedAt: string;
+    }> = [];
 
     await orgDb.transaction(
       'rw',
@@ -1137,9 +1145,7 @@ export const authRepo = {
           roundOffEnabled: b.round_off_enabled ?? true,
           requirePinForRedeem: b.require_pin_for_redeem ?? false,
           redeemVerification: (b.redeem_verification ?? 'off') as
-            | 'off'
-            | 'manager_pin'
-            | 'whatsapp_otp',
+            'off' | 'manager_pin' | 'whatsapp_otp',
           verifyCustomerPhone: b.verify_customer_phone ?? false,
           coinOverride: null,
           createdAt: b.created_at ?? now,

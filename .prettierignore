@@ -1,0 +1,13 @@
+# Generated / vendored files: formatting these creates huge diffs and can corrupt
+# machine-written artifacts.
+pnpm-lock.yaml
+node_modules
+apps/web/dist
+apps/web/public/ocr
+apps/web/public/scan
+apps/web/playwright-report
+apps/web/test-results
+docs/QA/evidence
+packages/shared/dist
+packages/shared/src/database.types.ts
+packages/shared/src/generatedSchema.ts
