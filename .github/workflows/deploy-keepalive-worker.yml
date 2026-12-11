@@ -1,0 +1,76 @@
+name: Deploy keepalive Worker
+
+# The Worker was never deployed by CI, so its live code drifted away from this repo:
+# the deployed script predated infra/keepalive-worker/src/index.ts and never called
+# image_cleanup, which is why orphaned product photos were never purged in production
+# even though docs/decisions.md had described the job since 2026-12-08.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'infra/keepalive-worker/**'
+      - 'scripts/test-keepalive.mjs'
+      - '.github/workflows/deploy-keepalive-worker.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-keepalive-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Contract test
+        # Needs no dependencies: the harness uses node builtins only.
+        run: node scripts/test-keepalive.mjs
+
+      - name: Deploy Worker
+        working-directory: infra/keepalive-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          IMAGE_CLEANUP_SECRET: ${{ secrets.IMAGE_CLEANUP_SECRET }}
+        run: |
+          set -euo pipefail
+          # All five are required. The Worker fails closed when a runtime value is
+          # missing -- it logs {"skipped":"missing_env"} and the cron still counts as a
+          # success -- so a half-configured deploy looks healthy from the outside. That
+          # is precisely how the photo cleanup stayed broken unnoticed. Fail here, where
+          # someone is looking, rather than in a 04:00 UTC cron nobody reads.
+          missing=""
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SUPABASE_URL SUPABASE_ANON_KEY IMAGE_CLEANUP_SECRET; do
+            [ -n "${!v:-}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Cannot deploy the keepalive Worker: missing repository secret(s):$missing"
+            echo "Add them under Settings > Secrets and variables > Actions."
+            echo "IMAGE_CLEANUP_SECRET must be the same value as the image_cleanup secret on Supabase, or cleanup returns 401."
+            exit 1
+          fi
+          npx -y wrangler deploy
+
+      - name: Set Worker runtime secrets
+        working-directory: infra/keepalive-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          IMAGE_CLEANUP_SECRET: ${{ secrets.IMAGE_CLEANUP_SECRET }}
+        run: |
+          set -euo pipefail
+          # Runs after the deploy so the script exists to attach secrets to. Re-putting
+          # the same value is a no-op, so this stays safe to repeat on every deploy.
+          # printf, not echo, so no trailing newline ends up inside the secret.
+          for v in SUPABASE_URL SUPABASE_ANON_KEY IMAGE_CLEANUP_SECRET; do
+            printf '%s' "${!v}" | npx -y wrangler secret put "$v"
+          done

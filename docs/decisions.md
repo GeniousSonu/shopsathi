@@ -2,6 +2,10 @@
 
 ## 2026-12-11 — Deploy pipeline corrected
 
+- **Keepalive Worker deploys from CI:** the Worker had never been deployed by CI, so its live code had drifted from the repo and never called `image_cleanup` — the daily photo purge documented since 2026-12-08 was not running in production at all. A separate workflow now deploys it and sets its three runtime secrets, reusing the existing Supabase repository secrets. It is a separate workflow rather than a step in `ci.yml` so a Worker change does not require the whole web test suite, and so it can be re-run by hand.
+- **Worker secrets written with `printf`, not `echo`:** a trailing newline inside `IMAGE_CLEANUP_SECRET` makes the Edge Function reject the call and the cleanup skip silently — the same invisible-failure class being removed here.
+- **Deleting the stale pre-rebrand Worker stays manual:** CI does not delete Cloudflare resources. It is listed in `docs/MANUAL_STEPS.md` with its Worker id.
+
 - **Production rebuild before deploy:** the deploy step published `apps/web/dist` as built earlier in the same job, and that build used the E2E placeholder env (`mock-project.supabase.co`, `mock-anon-key-for-e2e`, `localhost:4173`). Vite inlines `VITE_*` at build time and Cloudflare Pages never rebuilds a direct-upload bundle, so those values would have been baked into the live site permanently — a shop app pointed at a mock backend, with every public bill link pointing at `localhost:4173`. The workflow now rebuilds from `secrets.VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` before deploying, and a guard greps `dist` for the placeholders and fails closed.
 - **`VITE_PUBLIC_BASE_URL` left unset in production:** `getPublicBaseUrl()` falls back to `window.location.origin` when it is empty, which is correct on `tillivo.pages.dev` and on any custom domain added later. Hardcoding a URL would silently break the public bill link after a domain change.
 - **Missing secrets now fail the job:** previously a missing `CLOUDFLARE_API_TOKEN` printed "Skipping Cloudflare Pages deploy" and the job passed, so a green `main` looked deployed when nothing had shipped. The step now errors and names the missing secrets.
