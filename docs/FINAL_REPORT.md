@@ -64,17 +64,26 @@ Scope: Milestones **M0 through M15** (v1 complete codebase)
 - **Keep-alive Worker (`pnpm test:keepalive`):** new contract test; verifies the cron pings
   Supabase **and** calls `image_cleanup` with the shared secret, and that either job failing
   never stops the other — **PASS**
-- **Production build (`pnpm build`):** **PASS**. Initial JS is **`416.68 kB` gzipped**
-  (`1,507 kB` raw), Workbox `sw.js` precaching 82 entries. This **misses the < 250 KB target**
-  and is the largest known gap; see §4 below.
+- **Production build (`pnpm build`):** **PASS**. Initial JS is **`423.00 kB` gzipped**
+  (`1,533 kB` raw), Workbox `sw.js` precaching 82 entries. This **misses the < 250 KB target**
+  and is the largest known gap; see §4 below. (It was `416.68 kB` before the install and
+  update surfaces were added on 2026-12-11.)
 - **Playwright E2E (`pnpm test:e2e`):** **PASS**
-  - `chromium` (Pixel 5, 360 px): **32/32**
-  - `chromium-desktop` (1280×800): **32/32** — this project had never been run before
+  - `chromium` (Pixel 5, 360 px): **35/35**
+  - `chromium-desktop` (1280×800): **35/35** — this project had never been run before 2026-12-10
   - `firefox-smoke` / `webkit-smoke`: **NOT RUN** in this session. Downloading the Firefox and
     WebKit builds is blocked by the sandbox network policy, so these two projects remain
     unverified. CI now installs all three browsers, so CI will cover them.
 - **Audits:** No `console.log`, no tracked `.env` files, no GPL/AGPL dependencies, no
   hardcoded colors/gradients in UI components.
+
+- **Service worker update flow (manual end-to-end check, 2026-12-11):** **PASS**. Two real
+  builds were produced, the first served and allowed to take control of the page, the second
+  then deployed over it. The running app detected the new version, applied it and reloaded
+  itself onto the new bundle with no user action — verified by the main chunk's hash changing
+  from `index-Bo9mxzoR.js` to `index-B7G-71UX.js` and by a value planted on `window` not
+  surviving. The built `sw.js` was also checked directly: it carries the `SKIP_WAITING`
+  message listener and no `clientsClaim`.
 
 ### What was broken and fixed during this verification
 
@@ -142,7 +151,7 @@ Still owner actions, per `docs/MANUAL_STEPS.md`: applying `20261208000007` and
 
 ### Bundle size misses its target
 
-`416.68 kB` gzipped against a `< 250 kB` target. The main chunk's largest contributors by
+`423.00 kB` gzipped against a `< 250 kB` target. The main chunk's largest contributors by
 source size are `zod` (507 kB), `@supabase/auth-js` (428 kB), `react-router` (369 kB),
 `dexie` (270 kB), `libphonenumber-js` (236 kB), `react-hook-form` (160 kB), `minisearch`
 (76 kB) and `qrcode` (71 kB).

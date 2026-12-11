@@ -28,6 +28,8 @@ import { useAuth } from '../auth/AuthContext';
 import { businessRepo } from '../../data/repos/businessRepo';
 import { db } from '../../lib/db';
 import { WhatsAppSettingsCard } from './WhatsAppSettingsCard';
+import { InstallAppCard } from './InstallAppCard';
+import { AppUpdateCard } from './AppUpdateCard';
 import { BarcodeScannerModal } from '../items/BarcodeScannerModal';
 
 export function SettingsPage() {
@@ -156,6 +158,9 @@ export function SettingsPage() {
     <section className="mx-auto max-w-[900px] space-y-4">
       <h1 className="text-title text-ink">{t('more.settings')}</h1>
 
+      <InstallAppCard />
+      <AppUpdateCard />
+
       <form
         onSubmit={(e) => void handleSave(e)}
         className="rounded-md border border-border bg-surface p-4 space-y-3"
@@ -268,7 +273,7 @@ export function SettingsPage() {
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-heading text-ink flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-accent" aria-hidden="true" />
-            <span>Account & Plan</span>
+            <span>{t('settings.accountPlanTitle')}</span>
           </h2>
           <span
             className={`rounded-full px-2.5 py-0.5 text-caption font-semibold ${
@@ -280,13 +285,15 @@ export function SettingsPage() {
             }`}
           >
             {accessEvaluation.state === 'read_only'
-              ? 'Ended'
+              ? t('settings.planEnded')
               : accessEvaluation.daysLeft === null
-                ? 'Active'
-                : `Trial: ${accessEvaluation.daysLeft} days left`}
+                ? t('settings.planActive')
+                : t('settings.planTrial', { days: accessEvaluation.daysLeft })}
           </span>
         </div>
-        <p className="text-caption text-ink-2">Support: {supportContact}</p>
+        <p className="text-caption text-ink-2">
+          {t('settings.supportLabel')}: {supportContact}
+        </p>
 
         {session?.role === 'owner' && (
           <div className="pt-2 border-t border-border space-y-3">
@@ -462,10 +469,8 @@ export function SettingsPage() {
           className="p-4 flex items-center justify-between gap-3 min-h-touch hover:bg-surface-2/60"
         >
           <div>
-            <p className="text-body font-medium text-ink">Data status</p>
-            <p className="text-caption text-ink-2">
-              Last upload time, waiting items, and diagnostics
-            </p>
+            <p className="text-body font-medium text-ink">{t('sync.dataStatusTitle')}</p>
+            <p className="text-caption text-ink-2">{t('sync.dataStatusHint')}</p>
           </div>
           <ChevronRight className="h-4 w-4 text-ink-3" aria-hidden="true" />
         </Link>
@@ -482,13 +487,16 @@ export function SettingsPage() {
               disabled={removing}
               onClick={async () => {
                 if (!session) return;
+                if (!window.confirm(t('settings.confirmRemoveShop'))) return;
                 setRemoveError(null);
                 setRemoving(true);
                 try {
                   await authRepo.removeLocalShop(session.orgId);
                   navigate('/');
                 } catch (err) {
-                  setRemoveError(err instanceof Error ? t(err.message) : 'Could not remove shop');
+                  setRemoveError(
+                    err instanceof Error ? t(err.message) : t('settings.removeShopFailed'),
+                  );
                 } finally {
                   setRemoving(false);
                 }
@@ -496,7 +504,7 @@ export function SettingsPage() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-danger/30 bg-danger-soft px-4 min-h-touch text-label font-medium text-danger disabled:opacity-60"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              <span>Remove this shop from this phone</span>
+              <span>{t('settings.removeShop')}</span>
             </button>
           </div>
         )}
@@ -507,7 +515,7 @@ export function SettingsPage() {
           <h2 className="text-heading text-ink">{t('settings.aboutTitle')}</h2>
           {BRAND.appStage === 'beta' && (
             <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-caption font-medium text-ink-2">
-              Beta
+              {t('settings.betaChip')}
             </span>
           )}
         </div>

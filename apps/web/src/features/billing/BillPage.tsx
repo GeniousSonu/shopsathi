@@ -30,6 +30,7 @@ import {
   type SupportedLanguage,
 } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
+import { setBusy } from '../../lib/appBusy';
 import { RecoveryBannerCard } from '../auth/RecoveryBannerCard';
 import { PasskeyPromptCard } from '../auth/PasskeyPromptCard';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
@@ -66,6 +67,15 @@ export function BillPage() {
   const [showHeld, setShowHeld] = useState(false);
 
   const [step, setStep] = useState<'cart' | 'payment' | 'done'>('cart');
+
+  // The cart lives in React state only, so a reload would lose it. Tell the update manager
+  // not to swap versions under an unfinished bill; it applies the update the moment this
+  // clears. 'done' is safe: the bill is already saved by then.
+  const saleInProgress = cart.length > 0 || step === 'payment';
+  useEffect(() => {
+    setBusy('bill', saleInProgress);
+    return () => setBusy('bill', false);
+  }, [saleInProgress]);
   const [approvalOpen, setApprovalOpen] = useState(false);
   const [approverPin, setApproverPin] = useState('');
   const [approvedBy, setApprovedBy] = useState<string | null>(null);

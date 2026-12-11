@@ -123,3 +123,40 @@
 - **`--size-touch-min` Discrepancy Left Open:** `tokens.css` sets `44px` while `RULES.md` §8
   requires `48px`. Not changed — it is a contradiction between two authored specs, and
   silently picking one would hide the question rather than settle it.
+
+## 2026-12-10: Installable App Surface and Self-Updating PWA
+
+- **Service Worker Moved from `autoUpdate` to `prompt` + a Managed Apply:** `registerType:
+'autoUpdate'` calls `skipWaiting()` and lets the new worker seize the page that is already
+  running, after which Workbox's `cleanupOutdatedCaches()` deletes the previous precached
+  assets. The running page keeps executing the old JavaScript, so a lazily-loaded route the
+  shopkeeper had not opened yet (for example Reports) can fail to load — offline, mid-bill,
+  with no way back. The new worker is now left waiting and `src/lib/appUpdate.ts` decides
+  when to let it through. Verified against the built `sw.js`: it carries the
+  `SKIP_WAITING` message listener and no `clientsClaim`.
+- **Updates Still Install On Their Own, but Never Over a Sale:** the manager checks on
+  launch, on window focus, when the network returns, and every 30 minutes — an installed app
+  can stay open for days and would otherwise never ask. When an update is ready it is applied
+  at once, unless `src/lib/appBusy.ts` reports a bill in progress; then it is held, the
+  AppShell shows a quiet strip, and it installs by itself the moment the sale finishes. The
+  cart lives in React state only, so a reload during a sale would lose it.
+- **A First Install Is Not an Update:** a worker also sits in `waiting` during the very first
+  install, when there is no controller. Reloading then would restart the app on the
+  shopkeeper's first ever visit for no reason, so a pending update requires both a waiting
+  worker and an existing controller. A unit test caught this.
+- **Install Affordance Always Shows a Truthful State:** `beforeinstallprompt` fires once and
+  early, so it is captured in `main.tsx` before React mounts. iOS Safari and Firefox never
+  fire it at all, so those get the browser's own steps rather than a button that cannot work;
+  an in-app browser (WhatsApp, Instagram) is told plainly to open the page elsewhere. Because
+  the event never fires again after a successful install and a browser tab still reports
+  `display-mode: browser`, the installed state is remembered — and cleared again if the event
+  later fires, which means the app was uninstalled.
+- **Touch Target Raised to 48px:** `--size-touch-min` was 44px against `RULES.md` §8's 48px.
+  This POS is used one-handed at speed, so the rule wins; the `/items` filter chips, which
+  were a fixed 36px, now use the token. The 2026-12-08 audit had left this contradiction open.
+- **Bundle Cost of This Work:** initial JS went from `416.68 kB` to `423.00 kB` gzipped
+  (+6.3 kB) for the install and update surfaces. Still over the `< 250 kB` target, which
+  remains the project's largest known gap.
+- **New `hi`/`bn`/`or` Strings Are AI Drafts — `needs native review`:** the `pwa.*` keys and
+  the strings added while removing hardcoded English from Settings, Data status, Items, the
+  landing page and the error boundary are AI-drafted, per `RULES.md` §7.

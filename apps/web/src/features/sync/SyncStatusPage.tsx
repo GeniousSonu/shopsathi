@@ -43,23 +43,23 @@ export function SyncStatusPage() {
 
   return (
     <section className="mx-auto max-w-[900px] space-y-4">
-      <h1 className="text-title text-ink">Data status</h1>
+      <h1 className="text-title text-ink">{t('sync.dataStatusTitle')}</h1>
 
       <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
         <div className="flex items-center justify-between text-label">
-          <span className="text-ink-2">Last upload time</span>
+          <span className="text-ink-2">{t('sync.lastUploadTime')}</span>
           <span className="font-code text-ink">
             {lastSyncedRow?.value ? new Date(lastSyncedRow.value).toLocaleString() : '—'}
           </span>
         </div>
 
         <div className="flex items-center justify-between text-label">
-          <span className="text-ink-2">Items waiting</span>
+          <span className="text-ink-2">{t('sync.itemsWaiting')}</span>
           <span className="font-code text-ink">{pendingCount}</span>
         </div>
 
         <div className="flex items-center justify-between text-label">
-          <span className="text-ink-2">Needs attention</span>
+          <span className="text-ink-2">{t('sync.needsAttention')}</span>
           <span className="font-code text-ink">{quarantined.length}</span>
         </div>
 
@@ -80,14 +80,14 @@ export function SyncStatusPage() {
             className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch px-4 text-label font-medium text-ink"
           >
             <Copy className="h-4 w-4 text-ink-2" aria-hidden="true" />
-            <span>{copied ? 'Copied' : 'Copy diagnostics'}</span>
+            <span>{copied ? t('sync.copied') : t('sync.copyDiagnostics')}</span>
           </button>
         </div>
       </div>
 
       {quarantined.length > 0 && (
         <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
-          <h2 className="text-heading text-ink">Items needing attention</h2>
+          <h2 className="text-heading text-ink">{t('sync.itemsNeedingAttention')}</h2>
           <ul className="divide-y divide-border">
             {quarantined.map((q) => (
               <li key={q.id} className="py-2 text-label flex items-center justify-between gap-2">

@@ -55,10 +55,8 @@ export function HomePage() {
       <div className="md:col-span-6">
         <div className="rounded-lg border border-border bg-surface p-5 md:p-6 space-y-4">
           <div className="space-y-1">
-            <h2 className="text-heading text-ink">Get started</h2>
-            <p className="text-label text-ink-2">
-              Set up your shop in under a minute or log in to an existing counter.
-            </p>
+            <h2 className="text-heading text-ink">{t('home.getStarted')}</h2>
+            <p className="text-label text-ink-2">{t('home.getStartedHint')}</p>
           </div>
 
           <div className="pt-1 flex flex-col gap-3">

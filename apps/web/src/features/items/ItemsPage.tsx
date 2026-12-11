@@ -205,7 +205,7 @@ export function ItemsPage() {
             setLowStockOnly(false);
             setNoPhotoOnly(false);
           }}
-          className={`shrink-0 rounded-full border px-3.5 h-9 text-label font-medium transition-colors ${
+          className={`shrink-0 rounded-full border px-3.5 min-h-touch text-label font-medium transition-colors ${
             selectedCat === '' && !lowStockOnly && !noPhotoOnly
               ? 'border-accent-border bg-accent-soft text-accent font-semibold'
               : 'border-border bg-surface text-ink-2 hover:text-ink'
@@ -217,7 +217,7 @@ export function ItemsPage() {
         <button
           type="button"
           onClick={() => setLowStockOnly((v) => !v)}
-          className={`shrink-0 rounded-full border px-3.5 h-9 text-label font-medium transition-colors ${
+          className={`shrink-0 rounded-full border px-3.5 min-h-touch text-label font-medium transition-colors ${
             lowStockOnly
               ? 'border-warning/30 bg-warning-soft text-warning font-semibold'
               : 'border-border bg-surface text-ink-2 hover:text-ink'
@@ -229,7 +229,7 @@ export function ItemsPage() {
         <button
           type="button"
           onClick={() => setNoPhotoOnly((v) => !v)}
-          className={`shrink-0 rounded-full border px-3.5 h-9 text-label font-medium transition-colors ${
+          className={`shrink-0 rounded-full border px-3.5 min-h-touch text-label font-medium transition-colors ${
             noPhotoOnly
               ? 'border-accent-border bg-accent-soft text-accent font-semibold'
               : 'border-border bg-surface text-ink-2 hover:text-ink'
@@ -243,7 +243,7 @@ export function ItemsPage() {
             key={cat.id}
             type="button"
             onClick={() => setSelectedCat(cat.id)}
-            className={`shrink-0 rounded-full border px-3.5 h-9 text-label font-medium transition-colors ${
+            className={`shrink-0 rounded-full border px-3.5 min-h-touch text-label font-medium transition-colors ${
               selectedCat === cat.id
                 ? 'border-accent-border bg-accent-soft text-accent font-semibold'
                 : 'border-border bg-surface text-ink-2 hover:text-ink'
@@ -274,7 +274,7 @@ export function ItemsPage() {
                 className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover px-4 min-h-touch text-label font-semibold text-on-accent transition-colors"
               >
                 <ScanBarcode className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                <span>Scan barcode to add</span>
+                <span>{t('items.scanToAdd')}</span>
               </button>
               <Link
                 to="/items/new"

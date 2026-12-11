@@ -6,7 +6,10 @@
   },
   "errors": {
     "actionFailed": "Could not complete this action. Please try again.",
-    "globalSafe": "Something went wrong. Your data is safe."
+    "globalSafe": "Something went wrong. Your data is safe.",
+    "boundaryTitle": "Something went wrong",
+    "reloadApp": "Reload app",
+    "goHome": "Go to home"
   },
   "language": {
     "label": "Language",
@@ -32,7 +35,9 @@
     "subtitle": "Offline-first billing, stock, and loyalty coins for your shop.",
     "pwaReady": "Install this app on your phone for one-tap access, even without internet.",
     "installButton": "Install app",
-    "viewOfflinePage": "Preview offline screen"
+    "viewOfflinePage": "Preview offline screen",
+    "getStarted": "Get started",
+    "getStartedHint": "Set up your shop in under a minute or log in to an existing counter."
   },
   "nav": {
     "bill": "Bill",
@@ -143,7 +148,14 @@
     "stuckAlert": "Some data is waiting to sync.",
     "errorCodeLine": "Could not save this item. Code {{code}}",
     "permissionDenied": "Not allowed for your role.",
-    "clientUpgradeReady": "New version ready — please restart the app."
+    "clientUpgradeReady": "New version ready — please restart the app.",
+    "dataStatusTitle": "Data status",
+    "lastUploadTime": "Last upload time",
+    "itemsWaiting": "Items waiting",
+    "itemsNeedingAttention": "Items needing attention",
+    "copyDiagnostics": "Copy diagnostics",
+    "copied": "Copied",
+    "dataStatusHint": "Last upload time, waiting items, and diagnostics"
   },
   "items": {
     "title": "Items",
@@ -196,7 +208,8 @@
     "outOfStock": "Out of stock",
     "flash": "Flash",
     "cameraPermissionDenied": "Allow camera access to scan the label, or choose a photo from your gallery.",
-    "cameraUnavailable": "Camera unavailable. Choose a photo from your gallery instead."
+    "cameraUnavailable": "Camera unavailable. Choose a photo from your gallery instead.",
+    "scanToAdd": "Scan barcode to add"
   },
   "scanner": {
     "title": "Scan barcode",
@@ -469,7 +482,16 @@
     "logoutEverywhere": "Log out everywhere",
     "confirmLogoutEverywhere": "Log out of all other devices? They will need to log in again.",
     "logoutDevice": "Log out device",
-    "noOtherDevices": "No active devices recorded yet."
+    "noOtherDevices": "No active devices recorded yet.",
+    "accountPlanTitle": "Account & plan",
+    "planActive": "Active",
+    "planEnded": "Ended",
+    "planTrial": "Trial: {{days}} days left",
+    "supportLabel": "Support",
+    "betaChip": "Beta",
+    "removeShop": "Remove this shop from this phone",
+    "confirmRemoveShop": "Remove this shop from this phone? Bills and items already uploaded stay safe on the server.",
+    "removeShopFailed": "Could not remove shop"
   },
   "reports": {
     "days1": "Today",
@@ -704,5 +726,37 @@
     "description": "Description / notes",
     "discardChanges": "Discard unsaved changes?",
     "saved": "Changes saved."
+  },
+  "pwa": {
+    "install": {
+      "title": "Install app",
+      "body": "Add this app to your home screen and open it like any other app.",
+      "action": "Install app",
+      "installedChip": "Installed",
+      "installedBody": "This app is installed on this device. Open it from your home screen.",
+      "manualTitle": "How to install",
+      "stepsIos": "Tap the Share button, then choose \"Add to Home Screen\".",
+      "stepsAndroid": "Open your browser menu, then choose \"Install app\" or \"Add to Home screen\".",
+      "stepsDesktop": "Click the install icon in the address bar, or open the browser menu and choose \"Install\".",
+      "unsupported": "Open this page in Chrome or Safari to install the app.",
+      "benefitOffline": "Works with no internet",
+      "benefitFullScreen": "Opens full screen, without browser bars",
+      "benefitFast": "Starts faster from your home screen"
+    },
+    "update": {
+      "title": "App updates",
+      "bodyAuto": "New versions install on their own. The app never updates in the middle of a sale.",
+      "bodyUnsupported": "This browser cannot update in the background. Reload the page to get the newest version.",
+      "chipUpToDate": "Up to date",
+      "chipChecking": "Checking",
+      "chipReady": "Update ready",
+      "readyNow": "A new version is ready.",
+      "heldForSale": "A new version is ready. It will install after this bill.",
+      "applyNow": "Update now",
+      "checkNow": "Check for updates",
+      "checking": "Checking...",
+      "versionLabel": "Version",
+      "lastCheckedLabel": "Last checked"
+    }
   }
 }

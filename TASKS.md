@@ -234,3 +234,26 @@ Current milestone: **M0–M15 feature work complete; verified 2026-12-10 with kn
 - [x] `.github/workflows/keepalive.yml` second health ping (degrades cleanly when repo secrets are absent)
 - [x] Confirmed no `pg_cron` / `cron.schedule` anywhere in `supabase/` — all scheduling is external
 - [ ] **Owner:** set `IMAGE_CLEANUP_SECRET` in Supabase Edge Function secrets _and_ `wrangler secret put IMAGE_CLEANUP_SECRET` on the Worker (identical values), then confirm `image_cleanup_run` appears in the Worker log
+
+## Install & automatic updates (2026-12-11)
+
+- [x] `Settings > Install app` card always shows a truthful state: installable, installed, per-browser manual steps (iOS Safari / Firefox), or plainly unsupported in an in-app browser
+- [x] `beforeinstallprompt` captured in `main.tsx` before React mounts, so the button is never missed
+- [x] Installed state remembered across reloads, and self-corrects if the app is uninstalled
+- [x] iOS/Android standalone meta tags in `index.html` so a home-screen install opens without browser chrome
+- [x] Service worker switched from `autoUpdate` to `prompt` + managed apply (an auto-updating worker can delete precached chunks under a running page)
+- [x] Updates install by themselves: checks on launch, focus, network return, and every 30 minutes
+- [x] An update is never applied over a bill in progress; it is held and installs when the sale ends
+- [x] `Settings > App updates` card: version, last checked, manual check, apply-now
+- [x] Update-ready strip in `AppShell`, matching the existing banner convention
+- [x] Unit tests for both state machines (19 tests), E2E for the Settings cards (3 tests, both viewports)
+- [x] End-to-end check with two real builds and a real service worker: the app updated itself with no user action
+- [ ] **Owner:** real-device install check on Android and iPhone (home-screen icon, standalone launch, offline start)
+
+## UI polish (2026-12-11)
+
+- [x] `--size-touch-min` raised 44px → 48px per `RULES.md` §8; `/items` filter chips were a fixed 36px
+- [x] Hardcoded English removed from Settings (Account & plan, Active/Ended/Trial, Support, Beta), Data status, Items, the landing page and the error boundary
+- [x] "Remove this shop from this phone" was destructive with no confirmation — now confirms, per `RULES.md` §8
+- [x] No horizontal overflow at 360px on `/bill`, `/items`, `/items/new`, `/customers`, `/settings`
+- [ ] Native-speaker review of the new `hi`/`bn`/`or` strings (AI drafts, per `RULES.md` §7)

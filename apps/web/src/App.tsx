@@ -1,7 +1,8 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from './components/AppShell';
+import { initAppUpdates } from './lib/appUpdate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
@@ -180,6 +181,12 @@ function AppRoutes() {
 }
 
 export function App() {
+  useEffect(() => {
+    // Starts the update watcher: checks on launch, on focus, when the network returns, and
+    // on a timer, so an installed app that stays open for days still picks up new versions.
+    initAppUpdates();
+  }, []);
+
   return (
     <ErrorBoundary>
       <BrowserRouter>

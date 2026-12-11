@@ -78,8 +78,10 @@
   --radius-lg: 10px;
   --shadow-sheet: 0 8px 24px rgba(17, 19, 24, 0.14);
 
-  /* Touch target minimum (44px+ / 48px POS) */
-  --size-touch-min: 44px;
+  /* Touch target minimum. RULES.md section 8 requires 48px for this POS: the app is used
+     one-handed, at speed, often by someone whose hands are dry or dusty. 44px is the bare
+     WCAG floor and was too small in practice. */
+  --size-touch-min: 48px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,9 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { TillivoLogo } from './TillivoLogo';
+// A class component cannot use the useTranslation hook, and this renders after a crash,
+// so the i18n instance is used directly. i18next falls back to the key's English value if
+// the language files never loaded, which is the right behaviour on a broken boot.
+import i18n from '../i18n';
 
 interface Props {
   children: ReactNode;
@@ -32,7 +36,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex justify-center">
               <TillivoLogo size={48} decorative />
             </div>
-            <h1 className="text-title text-ink">Something went wrong</h1>
+            <h1 className="text-title text-ink">{i18n.t('errors.boundaryTitle')}</h1>
             <p className="text-label text-ink-2 break-words">{this.state.message}</p>
             <div className="flex flex-col gap-2 pt-2">
               <button
@@ -40,7 +44,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 onClick={() => window.location.reload()}
                 className="inline-flex w-full items-center justify-center rounded-md bg-accent min-h-touch px-4 text-body font-semibold text-on-accent"
               >
-                Reload app
+                {i18n.t('errors.reloadApp')}
               </button>
               <button
                 type="button"
@@ -50,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 }}
                 className="inline-flex w-full items-center justify-center rounded-md border border-border bg-surface min-h-touch px-4 text-label text-ink"
               >
-                Go to home
+                {i18n.t('errors.goHome')}
               </button>
             </div>
           </div>

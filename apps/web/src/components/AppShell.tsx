@@ -21,6 +21,7 @@ import { BRAND } from '@tillivo/shared';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { TillivoLogo } from './TillivoLogo';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { useAppUpdate } from '../hooks/useAppUpdate';
 import { useAuth } from '../features/auth/AuthContext';
 import { businessRepo } from '../data/repos/businessRepo';
 import { consumeResetNotice } from '../data/sync/silentSync';
@@ -32,6 +33,7 @@ export function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isOnline = useOnlineStatus();
+  const appUpdate = useAppUpdate();
   const { session, business, accessEvaluation, supportContact, logout, refreshSession } = useAuth();
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -377,6 +379,26 @@ export function AppShell() {
             {t('sync.calmOfflineLine', {
               defaultValue: 'No internet. Everything is saved on this phone.',
             })}
+          </div>
+        )}
+
+        {/* New version ready. Normally it installs itself at once; this strip only appears
+            when the update is being held back so a bill in progress is not lost. */}
+        {appUpdate.status === 'ready' && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-2 border-b border-accent-border bg-accent-soft px-4 py-2 text-label text-ink"
+          >
+            <span>
+              {appUpdate.heldForBusy ? t('pwa.update.heldForSale') : t('pwa.update.readyNow')}
+            </span>
+            <button
+              type="button"
+              onClick={() => void appUpdate.apply()}
+              className="rounded px-2 py-1 text-caption font-semibold text-accent underline min-h-touch"
+            >
+              {t('pwa.update.applyNow')}
+            </button>
           </div>
         )}
 
