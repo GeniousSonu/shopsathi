@@ -249,6 +249,32 @@ async function main() {
       [],
     );
 
+    // M19: only active items reserve a barcode; a deleted item's barcode can be reused
+    const prodDel = 'aaaa6666-4444-4444-4444-444444444444';
+    const [varOld, varDup, varNew] = [
+      'aaaa6666-5555-5555-5555-555555555551',
+      'aaaa6666-5555-5555-5555-555555555552',
+      'aaaa6666-5555-5555-5555-555555555553',
+    ];
+    const insertVariant = (id) =>
+      client.query(
+        `INSERT INTO public.variants (id, product_id, business_id, sku, barcode, mrp_paise, price_paise, min_price_paise, cost_paise)
+         VALUES ($1, $2, $3, $4, '8909999999990', 50000, 50000, 0, 0)`,
+        [id, prodDel, bizA1, `SKU-${id.slice(-4)}`],
+      );
+    await client.query(
+      `INSERT INTO public.products (id, business_id, name) VALUES ($1, $2, 'Old Sandal')`,
+      [prodDel, bizA1],
+    );
+    await insertVariant(varOld);
+    await assert.rejects(() => insertVariant(varDup), /duplicate key|unique/);
+    await client.query('UPDATE public.variants SET active = false WHERE id = $1', [varOld]);
+    await insertVariant(varNew);
+    await assert.rejects(
+      () => client.query('UPDATE public.variants SET active = true WHERE id = $1', [varOld]),
+      /duplicate key|unique/,
+    );
+
     // 6. M16 WhatsApp & OTP RLS tests
     const sessA = 'aaaa7777-1111-1111-1111-111111111111';
     const sessB = 'bbbb7777-1111-1111-1111-111111111111';

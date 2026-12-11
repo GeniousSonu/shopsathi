@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Check, ChevronRight, Download } from 'lucide-react';
 import { db } from '../../lib/db';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
-import { BILL_SHARED_KEY } from './BillDone';
+import { BILL_SHARED_KEY } from './BillShareCard';
 
 const DISMISS_KEY = 'tillivo:setup_later';
 /** Shops past their first few bills are set up; never nag them. */

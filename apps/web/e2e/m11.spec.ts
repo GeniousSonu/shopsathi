@@ -12,7 +12,7 @@ test('M11: Offline reports reconcile sales and record day close', async ({ page,
   await page.getByLabel('Barcode').fill('111999111');
   await page.getByRole('button', { name: 'Save item' }).click();
 
-  await page.getByRole('link', { name: 'Bill' }).click();
+  await page.getByRole('link', { name: 'Bill', exact: true }).click();
   await page.getByLabel('Type barcode or SKU').fill('111999111');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Payment' }).click();

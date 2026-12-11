@@ -37,7 +37,7 @@ test('Journey: setup checklist, cash change, share bill with customer, recent bi
   await page.getByRole('button', { name: 'Save customer' }).click();
   await expect(page.getByText('Sita Devi')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Bill' }).click();
+  await page.getByRole('link', { name: 'Bill', exact: true }).click();
   await expect(page.getByText('1 of 5 done')).toBeVisible();
 
   // Cash: a short payment is blocked; a quick-cash amount shows the change to give back
@@ -115,7 +115,7 @@ test('Journey: setup checklist, cash change, share bill with customer, recent bi
   await page.getByLabel('UPI ID').fill('journey@okaxis');
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
-  await page.getByRole('link', { name: 'Bill' }).click();
+  await page.getByRole('link', { name: 'Bill', exact: true }).click();
   await expect(page.getByText('4 of 5 done')).toBeVisible();
 
   // Once the app is installed the install step drops out and setup is complete

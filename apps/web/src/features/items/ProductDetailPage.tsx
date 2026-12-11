@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Copy, Edit3, Package, Plus, Power, Printer, Trash2 } from 'lucide-react';
+import { ArrowLeft, Copy, Edit3, Package, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { formatINR, hasPermission, paiseToRupees, rupeesToPaise } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo } from '../../data/repos/catalogRepo';
@@ -37,7 +37,7 @@ export function ProductDetailPage() {
     priceHistory: LocalAuditLog[];
     unitsSold30d: number;
     lastSoldAt: string | null;
-    canHardDelete: boolean;
+    usedInBills: boolean;
   } | null>(null);
   const [categories, setCategories] = useState<CategoryWithCount[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,6 +79,36 @@ export function ProductDetailPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const openVariantEditor = (variant: LocalVariant) => {
+    setEditVar(variant);
+    setVarSku(variant.sku);
+    setVarBarcode(variant.barcode);
+    setVarSize(variant.attributes.size ?? '');
+    setVarColor(variant.attributes.color ?? '');
+    setVarMrp(String(paiseToRupees(variant.mrpPaise)));
+    setVarPrice(String(paiseToRupees(variant.pricePaise)));
+    setVarMinPrice(String(paiseToRupees(variant.minPricePaise)));
+    setVarCost(variant.costPaise !== undefined ? String(paiseToRupees(variant.costPaise)) : '');
+    setVarReorder(String(variant.reorderLevel));
+  };
+
+  // /items/:id?edit=<variantId> (e.g. after scanning an already-saved barcode) opens that
+  // size's editor with everything filled in, once.
+  const [searchParams] = useSearchParams();
+  const arrivedFromScan = Boolean(
+    (useLocation().state as { alreadySaved?: boolean } | null)?.alreadySaved,
+  );
+  const deepLinkDone = useRef(false);
+  useEffect(() => {
+    const editId = searchParams.get('edit');
+    if (!detail || !editId || deepLinkDone.current || !canEdit) return;
+    const match = detail.variants.find((v) => v.variant.id === editId);
+    if (match) {
+      deepLinkDone.current = true;
+      openVariantEditor(match.variant);
+    }
+  }, [detail, searchParams, canEdit]);
 
   const saveProductAction = useAction(
     async (e: React.FormEvent) => {
@@ -124,9 +154,9 @@ export function ProductDetailPage() {
     { successMessageKey: 'productDetail.saved' },
   );
 
-  const toggleActiveAction = useAction(async () => {
+  const restoreAction = useAction(async () => {
     if (!detail) return;
-    await catalogRepo.toggleProductActive(detail.product.id, !detail.product.active);
+    await catalogRepo.restoreProduct(detail.product.id);
     await load();
   });
 
@@ -138,9 +168,14 @@ export function ProductDetailPage() {
 
   const deleteAction = useAction(async () => {
     if (!detail) return;
-    if (!window.confirm(t('productDetail.confirmDelete'))) return;
-    await catalogRepo.deleteUnusedProduct(detail.product.id);
-    navigate('/items', { replace: true });
+    if (!window.confirm(t('productDetail.confirmDeleteItem', { name: detail.product.name }))) {
+      return;
+    }
+    await catalogRepo.deleteProduct(detail.product.id);
+    navigate('/items', {
+      replace: true,
+      state: { deletedId: detail.product.id, deletedName: detail.product.name },
+    });
   });
 
   if (loading) {
@@ -168,7 +203,7 @@ export function ProductDetailPage() {
   const activeError =
     saveProductAction.error ??
     saveVariantAction.error ??
-    toggleActiveAction.error ??
+    restoreAction.error ??
     duplicateAction.error ??
     deleteAction.error;
 
@@ -195,9 +230,27 @@ export function ProductDetailPage() {
             product.active ? 'bg-success-soft text-success' : 'bg-surface-2 text-ink-2'
           }`}
         >
-          {product.active ? t('productDetail.active') : t('productDetail.inactive')}
+          {product.active ? t('productDetail.active') : t('productDetail.deleted')}
         </span>
       </div>
+
+      {arrivedFromScan && product.active && (
+        <p
+          role="status"
+          className="rounded-md border border-accent-border bg-accent-soft px-3 py-2.5 text-label text-ink"
+        >
+          {t('productDetail.alreadySavedNotice')}
+        </p>
+      )}
+
+      {!product.active && (
+        <p
+          role="status"
+          className="rounded-md border border-border bg-surface-2 px-3 py-2.5 text-label text-ink-2"
+        >
+          {t('productDetail.deletedBanner')}
+        </p>
+      )}
 
       {activeError && (
         <div role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-label text-danger">
@@ -274,24 +327,23 @@ export function ProductDetailPage() {
                 <Copy className="h-4 w-4" aria-hidden="true" />
                 <span>{t('productDetail.duplicate')}</span>
               </ActionButton>
-              <ActionButton
-                variant="secondary"
-                pending={toggleActiveAction.pending}
-                onClick={() => void toggleActiveAction.run()}
-              >
-                <Power className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {product.active ? t('productDetail.deactivate') : t('productDetail.reactivate')}
-                </span>
-              </ActionButton>
-              {detail.canHardDelete && (
+              {product.active ? (
                 <ActionButton
                   variant="danger"
                   pending={deleteAction.pending}
                   onClick={() => void deleteAction.run()}
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('categories.delete')}</span>
+                  <span>{t('productDetail.deleteItem')}</span>
+                </ActionButton>
+              ) : (
+                <ActionButton
+                  variant="secondary"
+                  pending={restoreAction.pending}
+                  onClick={() => void restoreAction.run()}
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('productDetail.restoreItem')}</span>
                 </ActionButton>
               )}
             </div>
@@ -344,22 +396,7 @@ export function ProductDetailPage() {
                     <td className="py-2.5">
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditVar(variant);
-                          setVarSku(variant.sku);
-                          setVarBarcode(variant.barcode);
-                          setVarSize(variant.attributes.size ?? '');
-                          setVarColor(variant.attributes.color ?? '');
-                          setVarMrp(String(paiseToRupees(variant.mrpPaise)));
-                          setVarPrice(String(paiseToRupees(variant.pricePaise)));
-                          setVarMinPrice(String(paiseToRupees(variant.minPricePaise)));
-                          setVarCost(
-                            variant.costPaise !== undefined
-                              ? String(paiseToRupees(variant.costPaise))
-                              : '',
-                          );
-                          setVarReorder(String(variant.reorderLevel));
-                        }}
+                        onClick={() => openVariantEditor(variant)}
                         className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 min-h-[36px] text-caption font-medium text-ink"
                       >
                         <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -554,16 +591,22 @@ export function ProductDetailPage() {
           className="fixed inset-0 z-50 bg-ink/40 flex items-end sm:items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="edit-variant-title"
         >
           <form
             onSubmit={(e) => void saveVariantAction.run(e)}
             className="w-full max-w-md rounded-lg bg-surface p-5 space-y-3 shadow-sheet max-h-[90vh] overflow-y-auto"
           >
-            <h2 className="text-heading text-ink">{t('productDetail.editVariant')}</h2>
+            <h2 id="edit-variant-title" className="text-heading text-ink">
+              {t('productDetail.editVariant')}
+            </h2>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-label text-ink mb-1">{t('items.size')}</label>
+                <label htmlFor="ev-size" className="block text-label text-ink mb-1">
+                  {t('items.size')}
+                </label>
                 <input
+                  id="ev-size"
                   type="text"
                   value={varSize}
                   onChange={(e) => setVarSize(e.target.value)}
@@ -571,8 +614,11 @@ export function ProductDetailPage() {
                 />
               </div>
               <div>
-                <label className="block text-label text-ink mb-1">{t('items.color')}</label>
+                <label htmlFor="ev-color" className="block text-label text-ink mb-1">
+                  {t('items.color')}
+                </label>
                 <input
+                  id="ev-color"
                   type="text"
                   value={varColor}
                   onChange={(e) => setVarColor(e.target.value)}
@@ -582,8 +628,11 @@ export function ProductDetailPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-label text-ink mb-1">{t('items.barcode')}</label>
+                <label htmlFor="ev-barcode" className="block text-label text-ink mb-1">
+                  {t('items.barcode')}
+                </label>
                 <input
+                  id="ev-barcode"
                   type="text"
                   value={varBarcode}
                   onChange={(e) => setVarBarcode(e.target.value)}
@@ -591,8 +640,11 @@ export function ProductDetailPage() {
                 />
               </div>
               <div>
-                <label className="block text-label text-ink mb-1">SKU</label>
+                <label htmlFor="ev-sku" className="block text-label text-ink mb-1">
+                  SKU
+                </label>
                 <input
+                  id="ev-sku"
                   type="text"
                   value={varSku}
                   onChange={(e) => setVarSku(e.target.value)}
@@ -602,8 +654,11 @@ export function ProductDetailPage() {
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-label text-ink mb-1">MRP</label>
+                <label htmlFor="ev-mrp" className="block text-label text-ink mb-1">
+                  MRP
+                </label>
                 <input
+                  id="ev-mrp"
                   type="number"
                   inputMode="decimal"
                   value={varMrp}
@@ -612,8 +667,11 @@ export function ProductDetailPage() {
                 />
               </div>
               <div>
-                <label className="block text-label text-ink mb-1">{t('items.price')}</label>
+                <label htmlFor="ev-price" className="block text-label text-ink mb-1">
+                  {t('items.price')}
+                </label>
                 <input
+                  id="ev-price"
                   type="number"
                   inputMode="decimal"
                   value={varPrice}
@@ -622,8 +680,11 @@ export function ProductDetailPage() {
                 />
               </div>
               <div>
-                <label className="block text-label text-ink mb-1">{t('items.minPrice')}</label>
+                <label htmlFor="ev-min-price" className="block text-label text-ink mb-1">
+                  {t('items.minPrice')}
+                </label>
                 <input
+                  id="ev-min-price"
                   type="number"
                   inputMode="decimal"
                   value={varMinPrice}
@@ -635,8 +696,11 @@ export function ProductDetailPage() {
             <div className="grid grid-cols-2 gap-2">
               {canViewCost && (
                 <div>
-                  <label className="block text-label text-ink mb-1">{t('items.costPrice')}</label>
+                  <label htmlFor="ev-cost" className="block text-label text-ink mb-1">
+                    {t('items.costPrice')}
+                  </label>
                   <input
+                    id="ev-cost"
                     type="number"
                     inputMode="decimal"
                     value={varCost}
@@ -646,8 +710,11 @@ export function ProductDetailPage() {
                 </div>
               )}
               <div>
-                <label className="block text-label text-ink mb-1">{t('items.reorderLevel')}</label>
+                <label htmlFor="ev-reorder" className="block text-label text-ink mb-1">
+                  {t('items.reorderLevel')}
+                </label>
                 <input
+                  id="ev-reorder"
                   type="number"
                   inputMode="numeric"
                   value={varReorder}

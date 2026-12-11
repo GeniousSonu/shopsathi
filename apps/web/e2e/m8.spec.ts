@@ -15,7 +15,7 @@ test('M8: Process return restocks item and labels page generates QR', async ({ p
   await page.getByRole('button', { name: 'Save item' }).click();
 
   // Sell 1 -> stock becomes 4
-  await page.getByRole('link', { name: 'Bill' }).click();
+  await page.getByRole('link', { name: 'Bill', exact: true }).click();
   await page.getByLabel('Type barcode or SKU').fill('8908888888881');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Payment' }).click();

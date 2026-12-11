@@ -45,7 +45,7 @@ test.describe('M16: WhatsApp Automation, OTP & Fallbacks', () => {
     await page.getByRole('button', { name: 'Save customer' }).click();
 
     // Bill 1: earn 10 coins
-    await page.getByRole('link', { name: 'Bill' }).click();
+    await page.getByRole('link', { name: 'Bill', exact: true }).click();
     await page.getByLabel('Type barcode or SKU').fill('8901600000001');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.locator('#bill-customer-lookup').fill('9876543210');

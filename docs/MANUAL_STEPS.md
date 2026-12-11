@@ -119,3 +119,10 @@ Until the secrets are set, sign-up still works: the verify step shows "Email isn
 2. **Check:** make a bill for a saved customer → "View customer bill page" on another phone → the receipt shows "Paid by", "You earned N coins" and, when the MRP is above the price, "You saved".
 
 Until it is applied the receipt page still works; it only hides the "Paid by" and coins-earned lines.
+
+## 12. Item delete frees barcodes (M19, Live Supabase) — apply before deploying this app version
+
+1. **Apply migration:** `supabase/migrations/20261211000003_variants_barcode_unique_active.sql` (`supabase db push`). It replaces the `variants (business_id, barcode)` unique key with a unique index on active items only. No data changes.
+2. **Check:** delete an item, add a new item with the same barcode, let it sync → Settings → Data status shows nothing waiting or needing attention.
+
+Without it, a new item that re-uses a deleted item's barcode stays on that phone: the server's old key rejects its sync.

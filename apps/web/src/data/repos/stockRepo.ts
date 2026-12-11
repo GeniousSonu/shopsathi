@@ -131,9 +131,11 @@ export const stockRepo = {
         continue;
       }
 
+      // Deleted items keep their old barcode; stock always goes to the active item.
       const variant = await db.variants
         .where('[businessId+barcode]')
         .equals([businessId, barcode])
+        .filter((v) => v.active)
         .first();
       if (!variant) {
         skipped++;

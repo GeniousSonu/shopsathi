@@ -7,6 +7,7 @@ import {
   Building2,
   ChevronRight,
   ClipboardList,
+  History,
   Loader2,
   LogOut,
   MailWarning,
@@ -146,6 +147,7 @@ export function AppShell() {
   ].filter((item) => item.show);
 
   const sidebarOps = [
+    { to: '/bills', label: t('bills.title'), icon: History, show: true },
     { to: '/returns', label: t('returns.title'), icon: RotateCcw, show: true },
     { to: '/labels', label: t('labels.title'), icon: Tag, show: true },
     { to: '/stock', label: t('stock.title'), icon: ClipboardList, show: true },

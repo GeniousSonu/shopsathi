@@ -188,3 +188,12 @@
 - **Signed-in refreshes are silent:** `refreshSession()` shows the full-screen loader only when nobody is signed in, so saving Settings no longer remounts the page. Routes are keyed by the active business, so switching shops still starts every screen fresh and an open cart never carries over.
 - **One install module:** `lib/pwaInstall.ts` (from 19cad86) is the only `beforeinstallprompt` handler; the landing page and the setup checklist use `usePwaInstall`.
 - **New hi/bn/or strings are AI drafts — `needs native review`** (`billDone.*`, `recentBills.*`, `setup.*`, `publicBill.*`, `home.features.*`, new `bill.*` keys).
+
+## 2026-12-11: M19 Bill History, Customer Purchases, Item Delete
+
+- **Delete is a soft delete:** `bill_items.variant_id` references variants and old bills must keep their lines, so "Delete item" sets `active = false` (synced) instead of removing rows. The old local-only hard delete was removed: it never reached the server, so the item came back on other devices and kept blocking its barcode.
+- **Only active items reserve a barcode:** the unique key on `variants (business_id, barcode)` is now a partial index `where active` (migration `20261211000003`). Deleted items keep their barcode as history, and every lookup (billing, stock CSV import, the add-item duplicate check) picks the active item. Restoring an item whose barcode has been re-used is refused.
+- **Bills search spans all dates:** search by bill no., customer name or phone digits ignores the period chips, because customers come back for old bills. The period list loads that whole period in memory (`ponytail` note in `billRepo.listBillHistory`); add a `[businessId+createdAt]` Dexie index with cursor paging if a shop passes ~50k bills.
+- **Cashiers see their own bills:** the Bills list and bill pages use `can_view_all_reports`; anyone without it sees only the bills they made.
+- **"Add customer" never renames a saved number:** the form looks the number up and points to the saved customer.
+- **New hi/bn/or strings are AI drafts — `needs native review`.** Flags: hi `bills.onCredit`, `customers.favourites`, `bills.approvedBy`, `bills.eventRefund`; bn `bills.onCredit` (বাকিতে vs উধার), `items.undo`; or `bills.onCredit` (ବାକିରେ vs ଉଧାରରେ), `bills.refundMethods.coins` spelling, `items.undo`, `customers.favourites`.

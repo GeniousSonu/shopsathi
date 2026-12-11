@@ -35,7 +35,9 @@ export function ReturnsPage() {
   const { session, business, accessEvaluation } = useAuth();
   const isReadOnly = accessEvaluation.state === 'read_only';
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(
+    () => new URLSearchParams(window.location.search).get('q') ?? '',
+  );
   const [filter, setFilter] = useState<'all' | 'void' | 'has_returns'>('all');
   const [scannerOpen, setScannerOpen] = useState(false);
   const [results, setResults] = useState<BillSearchBundle[]>([]);

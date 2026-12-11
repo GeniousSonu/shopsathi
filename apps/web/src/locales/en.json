@@ -236,7 +236,8 @@
       "invalidAmount": "Enter a valid amount in rupees",
       "imageFailed": "Could not process photo",
       "saveFailed": "Could not save item",
-      "notFound": "Item not found"
+      "notFound": "Item not found",
+      "barcodeTakenOnRestore": "Can't restore: another item now uses its barcode. Change that item's barcode first."
     },
     "changePhoto": "Change photo",
     "removePhoto": "Remove photo",
@@ -254,7 +255,22 @@
     "flash": "Flash",
     "cameraPermissionDenied": "Allow camera access to scan the label, or choose a photo from your gallery.",
     "cameraUnavailable": "Camera unavailable. Choose a photo from your gallery instead.",
-    "scanToAdd": "Scan barcode to add"
+    "scanToAdd": "Scan barcode to add",
+    "deletedFilter": "Deleted",
+    "deletedEmpty": "No deleted items.",
+    "deletedNotice": "{{name}} deleted. Past bills keep it, and its barcode is free to use again.",
+    "undo": "Undo",
+    "emptyFirstTitle": "Add your first product to start billing",
+    "emptyFirstHint": "Scan a product barcode for quick entry or add item details manually.",
+    "savedTitle": "{{name}} saved",
+    "addAnother": "Add another item",
+    "viewItem": "View item",
+    "savedNotice": "Item saved",
+    "sizeSaved": "{{size}} saved. Add the next size.",
+    "addSizeTitle": "Add a size to {{name}}",
+    "alreadySavedTitle": "Already saved:",
+    "editThisItem": "Edit this item",
+    "useOtherBarcode": "Use a different barcode"
   },
   "scanner": {
     "title": "Scan barcode",
@@ -380,7 +396,9 @@
     "upi": "UPI",
     "credit": "Credit",
     "printReceipt": "Print receipt",
-    "sendWhatsapp": "Send on WhatsApp"
+    "sendWhatsapp": "Send on WhatsApp",
+    "newCustomerTitle": "New customer {{phone}}",
+    "saveAndAddCustomer": "Save and add to bill"
   },
   "receipt": {
     "print": "Print",
@@ -418,7 +436,20 @@
     "errors": {
       "invalidPhone": "Enter a valid 10-digit Indian mobile number",
       "reasonRequired": "Enter non-zero coins and a reason"
-    }
+    },
+    "alreadySaved": "This number is already saved as {{name}}.",
+    "openCustomer": "Open",
+    "lastVisit": "Last visit {{date}}",
+    "noVisitsYet": "No purchases yet",
+    "spent": "Spent {{amount}}",
+    "purchasesTitle": "Purchases",
+    "totalSpent": "Total spent",
+    "visits": "Visits",
+    "avgBill": "Average bill",
+    "lastVisitLabel": "Last visit",
+    "since": "Customer since {{date}}",
+    "favourites": "Buys most: {{items}}",
+    "noPurchases": "No purchases yet."
   },
   "returns": {
     "title": "Returns & Voids",
@@ -484,7 +515,17 @@
     "staff": "Staff & Permissions",
     "businesses": "Businesses",
     "settings": "Settings",
-    "labels": "Labels"
+    "labels": "Labels",
+    "desc": {
+      "bills": "Every bill: search, details, returns",
+      "returns": "Refund items or void completed bills",
+      "labels": "Print product barcode sticker sheets",
+      "stock": "Adjust opening stock & inventory counts",
+      "reports": "Daily sales summary & cash close",
+      "staff": "Manage cashiers, managers, and PINs",
+      "businesses": "Switch or add shop locations",
+      "settings": "Shop details, plan status, printer, UPI & WhatsApp"
+    }
   },
   "staff": {
     "title": "Staff & Permissions",
@@ -785,7 +826,13 @@
     "modelNo": "Model / Article no.",
     "description": "Description / notes",
     "discardChanges": "Discard unsaved changes?",
-    "saved": "Changes saved."
+    "saved": "Changes saved.",
+    "deleteItem": "Delete item",
+    "restoreItem": "Restore item",
+    "deleted": "Deleted",
+    "deletedBanner": "This item was deleted. Old bills and reports still show it.",
+    "confirmDeleteItem": "Delete {{name}}? It will be removed from Items and billing. Past bills and reports keep it, and its barcode can be used for a new item.",
+    "alreadySavedNotice": "This barcode is already saved as this item. Its details are filled in below."
   },
   "pwa": {
     "install": {
@@ -1016,5 +1063,59 @@
     "messageShop": "WhatsApp shop",
     "waShopText": "Hello, I have a question about bill {{billNo}}.",
     "poweredBy": "Bill made with {{brand}}, the billing app for small shops"
+  },
+  "bills": {
+    "title": "Bills",
+    "searchPlaceholder": "Bill no., customer name or phone",
+    "period": "Period",
+    "payment": "Payment",
+    "periods": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "7d": "7 days",
+      "30d": "30 days",
+      "all": "All time"
+    },
+    "allPayments": "All payments",
+    "summary_one": "{{count}} bill · {{total}}",
+    "summary_other": "{{count}} bills · {{total}}",
+    "returnsTotal": "returns {{amount}}",
+    "searchAllDates": "Showing matches from all dates.",
+    "empty": "No bills in this period.",
+    "noMatch": "No bills match “{{query}}”.",
+    "ownOnly": "Showing the bills you made.",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "returned": "Returned {{amount}}",
+    "showMore": "Show more",
+    "seeAll": "See all",
+    "detailTitle": "Bill {{billNo}}",
+    "billedBy": "Billed by {{name}}",
+    "approvedBy": "discount approved by {{name}}",
+    "someone": "a staff member",
+    "customer": "Customer",
+    "itemsTitle": "Items",
+    "returnedQty_one": "{{count}} returned",
+    "returnedQty_other": "{{count}} returned",
+    "onCredit": "On credit (udhaar)",
+    "profit": "Profit",
+    "historyTitle": "History",
+    "eventCreated": "Bill made by {{name}}",
+    "eventExchangeOf": "Made as an exchange",
+    "eventReturn": "Returned: {{items}}",
+    "eventRefund": "Refunded {{amount}} by {{method}}",
+    "eventVoid": "Bill voided",
+    "openBill": "Open bill {{billNo}}",
+    "newBillFromExchange": "New bill {{billNo}}",
+    "reason": "Reason: {{reason}}",
+    "by": "by {{name}}",
+    "returnOrExchange": "Return or exchange",
+    "notFound": "This bill isn't on this device.",
+    "refundMethods": {
+      "cash": "cash",
+      "upi": "UPI",
+      "coins": "coins",
+      "credit": "credit"
+    }
   }
 }

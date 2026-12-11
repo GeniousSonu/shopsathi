@@ -236,7 +236,8 @@
       "invalidAmount": "সঠিক টাকা লিখুন",
       "imageFailed": "ছবি প্রসেস করা যায়নি",
       "saveFailed": "জিনিস সেভ করা যায়নি",
-      "notFound": "জিনিসটি পাওয়া যায়নি"
+      "notFound": "জিনিসটি পাওয়া যায়নি",
+      "barcodeTakenOnRestore": "রিস্টোর সম্ভব নয়: এই বারকোড এখন অন্য জিনিসে ব্যবহার হচ্ছে। আগে সেই জিনিসের বারকোড বদলান।"
     },
     "changePhoto": "ছবি পরিবর্তন করুন",
     "removePhoto": "ছবি সরান",
@@ -254,7 +255,22 @@
     "flash": "ফ্ল্যাশ",
     "cameraPermissionDenied": "লেবেল স্ক্যান করতে ক্যামেরার অনুমতি দিন, বা গ্যালারি থেকে ছবি বাছুন।",
     "cameraUnavailable": "ক্যামেরা পাওয়া যাচ্ছে না। গ্যালারি থেকে ছবি বাছুন।",
-    "scanToAdd": "বারকোড স্ক্যান করে যোগ করুন"
+    "scanToAdd": "বারকোড স্ক্যান করে যোগ করুন",
+    "deletedFilter": "মুছে ফেলা",
+    "deletedEmpty": "কোনো মুছে ফেলা জিনিস নেই।",
+    "deletedNotice": "{{name}} মুছে ফেলা হয়েছে। পুরনো বিলে থাকবে, বারকোড আবার ব্যবহার করা যাবে।",
+    "undo": "পূর্বাবস্থায় ফেরান",
+    "emptyFirstTitle": "বিল শুরু করতে প্রথম জিনিস যোগ করুন",
+    "emptyFirstHint": "দ্রুত যোগ করতে বারকোড স্ক্যান করুন বা নিজে লিখুন।",
+    "savedTitle": "{{name}} সেভ হয়েছে",
+    "addAnother": "আরেকটি জিনিস যোগ করুন",
+    "viewItem": "জিনিস দেখুন",
+    "savedNotice": "জিনিস সেভ হয়েছে",
+    "sizeSaved": "{{size}} সেভ হয়েছে। পরের সাইজ যোগ করুন।",
+    "addSizeTitle": "{{name}}-এ সাইজ যোগ করুন",
+    "alreadySavedTitle": "আগে থেকে সেভ আছে:",
+    "editThisItem": "এই জিনিস সম্পাদনা করুন",
+    "useOtherBarcode": "অন্য বারকোড ব্যবহার করুন"
   },
   "scanner": {
     "title": "বারকোড স্ক্যান করুন",
@@ -380,7 +396,9 @@
     "addUpiId": "পেমেন্ট QR দেখাতে আপনার UPI ID যোগ করুন",
     "noItemsTitle": "এখনও কোনো আইটেম নেই",
     "noItemsHint": "আপনি যা বিক্রি করেন তা যোগ করুন, তারপর বিল তৈরি করতে এখানে স্ক্যান বা খুঁজুন।",
-    "noItemsStaffHint": "বিলিংয়ের আগে দোকানের মালিককে আইটেম যোগ করতে বলুন।"
+    "noItemsStaffHint": "বিলিংয়ের আগে দোকানের মালিককে আইটেম যোগ করতে বলুন।",
+    "newCustomerTitle": "নতুন গ্রাহক {{phone}}",
+    "saveAndAddCustomer": "সেভ করুন ও বিলে যোগ করুন"
   },
   "receipt": {
     "print": "প্রিন্ট",
@@ -418,7 +436,20 @@
     "errors": {
       "invalidPhone": "সঠিক ১০-সংখ্যার ভারতীয় মোবাইল নম্বর দিন",
       "reasonRequired": "কয়েন সংখ্যা এবং কারণ লিখুন"
-    }
+    },
+    "alreadySaved": "এই নম্বর ইতিমধ্যে {{name}} নামে সেভ আছে।",
+    "openCustomer": "খুলুন",
+    "lastVisit": "শেষ ভিজিট {{date}}",
+    "noVisitsYet": "এখনো কোনো কেনাকাটা নেই",
+    "spent": "{{amount}} খরচ করেছেন",
+    "purchasesTitle": "কেনাকাটা",
+    "totalSpent": "মোট খরচ",
+    "visits": "ভিজিট",
+    "avgBill": "গড় বিল",
+    "lastVisitLabel": "শেষ ভিজিট",
+    "since": "{{date}} থেকে গ্রাহক",
+    "favourites": "বেশি কেনে: {{items}}",
+    "noPurchases": "এখনো কোনো কেনাকাটা নেই।"
   },
   "returns": {
     "title": "রিটার্ন ও ভয়েড",
@@ -484,7 +515,17 @@
     "staff": "স্টাফ ও অনুমতি",
     "businesses": "দোকানসমূহ",
     "settings": "সেটিংস",
-    "labels": "লেবেল"
+    "labels": "লেবেল",
+    "desc": {
+      "bills": "সব বিল: খোঁজ, বিস্তারিত, রিটার্ন",
+      "returns": "জিনিস ফেরত দিন বা বিল বাতিল করুন",
+      "labels": "বারকোড স্টিকার শিট প্রিন্ট করুন",
+      "stock": "শুরুর স্টক ও ইনভেন্টরি আপডেট করুন",
+      "reports": "দৈনিক বিক্রি ও ক্যাশ ক্লোজ",
+      "staff": "ক্যাশিয়ার, ম্যানেজার ও PIN পরিচালনা করুন",
+      "businesses": "দোকান বদলান বা নতুন যোগ করুন",
+      "settings": "দোকানের তথ্য, প্ল্যান, প্রিন্টার, UPI ও WhatsApp"
+    }
   },
   "staff": {
     "title": "স্টাফ ও অনুমতি",
@@ -785,7 +826,13 @@
     "modelNo": "মডেল / আর্টিকেল নং",
     "description": "বিবরণ / নোট",
     "discardChanges": "অসংরক্ষিত পরিবর্তন বাতিল করবেন?",
-    "saved": "পরিবর্তন সংরক্ষিত হয়েছে।"
+    "saved": "পরিবর্তন সংরক্ষিত হয়েছে।",
+    "deleteItem": "জিনিস মুছুন",
+    "restoreItem": "জিনিস ফেরান",
+    "deleted": "মুছে ফেলা",
+    "deletedBanner": "এই জিনিস মুছে ফেলা হয়েছে। পুরনো বিল ও রিপোর্টে দেখা যাবে।",
+    "confirmDeleteItem": "{{name}} মুছবেন? জিনিসের তালিকা ও বিলিং থেকে সরে যাবে। পুরনো বিল ও রিপোর্টে থাকবে, বারকোড নতুন জিনিসে ব্যবহার করা যাবে।",
+    "alreadySavedNotice": "এই বারকোড ইতিমধ্যে এই জিনিসেই সেভ আছে। নিচে বিস্তারিত পূরণ আছে।"
   },
   "pwa": {
     "install": {
@@ -1016,5 +1063,59 @@
     "messageShop": "WhatsApp দোকান",
     "waShopText": "নমস্কার, বিল {{billNo}} সম্পর্কে আমার একটি প্রশ্ন আছে।",
     "poweredBy": "ছোট দোকানের বিলিং অ্যাপ {{brand}} দিয়ে তৈরি বিল"
+  },
+  "bills": {
+    "title": "বিল",
+    "searchPlaceholder": "বিল নম্বর, গ্রাহকের নাম বা মোবাইল",
+    "period": "সময়কাল",
+    "payment": "পেমেন্ট",
+    "periods": {
+      "today": "আজ",
+      "yesterday": "গতকাল",
+      "7d": "৭ দিন",
+      "30d": "৩০ দিন",
+      "all": "সব সময়"
+    },
+    "allPayments": "সব পেমেন্ট",
+    "summary_one": "{{count}}টি বিল · {{total}}",
+    "summary_other": "{{count}}টি বিল · {{total}}",
+    "returnsTotal": "রিটার্ন {{amount}}",
+    "searchAllDates": "সব তারিখের ফলাফল দেখানো হচ্ছে।",
+    "empty": "এই সময়কালে কোনো বিল নেই।",
+    "noMatch": "\"{{query}}\" এর সাথে মেলে এমন কোনো বিল নেই।",
+    "ownOnly": "আপনার তৈরি বিল দেখানো হচ্ছে।",
+    "items_one": "{{count}}টি জিনিস",
+    "items_other": "{{count}}টি জিনিস",
+    "returned": "{{amount}} ফেরত",
+    "showMore": "আরো দেখুন",
+    "seeAll": "সব দেখুন",
+    "detailTitle": "বিল {{billNo}}",
+    "billedBy": "{{name}} তৈরি করেছেন",
+    "approvedBy": "ছাড় {{name}} অনুমোদন করেছেন",
+    "someone": "একজন স্টাফ",
+    "customer": "গ্রাহক",
+    "itemsTitle": "জিনিস",
+    "returnedQty_one": "{{count}}টি ফেরত",
+    "returnedQty_other": "{{count}}টি ফেরত",
+    "onCredit": "বাকিতে",
+    "profit": "লাভ",
+    "historyTitle": "ইতিহাস",
+    "eventCreated": "{{name}} বিল তৈরি করেছেন",
+    "eventExchangeOf": "বিনিময় হিসেবে তৈরি",
+    "eventReturn": "রিটার্ন: {{items}}",
+    "eventRefund": "{{method}}-এ {{amount}} ফেরত দেওয়া হয়েছে",
+    "eventVoid": "বিল বাতিল হয়েছে",
+    "openBill": "বিল {{billNo}} খুলুন",
+    "newBillFromExchange": "নতুন বিল {{billNo}}",
+    "reason": "কারণ: {{reason}}",
+    "by": "{{name}} দ্বারা",
+    "returnOrExchange": "রিটার্ন বা বিনিময়",
+    "notFound": "এই বিল এই ডিভাইসে নেই।",
+    "refundMethods": {
+      "cash": "নগদ",
+      "upi": "UPI",
+      "coins": "কয়েন",
+      "credit": "ক্রেডিট"
+    }
   }
 }

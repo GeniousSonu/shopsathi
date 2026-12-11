@@ -20,7 +20,7 @@ test('M5: Offline 30-second POS bill with qty, hold/resume, and split payment', 
 
   // Go offline and complete a bill
   await context.setOffline(true);
-  await page.getByRole('link', { name: 'Bill' }).click();
+  await page.getByRole('link', { name: 'Bill', exact: true }).click();
   await page.getByLabel('Type barcode or SKU').fill('8905555555550');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByText('₹600').first()).toBeVisible();

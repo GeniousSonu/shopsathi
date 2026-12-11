@@ -19,7 +19,7 @@ test('M10: Multi-business isolation with shared loyalty coins', async ({ page, c
   await page.getByLabel('Barcode').fill('111000111');
   await page.getByRole('button', { name: 'Save item' }).click();
 
-  await page.getByRole('link', { name: 'Bill' }).click();
+  await page.getByRole('link', { name: 'Bill', exact: true }).click();
   await page.getByLabel('Type barcode or SKU').fill('111000111');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByLabel('Customer (optional, phone or name)').fill('3211');

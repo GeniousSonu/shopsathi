@@ -202,10 +202,10 @@ test.describe('Part C: Supermarket-grade scanner', () => {
     await page.getByLabel('Or type barcode / quick code').fill('8901234567890');
     await page.getByRole('button', { name: 'Use code' }).click();
 
-    // Single-shot closes modal immediately and shows "Scan next item" on BillPage
-    await expect(page.getByRole('dialog', { name: 'Scan barcode' })).toHaveCount(0);
-    await expect(page.getByText('Parle-G Gold 100g', { exact: true }).last()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Scan next item' })).toBeVisible();
+    // Scanner stops live video & shows Product added card with product details
+    await expect(page.getByTestId('scanner-status-pill')).toHaveText('Product added');
+    await expect(page.getByTestId('scanner-added-card')).toBeVisible();
+    await expect(page.getByTestId('scanner-added-card')).toContainText('Parle-G Gold 100g');
 
     const stats1 = await page.evaluate(() =>
       (
@@ -215,7 +215,10 @@ test.describe('Part C: Supermarket-grade scanner', () => {
     expect(stats1.liveTracks).toBe(0);
 
     // 2. Non-product UPI QR is rejected safely
-    await page.getByRole('button', { name: 'Scan next item' }).click();
+    await page
+      .getByTestId('scanner-added-card')
+      .getByRole('button', { name: 'Scan next item' })
+      .click();
     await page.getByLabel('Or type barcode / quick code').fill('upi://pay?pa=shop@upi&pn=Shop');
     await page.getByRole('button', { name: 'Use code' }).click();
     await expect(page.getByTestId('scanner-non-product-qr-card')).toBeVisible();

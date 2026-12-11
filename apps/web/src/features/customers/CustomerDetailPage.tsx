@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Coins, MessageCircle, Trash2 } from 'lucide-react';
+import { ChevronRight, Coins, MessageCircle, Trash2 } from 'lucide-react';
 import { BRAND, formatINR, hasPermission, rupeesToPaise } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { customerRepo, type CustomerSummary } from '../../data/repos/customerRepo';
@@ -22,6 +22,7 @@ export function CustomerDetailPage() {
   const [verifyOtpOpen, setVerifyOtpOpen] = useState(false);
   const [verifyCode, setVerifyCode] = useState('');
   const [reminderStatus, setReminderStatus] = useState<string | null>(null);
+  const [purchasesShown, setPurchasesShown] = useState(20);
 
   const membership = session
     ? {
@@ -245,6 +246,113 @@ export function CustomerDetailPage() {
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="rounded-md border border-border bg-surface p-4 space-y-3">
+        <h2 className="text-heading text-ink">{t('customers.purchasesTitle')}</h2>
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[
+            [
+              t('customers.totalSpent'),
+              formatINR(summary.stats.totalSpentPaise, { locale: i18n.language }),
+            ],
+            [t('customers.visits'), String(summary.stats.visits)],
+            [
+              t('customers.avgBill'),
+              formatINR(summary.stats.avgBillPaise, { locale: i18n.language }),
+            ],
+            [
+              t('customers.lastVisitLabel'),
+              summary.stats.lastVisitAt
+                ? new Intl.DateTimeFormat(`${i18n.language}-IN`, { dateStyle: 'medium' }).format(
+                    new Date(summary.stats.lastVisitAt),
+                  )
+                : '—',
+            ],
+          ].map(([label, value]) => (
+            <div key={label} className="rounded-md bg-surface-2 p-3">
+              <dt className="text-caption text-ink-2">{label}</dt>
+              <dd className="text-heading text-ink tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {(summary.stats.firstVisitAt || summary.topItems.length > 0) && (
+          <p className="text-caption text-ink-2">
+            {[
+              summary.stats.firstVisitAt
+                ? t('customers.since', {
+                    date: new Intl.DateTimeFormat(`${i18n.language}-IN`, {
+                      month: 'short',
+                      year: 'numeric',
+                    }).format(new Date(summary.stats.firstVisitAt)),
+                  })
+                : null,
+              summary.topItems.length > 0
+                ? t('customers.favourites', {
+                    items: summary.topItems.map((i) => `${i.name} ×${i.qty}`).join(', '),
+                  })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
+        {summary.purchases.length === 0 ? (
+          <p className="text-label text-ink-2">{t('customers.noPurchases')}</p>
+        ) : (
+          <ul className="divide-y divide-border rounded-md border border-border">
+            {summary.purchases
+              .slice(0, purchasesShown)
+              .map(({ bill, itemCount, returnedPaise }) => (
+                <li key={bill.id}>
+                  <Link
+                    to={`/bills/${bill.id}`}
+                    className="flex items-center gap-3 px-3 min-h-[56px] py-2 hover:bg-surface-2"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-label text-ink tabular-nums">
+                        {new Intl.DateTimeFormat(`${i18n.language}-IN`, {
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                        }).format(new Date(bill.createdAt))}
+                      </p>
+                      <p className="truncate text-caption text-ink-2 tabular-nums">
+                        {bill.billNo} · {t('bills.items', { count: itemCount })}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p
+                        className={`text-label font-semibold tabular-nums ${
+                          bill.status === 'void' ? 'text-ink-3 line-through' : 'text-ink'
+                        }`}
+                      >
+                        {formatINR(bill.totalPaise, { locale: i18n.language })}
+                      </p>
+                      {bill.status === 'void' ? (
+                        <p className="text-caption text-danger">{t('billDone.voided')}</p>
+                      ) : returnedPaise > 0 ? (
+                        <p className="text-caption text-warning tabular-nums">
+                          {t('bills.returned', {
+                            amount: formatINR(returnedPaise, { locale: i18n.language }),
+                          })}
+                        </p>
+                      ) : null}
+                    </div>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        )}
+        {summary.purchases.length > purchasesShown && (
+          <button
+            type="button"
+            onClick={() => setPurchasesShown((n) => n + 20)}
+            className="w-full rounded-md border border-border bg-surface min-h-touch text-label font-medium text-ink hover:bg-surface-2"
+          >
+            {t('bills.showMore')}
+          </button>
+        )}
       </div>
 
       {error && (

@@ -30,7 +30,7 @@ test('M7: Customer capture, coin earn, capped redemption, and public bill coin b
   await expect(page.getByText('Sita Devi')).toBeVisible();
 
   // Bill 1: ₹600 -> earns 10 coins
-  await page.getByRole('link', { name: 'Bill' }).click();
+  await page.getByRole('link', { name: 'Bill', exact: true }).click();
   await page.getByLabel('Type barcode or SKU').fill('8907777777772');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByLabel('Customer (optional, phone or name)').fill('3210');

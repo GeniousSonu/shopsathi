@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -6,6 +7,7 @@ import {
   Camera,
   Check,
   Eraser,
+  Info,
   Plus,
   RefreshCw,
   ScanBarcode,
@@ -13,14 +15,20 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  formatINR,
   hasPermission,
+  paiseToRupees,
   parseLabel,
   rupeesToPaise,
   type DominantColorChip,
   type LabelFieldName,
 } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
-import { catalogRepo, generateInternalBarcode } from '../../data/repos/catalogRepo';
+import {
+  catalogRepo,
+  generateInternalBarcode,
+  type VariantWithProduct,
+} from '../../data/repos/catalogRepo';
 import { imageRepo } from '../../data/repos/imageRepo';
 import { vocabRepo } from '../../data/repos/vocabRepo';
 import type { ProcessedProductImage } from '../../device/imageProcessor';
@@ -60,7 +68,22 @@ export function ProductFormPage() {
   const [scannedCodeNotice, setScannedCodeNotice] = useState<string | null>(null);
   const [labelCameraOpen, setLabelCameraOpen] = useState(searchParams.get('scanLabel') === '1');
   const [quotaFull, setQuotaFull] = useState(false);
-  const [afterSavePrompt, setAfterSavePrompt] = useState(false);
+  // After a new item is saved the form is replaced by this card, so Save can't be pressed twice.
+  const [savedItem, setSavedItem] = useState<{
+    productId: string;
+    variantId: string;
+    name: string;
+    size: string;
+    pricePaise: number;
+    stock: number;
+    barcode: string;
+  } | null>(null);
+  const [sizeSavedNotice, setSizeSavedNotice] = useState<string | null>(null);
+  // The active item that already uses the barcode in the box, if any.
+  const [barcodeOwner, setBarcodeOwner] = useState<VariantWithProduct | null>(null);
+  // Adding a size to an existing product (/items/new?productId=...).
+  const [parentName, setParentName] = useState<string | null>(null);
+  const savingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [dirtyFields, setDirtyFields] = useState<Set<string>>(() =>
@@ -106,6 +129,102 @@ export function ProductFormPage() {
     void imageRepo.getStorageQuotaStatus().then((q) => setQuotaFull(q.full));
   }, [session]);
 
+  // "Add size" on a product page: start from that product's details, not from scratch.
+  const parentProductId = searchParams.get('productId');
+  useEffect(() => {
+    if (!parentProductId) return;
+    void catalogRepo.getProductDetail(parentProductId, canViewCost).then((detail) => {
+      if (!detail) return;
+      const first = detail.variants[0]?.variant;
+      setProductId(detail.product.id);
+      setParentName(detail.product.name);
+      setName(detail.product.name);
+      setBrand(detail.product.brand);
+      setCategoryId(detail.product.categoryId ?? '');
+      setQuickSell(detail.product.quickSell);
+      if (first) {
+        setColor(first.attributes.color ?? '');
+        setMrp(String(paiseToRupees(first.mrpPaise)));
+        setPrice(String(paiseToRupees(first.pricePaise)));
+        if (first.minPricePaise) setMinPrice(String(paiseToRupees(first.minPricePaise)));
+        if (first.costPaise) setCost(String(paiseToRupees(first.costPaise)));
+        setReorderLevel(String(first.reorderLevel));
+      }
+      setTimeout(() => sizeInputRef.current?.focus(), 50);
+    });
+  }, [parentProductId, canViewCost]);
+
+  // Warn as soon as the barcode in the box belongs to an item that is already saved.
+  useEffect(() => {
+    const code = barcode.trim();
+    if (!session || code.length < 4) {
+      setBarcodeOwner(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void catalogRepo
+        .findVariantByBarcode(session.activeBusinessId, code, canViewCost)
+        .then((owner) => {
+          if (!cancelled) setBarcodeOwner(owner);
+        });
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [barcode, session, canViewCost]);
+
+  const editOwner = (owner: VariantWithProduct) =>
+    navigate(`/items/${owner.product.id}?edit=${encodeURIComponent(owner.variant.id)}`, {
+      state: { alreadySaved: true },
+    });
+
+  // A scan into an empty form for an item that already exists opens that item instead.
+  const formIsEmpty = !name.trim() && !price.trim() && !brand.trim() && !productId;
+  const formIsEmptyRef = useRef(formIsEmpty);
+  formIsEmptyRef.current = formIsEmpty;
+  const handleScannedBarcode = async (code: string) => {
+    if (!session) return;
+    const owner = await catalogRepo.findVariantByBarcode(
+      session.activeBusinessId,
+      code,
+      canViewCost,
+    );
+    if (owner && formIsEmptyRef.current) {
+      setBarcodeScannerOpen(false);
+      editOwner(owner);
+    }
+  };
+
+  const resetForNewItem = () => {
+    setSavedItem(null);
+    setSizeSavedNotice(null);
+    setProductId(undefined);
+    setParentName(null);
+    setBarcode('');
+    setName('');
+    setBrand('');
+    setCategoryId('');
+    setSize('');
+    setColor('');
+    setMrp('');
+    setPrice('');
+    setMinPrice('');
+    setCost('');
+    setOpeningStock('0');
+    setReorderLevel('5');
+    setQuickSell(false);
+    setImageDataUrl(null);
+    setImageId(null);
+    setScannedCodeNotice(null);
+    setDirtyFields(new Set());
+    setSuggestedFields({});
+    setDominantColors([]);
+    setError(null);
+    window.scrollTo({ top: 0 });
+  };
+
   const handleCameraCaptured = async (processed: ProcessedProductImage) => {
     if (!session) return;
     const prevId = imageId;
@@ -121,11 +240,12 @@ export function ProductFormPage() {
     if (prevId && prevId !== saved.id) {
       await imageRepo.orphanImageIfUnused(prevId);
     }
-    if (afterSavePrompt && productId) {
+    if (savedItem) {
       await catalogRepo.saveProductAndVariant({
         businessId: session.activeBusinessId,
         userId: session.userId,
-        productId,
+        productId: savedItem.productId,
+        variantId: savedItem.variantId,
         categoryId: categoryId || null,
         name,
         brand,
@@ -143,7 +263,7 @@ export function ProductFormPage() {
         reorderLevel: Math.max(0, Number.parseInt(reorderLevel || '5', 10) || 0),
         openingStock: 0,
       });
-      navigate('/items');
+      navigate('/items', { state: { saved: true } });
     }
   };
 
@@ -240,7 +360,7 @@ export function ProductFormPage() {
   };
 
   const handleSave = async (addAnotherSize: boolean) => {
-    if (!session) return;
+    if (!session || savingRef.current) return;
     if (isReadOnly) {
       setError(t('access.readOnlyActionBlocked'));
       return;
@@ -265,6 +385,7 @@ export function ProductFormPage() {
       return;
     }
 
+    savingRef.current = true;
     setSaving(true);
     try {
       const saved = await catalogRepo.saveProductAndVariant({
@@ -305,6 +426,7 @@ export function ProductFormPage() {
 
       if (addAnotherSize || sameModelMode) {
         setProductId(saved.product.id);
+        setSizeSavedNotice(size.trim() || name.trim());
         setBarcode('');
         setSize('');
         setOpeningStock('0');
@@ -313,23 +435,98 @@ export function ProductFormPage() {
         setTimeout(() => sizeInputRef.current?.focus(), 50);
       } else if (!productId && !imageId && canEditProducts && !quotaFull && !isReadOnly) {
         setProductId(saved.product.id);
-        setAfterSavePrompt(true);
+        setSavedItem({
+          productId: saved.product.id,
+          variantId: saved.variant.id,
+          name: saved.product.name,
+          size: saved.variant.attributes.size ?? '',
+          pricePaise: saved.variant.pricePaise,
+          stock: Number.parseInt(openingStock || '0', 10) || 0,
+          barcode: saved.variant.barcode,
+        });
+        window.scrollTo({ top: 0 });
       } else {
-        navigate('/items');
+        navigate('/items', { state: { saved: true } });
       }
     } catch (err) {
       const key = err instanceof Error ? err.message : 'items.errors.saveFailed';
       setError(t(key));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
+
+  if (savedItem) {
+    return (
+      <section className="mx-auto max-w-[560px] space-y-3">
+        <div className="rounded-md border border-border bg-surface p-5 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-success-soft text-success animate-pop">
+            <Check className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+          </div>
+          <h1 className="text-title text-ink">{t('items.savedTitle', { name: savedItem.name })}</h1>
+          <p className="text-label text-ink-2 tabular-nums">
+            {[
+              savedItem.size,
+              formatINR(savedItem.pricePaise),
+              t('items.stockQty', { qty: savedItem.stock }),
+              savedItem.barcode,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-accent-border bg-accent-soft p-3 text-left">
+            <span className="text-label text-ink">{t('items.addPhotoPrompt')}</span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/items')}
+                className="rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink"
+              >
+                {t('items.skipPhoto')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCameraOpen(true)}
+                className="rounded-md bg-accent px-3 min-h-touch text-label font-semibold text-on-accent"
+              >
+                {t('items.addPhoto')}
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={resetForNewItem}
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 min-h-touch text-label font-medium text-ink hover:bg-surface-2"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t('items.addAnother')}
+            </button>
+            <Link
+              to={`/items/${savedItem.productId}`}
+              className="inline-flex items-center justify-center rounded-md border border-border bg-surface px-3 min-h-touch text-label font-medium text-ink hover:bg-surface-2"
+            >
+              {t('items.viewItem')}
+            </Link>
+          </div>
+        </div>
+        <LivePhotoCameraModal
+          open={cameraOpen}
+          onCapture={handleCameraCaptured}
+          onClose={() => setCameraOpen(false)}
+        />
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-[900px] space-y-4">
       <div className="rounded-md border border-border bg-surface p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-title text-ink">{t('items.newTitle')}</h1>
+          <h1 className="text-title text-ink">
+            {parentName ? t('items.addSizeTitle', { name: parentName }) : t('items.newTitle')}
+          </h1>
           {canEditProducts && labelReaderEnabled && (
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -418,26 +615,14 @@ export function ProductFormPage() {
           </div>
         )}
 
-        {afterSavePrompt && (
-          <div className="rounded-md border border-accent-border bg-accent-soft p-3 flex items-center justify-between gap-2">
-            <span className="text-label text-ink">{t('items.addPhotoPrompt')}</span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => navigate('/items')}
-                className="rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink"
-              >
-                {t('items.skipPhoto')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCameraOpen(true)}
-                className="rounded-md bg-accent px-3 min-h-touch text-label font-semibold text-on-accent"
-              >
-                {t('items.addPhoto')}
-              </button>
-            </div>
-          </div>
+        {sizeSavedNotice && (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-md bg-success-soft px-3 py-2.5 text-label font-medium text-success"
+          >
+            <Check className="h-4 w-4 shrink-0 animate-pop" strokeWidth={2.5} aria-hidden="true" />
+            {t('items.sizeSaved', { size: sizeSavedNotice })}
+          </p>
         )}
 
         <div className="space-y-1.5">
@@ -491,10 +676,52 @@ export function ProductFormPage() {
               <span>{t('items.generateBarcode')}</span>
             </button>
           </div>
-          {scannedCodeNotice && (
+          {scannedCodeNotice && !barcodeOwner && (
             <p className="text-caption font-medium text-success" role="status">
               {t('scanner.scannedCode', { code: scannedCodeNotice })}
             </p>
+          )}
+          {barcodeOwner && (
+            <div
+              role="status"
+              className="rounded-md border border-warning/30 bg-warning-soft p-3 space-y-2"
+            >
+              <p className="flex items-start gap-2 text-label text-ink">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+                <span>
+                  <span className="font-semibold">{t('items.alreadySavedTitle')}</span>{' '}
+                  {[
+                    barcodeOwner.product.name,
+                    barcodeOwner.variant.attributes.size,
+                    formatINR(barcodeOwner.variant.pricePaise),
+                    t('items.stockQty', { qty: barcodeOwner.onHand }),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => editOwner(barcodeOwner)}
+                  className="rounded-md bg-accent px-3 min-h-touch text-label font-semibold text-on-accent"
+                >
+                  {t('items.editThisItem')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    markDirty('barcode');
+                    setBarcode('');
+                    setScannedCodeNotice(null);
+                    document.getElementById('item-barcode')?.focus();
+                  }}
+                  className="rounded-md border border-border bg-surface px-3 min-h-touch text-label text-ink"
+                >
+                  {t('items.useOtherBarcode')}
+                </button>
+              </div>
+            </div>
           )}
         </div>
 
@@ -860,6 +1087,7 @@ export function ProductFormPage() {
           markDirty('barcode');
           setBarcode(code);
           setScannedCodeNotice(code);
+          void handleScannedBarcode(code);
           return { status: 'captured', code };
         }}
         onClose={() => setBarcodeScannerOpen(false)}

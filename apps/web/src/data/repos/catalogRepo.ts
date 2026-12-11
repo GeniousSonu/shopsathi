@@ -46,6 +46,31 @@ export function generateInternalBarcode(prefix = 'SS'): string {
   return `${prefix}${rand}`;
 }
 
+/**
+ * The active item holding this barcode in a shop. Deleted (inactive) items keep their
+ * barcode only as history and never block it (server: partial unique index on active).
+ */
+async function findActiveBarcodeOwner(
+  businessId: string,
+  barcode: string,
+  barcodeNorm: string | null,
+): Promise<LocalVariant | undefined> {
+  return (
+    (barcodeNorm
+      ? await db.variants
+          .where('[businessId+barcodeNorm]')
+          .equals([businessId, barcodeNorm])
+          .filter((v) => v.active)
+          .first()
+      : undefined) ??
+    (await db.variants
+      .where('[businessId+barcode]')
+      .equals([businessId, barcode])
+      .filter((v) => v.active)
+      .first())
+  );
+}
+
 export const catalogRepo = {
   async listCategories(businessId: string): Promise<LocalCategory[]> {
     return categoryRepo.listCategories(businessId);
@@ -63,19 +88,11 @@ export const catalogRepo = {
     const candidates = barcodeCandidates(barcode);
     if (candidates.length === 0) return null;
 
+    // A reused barcode also sits on the deleted item it came from: always pick the active one.
     let variant: LocalVariant | undefined;
     for (const candidate of candidates) {
-      variant = await db.variants
-        .where('[businessId+barcodeNorm]')
-        .equals([businessId, candidate])
-        .first();
-      if (variant && variant.active) break;
-      variant = await db.variants
-        .where('[businessId+barcode]')
-        .equals([businessId, candidate])
-        .first();
-      if (variant && variant.active) break;
-      variant = undefined;
+      variant = await findActiveBarcodeOwner(businessId, candidate, candidate);
+      if (variant) break;
     }
     if (!variant || !variant.active) return null;
     const product = await db.products.get(variant.productId);
@@ -165,15 +182,8 @@ export const catalogRepo = {
     const barcodeNorm = normalizeBarcode(barcode) || null;
     const sku = input.sku.trim() || barcode;
 
-    // Duplicate barcode protection per (businessId, barcodeNorm)
-    const duplicate =
-      (barcodeNorm
-        ? await db.variants
-            .where('[businessId+barcodeNorm]')
-            .equals([input.businessId, barcodeNorm])
-            .first()
-        : undefined) ??
-      (await db.variants.where('[businessId+barcode]').equals([input.businessId, barcode]).first());
+    // Duplicate barcode protection per (businessId, barcodeNorm); deleted items don't count
+    const duplicate = await findActiveBarcodeOwner(input.businessId, barcode, barcodeNorm);
 
     if (duplicate && duplicate.id !== input.variantId) {
       throw new Error('items.errors.duplicateBarcode');
@@ -326,7 +336,7 @@ export const catalogRepo = {
       priceHistory: priceHistory.slice(0, 30),
       unitsSold30d,
       lastSoldAt,
-      canHardDelete: prodMovements.length === 0 && !usedInBills,
+      usedInBills,
     };
   },
 
@@ -391,17 +401,7 @@ export const catalogRepo = {
 
     const barcode = input.barcode.trim() || existing.barcode;
     const barcodeNorm = normalizeBarcode(barcode) || null;
-    const duplicate =
-      (barcodeNorm
-        ? await db.variants
-            .where('[businessId+barcodeNorm]')
-            .equals([existing.businessId, barcodeNorm])
-            .first()
-        : undefined) ??
-      (await db.variants
-        .where('[businessId+barcode]')
-        .equals([existing.businessId, barcode])
-        .first());
+    const duplicate = await findActiveBarcodeOwner(existing.businessId, barcode, barcodeNorm);
 
     if (duplicate && duplicate.id !== existing.id) {
       throw new Error('items.errors.duplicateBarcode');
@@ -553,17 +553,41 @@ export const catalogRepo = {
     return newProdId;
   },
 
-  async deleteUnusedProduct(productId: string): Promise<void> {
-    const detail = await this.getProductDetail(productId, true);
-    if (!detail) return;
-    if (!detail.canHardDelete) {
-      throw new Error('items.errors.cannotHardDeleteUsed');
-    }
-    await db.transaction('rw', [db.products, db.variants], async () => {
-      for (const { variant } of detail.variants) {
-        await db.variants.delete(variant.id);
+  /**
+   * Delete = hide everywhere and free the barcode. Rows stay (bill_items reference them),
+   * so past bills, returns and reports keep the item. Synced like any other edit.
+   */
+  async deleteProduct(productId: string): Promise<void> {
+    await this.toggleProductActive(productId, false);
+  },
+
+  /** Deleted items of a shop (newest first), so they can be found and restored. */
+  async listDeletedProducts(
+    businessId: string,
+  ): Promise<Array<{ product: LocalProduct; barcodes: string[] }>> {
+    const products = await db.products
+      .where('businessId')
+      .equals(businessId)
+      .filter((p) => !p.active)
+      .toArray();
+    const rows = await Promise.all(
+      products.map(async (product) => {
+        const variants = await db.variants.where('productId').equals(product.id).toArray();
+        return { product, barcodes: variants.map((v) => v.barcode).filter(Boolean) };
+      }),
+    );
+    return rows.sort((a, b) => b.product.updatedAt.localeCompare(a.product.updatedAt));
+  },
+
+  /** Undo a delete, unless another item has taken one of its barcodes since. */
+  async restoreProduct(productId: string): Promise<void> {
+    const variants = await db.variants.where('productId').equals(productId).toArray();
+    for (const v of variants) {
+      const owner = await findActiveBarcodeOwner(v.businessId, v.barcode, v.barcodeNorm ?? null);
+      if (owner && owner.productId !== productId) {
+        throw new Error('items.errors.barcodeTakenOnRestore');
       }
-      await db.products.delete(productId);
-    });
+    }
+    await this.toggleProductActive(productId, true);
   },
 };

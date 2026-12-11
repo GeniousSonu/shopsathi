@@ -17,6 +17,7 @@ import {
   calculateBill,
   formatINR,
   hasPermission,
+  normalizeIndianPhone,
   rupeesToPaise,
   suggestCashTendered,
   type CartLineInput,
@@ -81,6 +82,11 @@ export function BillPage() {
 
   // Customer & Coins
   const [customerQuery, setCustomerQuery] = useState('');
+  // The query the current results belong to, so "new customer" never flashes mid-search.
+  const [searchedQuery, setSearchedQuery] = useState('');
+  const [newCustomerName, setNewCustomerName] = useState('');
+  const [newCustomerWa, setNewCustomerWa] = useState(true);
+  const [savingCustomer, setSavingCustomer] = useState(false);
   const [customerResults, setCustomerResults] = useState<
     Array<{ customer: LocalCustomer; coinBalance: number }>
   >([]);
@@ -184,9 +190,10 @@ export function BillPage() {
       setCustomerResults([]);
       return;
     }
-    void customerRepo
-      .searchCustomers(session.orgId, customerQuery)
-      .then((res) => setCustomerResults(res.slice(0, 5)));
+    void customerRepo.searchCustomers(session.orgId, customerQuery).then((res) => {
+      setCustomerResults(res.slice(0, 5));
+      setSearchedQuery(customerQuery);
+    });
   }, [session, customerQuery, selectedCustomer]);
 
   useEffect(() => {
@@ -1076,6 +1083,66 @@ export function BillPage() {
                   onChange={(e) => setCustomerQuery(e.target.value)}
                   className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
                 />
+                {customerResults.length === 0 &&
+                  searchedQuery === customerQuery &&
+                  normalizeIndianPhone(customerQuery) && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!session || savingCustomer) return;
+                        setSavingCustomer(true);
+                        void customerRepo
+                          .upsertCustomer({
+                            orgId: session.orgId,
+                            phone: customerQuery,
+                            name: newCustomerName,
+                            whatsappOk: newCustomerWa,
+                          })
+                          .then((customer) => {
+                            setSelectedCustomer({ customer, coinBalance: 0 });
+                            setCustomerQuery('');
+                            setNewCustomerName('');
+                          })
+                          .catch(() => setError(t('customers.errors.invalidPhone')))
+                          .finally(() => setSavingCustomer(false));
+                      }}
+                      className="rounded-md border border-accent-border bg-accent-soft p-3 space-y-2"
+                    >
+                      <p className="text-label font-medium text-ink tabular-nums">
+                        {t('bill.newCustomerTitle', { phone: normalizeIndianPhone(customerQuery) })}
+                      </p>
+                      <label htmlFor="bill-new-customer-name" className="sr-only">
+                        {t('customers.nameOptional')}
+                      </label>
+                      <input
+                        id="bill-new-customer-name"
+                        type="text"
+                        value={newCustomerName}
+                        onChange={(e) => setNewCustomerName(e.target.value)}
+                        placeholder={t('customers.nameOptional')}
+                        className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+                      />
+                      <label className="flex items-center gap-3 min-h-touch cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={newCustomerWa}
+                          onChange={(e) => setNewCustomerWa(e.target.checked)}
+                          className="h-5 w-5 accent-accent"
+                        />
+                        <span className="text-label text-ink">
+                          {t('customers.whatsappConsent')}
+                        </span>
+                      </label>
+                      <button
+                        type="submit"
+                        disabled={savingCustomer}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-50 min-h-touch px-3 text-label font-semibold text-on-accent"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        {t('bill.saveAndAddCustomer')}
+                      </button>
+                    </form>
+                  )}
                 {customerResults.length > 0 && (
                   <ul className="rounded-md border border-border bg-surface-2 divide-y divide-border">
                     {customerResults.map((res) => (

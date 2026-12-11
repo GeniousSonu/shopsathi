@@ -26,6 +26,8 @@ import { MorePage } from './features/more/MorePage';
 import { PublicBillPage } from './features/receipt/PublicBillPage';
 import { PlatformAdminPage } from './features/admin/PlatformAdminPage';
 import { ReturnsPage } from './features/returns/ReturnsPage';
+import { BillsPage } from './features/bills/BillsPage';
+import { BillDetailPage } from './features/bills/BillDetailPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { StaffPage } from './features/staff/StaffPage';
 import { StockPage } from './features/stock/StockPage';
@@ -123,6 +125,11 @@ function AppRoutes() {
         <Route
           path="/returns"
           element={session ? <ReturnsPage /> : <Navigate to="/login" replace />}
+        />
+        <Route path="/bills" element={session ? <BillsPage /> : <Navigate to="/login" replace />} />
+        <Route
+          path="/bills/:billId"
+          element={session ? <BillDetailPage /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/labels"

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Search, UserPlus } from 'lucide-react';
+import { Info, Plus, Search, UserPlus } from 'lucide-react';
 import { formatINR } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { customerRepo } from '../../data/repos/customerRepo';
@@ -12,6 +12,8 @@ interface CustomerListRow {
   coinBalance: number;
   isOverdraft: boolean;
   creditDuePaise: number;
+  lastVisitAt: string | null;
+  totalSpentPaise: number;
 }
 
 export function CustomersPage() {
@@ -25,6 +27,23 @@ export function CustomersPage() {
   const [name, setName] = useState('');
   const [whatsappOk, setWhatsappOk] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // A number that is already saved opens that customer instead of renaming them.
+  const [existing, setExisting] = useState<LocalCustomer | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!session || phone.replace(/\D/g, '').length < 10) {
+      setExisting(null);
+      return;
+    }
+    let cancelled = false;
+    void customerRepo.findByPhone(session.orgId, phone).then((c) => {
+      if (!cancelled) setExisting(c);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [session, phone]);
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -38,8 +57,9 @@ export function CustomersPage() {
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!session) return;
+    if (!session || saving || existing) return;
     setError(null);
+    setSaving(true);
     try {
       await customerRepo.upsertCustomer({
         orgId: session.orgId,
@@ -53,8 +73,17 @@ export function CustomersPage() {
       await load();
     } catch {
       setError(t('customers.errors.invalidPhone'));
+    } finally {
+      setSaving(false);
     }
   };
+
+  const locale = `${i18n.language}-IN`;
+  const visitFmt = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 
   return (
     <section className="mx-auto max-w-[1280px] space-y-4">
@@ -96,6 +125,23 @@ export function CustomersPage() {
               onChange={(e) => setPhone(e.target.value)}
               className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink tabular-nums"
             />
+            {existing && (
+              <div
+                role="status"
+                className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning/30 bg-warning-soft p-3"
+              >
+                <p className="flex items-start gap-2 text-label text-ink">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+                  {t('customers.alreadySaved', { name: existing.name || existing.phone })}
+                </p>
+                <Link
+                  to={`/customers/${existing.id}`}
+                  className="rounded-md bg-accent px-3 min-h-touch inline-flex items-center text-label font-semibold text-on-accent"
+                >
+                  {t('customers.openCustomer')}
+                </Link>
+              </div>
+            )}
           </div>
 
           <div>
@@ -123,7 +169,8 @@ export function CustomersPage() {
 
           <button
             type="submit"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover min-h-touch px-4 text-body font-semibold text-on-accent"
+            disabled={saving || Boolean(existing)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-50 min-h-touch px-4 text-body font-semibold text-on-accent"
           >
             <Plus className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('customers.save')}</span>
@@ -153,38 +200,63 @@ export function CustomersPage() {
         </div>
       ) : (
         <ul className="divide-y divide-border rounded-md border border-border bg-surface">
-          {rows.map(({ customer, coinBalance, isOverdraft, creditDuePaise }) => (
-            <li key={customer.id}>
-              <Link
-                to={`/customers/${customer.id}`}
-                className="p-3 flex items-center justify-between gap-3 min-h-[56px]"
-              >
-                <div className="min-w-0">
-                  <p className="text-body font-medium text-ink truncate">
-                    {customer.name || customer.phone}
-                  </p>
-                  <p className="text-caption text-ink-2 tabular-nums">{customer.phone}</p>
-                </div>
-
-                <div className="text-right shrink-0 space-y-0.5">
-                  <span
-                    className={`inline-block rounded-sm px-2 py-0.5 text-caption font-medium tabular-nums ${
-                      isOverdraft ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-accent'
-                    }`}
-                  >
-                    {t('customers.coinsCount', { count: coinBalance })}
-                  </span>
-                  {creditDuePaise > 0 && (
-                    <p className="text-caption text-warning tabular-nums">
-                      {t('customers.dueShort', {
-                        amount: formatINR(creditDuePaise, { locale: i18n.language }),
-                      })}
+          {rows.map(
+            ({
+              customer,
+              coinBalance,
+              isOverdraft,
+              creditDuePaise,
+              lastVisitAt,
+              totalSpentPaise,
+            }) => (
+              <li key={customer.id}>
+                <Link
+                  to={`/customers/${customer.id}`}
+                  className="p-3 flex items-center justify-between gap-3 min-h-[56px]"
+                >
+                  <div className="min-w-0">
+                    <p className="text-body font-medium text-ink truncate">
+                      {customer.name || customer.phone}
                     </p>
-                  )}
-                </div>
-              </Link>
-            </li>
-          ))}
+                    <p className="text-caption text-ink-2 tabular-nums">
+                      {[
+                        customer.name ? customer.phone : null,
+                        lastVisitAt
+                          ? t('customers.lastVisit', {
+                              date: visitFmt.format(new Date(lastVisitAt)),
+                            })
+                          : t('customers.noVisitsYet'),
+                        totalSpentPaise > 0
+                          ? t('customers.spent', {
+                              amount: formatINR(totalSpentPaise, { locale: i18n.language }),
+                            })
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  </div>
+
+                  <div className="text-right shrink-0 space-y-0.5">
+                    <span
+                      className={`inline-block rounded-sm px-2 py-0.5 text-caption font-medium tabular-nums ${
+                        isOverdraft ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-accent'
+                      }`}
+                    >
+                      {t('customers.coinsCount', { count: coinBalance })}
+                    </span>
+                    {creditDuePaise > 0 && (
+                      <p className="text-caption text-warning tabular-nums">
+                        {t('customers.dueShort', {
+                          amount: formatINR(creditDuePaise, { locale: i18n.language }),
+                        })}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            ),
+          )}
         </ul>
       )}
     </section>

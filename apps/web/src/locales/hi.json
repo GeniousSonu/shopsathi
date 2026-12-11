@@ -236,7 +236,8 @@
       "invalidAmount": "सही राशि (₹) दर्ज करें",
       "imageFailed": "फ़ोटो प्रोसेस नहीं हो सकी",
       "saveFailed": "सामान सेव नहीं हो सका",
-      "notFound": "वस्तु नहीं मिली"
+      "notFound": "वस्तु नहीं मिली",
+      "barcodeTakenOnRestore": "रिस्टोर नहीं हो सकता: यह बारकोड अभी किसी और सामान में है। पहले उस सामान का बारकोड बदलें।"
     },
     "changePhoto": "फ़ोटो बदलें",
     "removePhoto": "फ़ोटो हटाएँ",
@@ -254,7 +255,22 @@
     "flash": "फ्लैश",
     "cameraPermissionDenied": "लेबल स्कैन करने के लिए कैमरा चालू करें, या गैलरी से फोटो चुनें।",
     "cameraUnavailable": "कैमरा उपलब्ध नहीं है। गैलरी से फोटो चुनें।",
-    "scanToAdd": "बारकोड स्कैन करके जोड़ें"
+    "scanToAdd": "बारकोड स्कैन करके जोड़ें",
+    "deletedFilter": "डिलीट हुए",
+    "deletedEmpty": "कोई डिलीट सामान नहीं।",
+    "deletedNotice": "{{name}} डिलीट हो गया। पुराने बिल में रहेगा, बारकोड फिर से इस्तेमाल हो सकता है।",
+    "undo": "पूर्ववत करें",
+    "emptyFirstTitle": "बिल शुरू करने के लिए पहला सामान जोड़ें",
+    "emptyFirstHint": "जल्दी जोड़ने के लिए बारकोड स्कैन करें या खुद भरें।",
+    "savedTitle": "{{name}} सेव हुआ",
+    "addAnother": "एक और सामान जोड़ें",
+    "viewItem": "सामान देखें",
+    "savedNotice": "सामान सेव हो गया",
+    "sizeSaved": "{{size}} सेव हुआ। अगला साइज़ जोड़ें।",
+    "addSizeTitle": "{{name}} में साइज़ जोड़ें",
+    "alreadySavedTitle": "पहले से सेव है:",
+    "editThisItem": "यह सामान बदलें",
+    "useOtherBarcode": "दूसरा बारकोड इस्तेमाल करें"
   },
   "scanner": {
     "title": "बारकोड स्कैन करें",
@@ -380,7 +396,9 @@
     "addUpiId": "भुगतान QR दिखाने के लिए अपना UPI ID जोड़ें",
     "noItemsTitle": "अभी कोई आइटम नहीं",
     "noItemsHint": "आप जो बेचते हैं उसे जोड़ें, फिर बिल बनाने के लिए यहाँ स्कैन या खोजें।",
-    "noItemsStaffHint": "बिलिंग से पहले दुकान मालिक से आइटम जोड़ने को कहें।"
+    "noItemsStaffHint": "बिलिंग से पहले दुकान मालिक से आइटम जोड़ने को कहें।",
+    "newCustomerTitle": "नया ग्राहक {{phone}}",
+    "saveAndAddCustomer": "सेव करें और बिल में जोड़ें"
   },
   "receipt": {
     "print": "प्रिंट करें",
@@ -418,7 +436,20 @@
     "errors": {
       "invalidPhone": "सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें",
       "reasonRequired": "कॉइन संख्या और कारण दर्ज करें"
-    }
+    },
+    "alreadySaved": "यह नंबर पहले से {{name}} के नाम से सेव है।",
+    "openCustomer": "खोलें",
+    "lastVisit": "आखिरी विज़िट {{date}}",
+    "noVisitsYet": "अभी कोई खरीदारी नहीं",
+    "spent": "{{amount}} खर्च किया",
+    "purchasesTitle": "खरीदारियाँ",
+    "totalSpent": "कुल खर्च",
+    "visits": "विज़िट",
+    "avgBill": "औसत बिल",
+    "lastVisitLabel": "आखिरी विज़िट",
+    "since": "{{date}} से ग्राहक",
+    "favourites": "ज़्यादा खरीदता है: {{items}}",
+    "noPurchases": "अभी कोई खरीदारी नहीं।"
   },
   "returns": {
     "title": "रिटर्न और वॉइड",
@@ -484,7 +515,17 @@
     "staff": "स्टाफ़ और अनुमतियाँ",
     "businesses": "दुकानें",
     "settings": "सेटिंग्स",
-    "labels": "लेबल"
+    "labels": "लेबल",
+    "desc": {
+      "bills": "सभी बिल: खोज, डिटेल, रिटर्न",
+      "returns": "सामान वापस करें या बिल रद्द करें",
+      "labels": "बारकोड स्टिकर शीट प्रिंट करें",
+      "stock": "शुरुआती स्टॉक और इन्वेंटरी अपडेट करें",
+      "reports": "रोज़ की सेल और कैश क्लोज़",
+      "staff": "कैशियर, मैनेजर और PIN मैनेज करें",
+      "businesses": "दुकान बदलें या नई जोड़ें",
+      "settings": "दुकान की जानकारी, प्लान, प्रिंटर, UPI और WhatsApp"
+    }
   },
   "staff": {
     "title": "स्टाफ़ और अनुमतियाँ",
@@ -785,7 +826,13 @@
     "modelNo": "मॉडल / आर्टिकल नं.",
     "description": "विवरण / नोट्स",
     "discardChanges": "बिना सहेजे बदलाव छोड़ें?",
-    "saved": "बदलाव सहेजे गए।"
+    "saved": "बदलाव सहेजे गए।",
+    "deleteItem": "सामान डिलीट करें",
+    "restoreItem": "सामान वापस लाएं",
+    "deleted": "डिलीट हुआ",
+    "deletedBanner": "यह सामान डिलीट हो गया है। पुराने बिल और रिपोर्ट में दिखता रहेगा।",
+    "confirmDeleteItem": "{{name}} डिलीट करें? सामान की लिस्ट और बिलिंग से हट जाएगा। पुराने बिल और रिपोर्ट में रहेगा, बारकोड नए सामान के लिए इस्तेमाल हो सकता है।",
+    "alreadySavedNotice": "यह बारकोड पहले से इसी सामान में सेव है। नीचे डिटेल भरी हुई है।"
   },
   "pwa": {
     "install": {
@@ -1016,5 +1063,59 @@
     "messageShop": "WhatsApp दुकान",
     "waShopText": "नमस्ते, मुझे बिल {{billNo}} के बारे में एक सवाल है।",
     "poweredBy": "छोटी दुकानों के बिलिंग ऐप {{brand}} से बना बिल"
+  },
+  "bills": {
+    "title": "बिल",
+    "searchPlaceholder": "बिल नंबर, ग्राहक नाम या मोबाइल",
+    "period": "अवधि",
+    "payment": "भुगतान",
+    "periods": {
+      "today": "आज",
+      "yesterday": "कल",
+      "7d": "7 दिन",
+      "30d": "30 दिन",
+      "all": "सभी"
+    },
+    "allPayments": "सभी भुगतान",
+    "summary_one": "{{count}} बिल · {{total}}",
+    "summary_other": "{{count}} बिल · {{total}}",
+    "returnsTotal": "रिटर्न {{amount}}",
+    "searchAllDates": "सभी तारीखों के नतीजे दिख रहे हैं।",
+    "empty": "इस अवधि में कोई बिल नहीं।",
+    "noMatch": "\"{{query}}\" से मिलता कोई बिल नहीं।",
+    "ownOnly": "आपके बनाए बिल दिख रहे हैं।",
+    "items_one": "{{count}} सामान",
+    "items_other": "{{count}} सामान",
+    "returned": "{{amount}} वापस हुआ",
+    "showMore": "और दिखाएं",
+    "seeAll": "सब देखें",
+    "detailTitle": "बिल {{billNo}}",
+    "billedBy": "{{name}} ने बनाया",
+    "approvedBy": "छूट {{name}} ने मंज़ूर की",
+    "someone": "कोई स्टाफ",
+    "customer": "ग्राहक",
+    "itemsTitle": "सामान",
+    "returnedQty_one": "{{count}} वापस",
+    "returnedQty_other": "{{count}} वापस",
+    "onCredit": "उधार पर",
+    "profit": "मुनाफ़ा",
+    "historyTitle": "इतिहास",
+    "eventCreated": "{{name}} ने बिल बनाया",
+    "eventExchangeOf": "एक्सचेंज के तौर पर बनाया",
+    "eventReturn": "रिटर्न: {{items}}",
+    "eventRefund": "{{method}} से {{amount}} वापस किया",
+    "eventVoid": "बिल रद्द हुआ",
+    "openBill": "बिल {{billNo}} खोलें",
+    "newBillFromExchange": "नया बिल {{billNo}}",
+    "reason": "कारण: {{reason}}",
+    "by": "{{name}} द्वारा",
+    "returnOrExchange": "रिटर्न या एक्सचेंज",
+    "notFound": "यह बिल इस डिवाइस पर नहीं है।",
+    "refundMethods": {
+      "cash": "नकद",
+      "upi": "UPI",
+      "coins": "कॉइन",
+      "credit": "क्रेडिट"
+    }
   }
 }

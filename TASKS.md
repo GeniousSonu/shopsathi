@@ -286,3 +286,21 @@ Current milestone: **M0–M15 feature work complete; verified 2026-12-10 with kn
 - [x] Tests: `suggestCashTendered` unit test, RLS receipt v2 block, E2E `journey.spec.ts` (phone + desktop)
 - [ ] Apply migration `20261211000002` to live Supabase (`docs/MANUAL_STEPS.md` §11)
 - [ ] Native review of AI-drafted hi/bn/or M18 strings
+
+## M19: Bill history, customer purchases, item add/delete (2026-12-11)
+
+- [x] Bills screen (`/bills`, in the sidebar and More): every bill grouped by day with day totals; Today / Yesterday / 7 days / 30 days / All time; Cash / UPI / Credit filter; search by bill no., customer name or any digits of the phone across all dates; cashiers see only their own bills
+- [x] Bill detail (`/bills/:id`): items with size/colour/barcode, qty × price, struck MRP, discounts and returned qty; subtotal, discount, coins, round-off, total, udhaar, profit (owners); billed by / approved by; history timeline (made, returns with items/refund/reason, exchange links, void with reason); send/print/QR; "Return or exchange" shortcut
+- [x] Customers: search by name or any digits of the phone ("98765 43210", "3210"); list shows last visit and total spent, most recent first; adding a number that already exists points to that customer instead of silently renaming them
+- [x] Customer profile: Purchases (total spent, visits, average bill, last visit, customer since, items bought most) and every bill ever, each opening its full detail
+- [x] Bill screen: typing a new 10-digit number offers "New customer" with name and WhatsApp consent, saved and attached to the bill
+- [x] Add item: one tap saves once; a new item's form is replaced by a "saved" card (add photo, add another, view item) so Save can't be pressed twice; "Item saved" / "Size saved" confirmations; "Add size" on a product now starts from that product's details
+- [x] Already-saved barcode on Add item: "Already saved" card with "Edit this item" (opens that size's editor, filled in); a scan into an empty form opens it directly
+- [x] Delete item: always available and synced (soft delete), so past bills, returns and reports keep it; its barcode is free for a new item; "Deleted" filter and Restore (refused if the barcode was re-used); "deleted · Undo" notice
+- [x] Fix: a re-used barcode could resolve to the deleted item in billing and the stock CSV import ("Item not found")
+- [x] Fix: adding a photo from the after-save prompt failed with "This barcode already exists"
+- [x] Fix: hard-coded English on the Items and More pages; variant editor labels not linked to their inputs
+- [x] Migration `20261211000003_variants_barcode_unique_active.sql`: a barcode is unique only among active items (RLS test added)
+- [x] Tests: `billRepo` history and `catalogRepo` delete/restore unit tests, RLS barcode-reuse block, E2E `history.spec.ts`
+- [ ] Apply migration `20261211000003` to live Supabase **before** this app version is deployed (`docs/MANUAL_STEPS.md` §12)
+- [ ] Native review of AI-drafted hi/bn/or M19 strings (flags in `docs/decisions.md`)

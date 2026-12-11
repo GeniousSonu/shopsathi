@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
 
   try {
     const ip = getClientIp(req);
-    const rl = checkRateLimit(`owner-signup:${ip}`, 10, 10 * 60_000);
+    const rl = checkRateLimit(`owner-signup:${ip}`, 50, 15 * 60_000);
     if (!rl.allowed) {
       return rateLimitResponse(rl.retryAfterSeconds);
     }

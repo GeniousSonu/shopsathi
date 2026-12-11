@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ClipboardList, Plus, ScanBarcode, ScanText, Search } from 'lucide-react';
+import { Check, ClipboardList, Plus, RotateCcw, ScanBarcode, ScanText, Search } from 'lucide-react';
 import { formatINR, hasPermission } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
@@ -24,6 +24,27 @@ export function ItemsPage() {
   const [noPhotoOnly, setNoPhotoOnly] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [unknownBarcode, setUnknownBarcode] = useState<string | null>(null);
+  const [deletedOnly, setDeletedOnly] = useState(false);
+  const [deletedItems, setDeletedItems] = useState<
+    Awaited<ReturnType<typeof catalogRepo.listDeletedProducts>>
+  >([]);
+  // Set by the product page after "Delete item": confirm it here and offer Undo.
+  const location = useLocation();
+  const [deletedNotice, setDeletedNotice] = useState<{
+    deletedId?: string;
+    deletedName?: string;
+    error?: string;
+  } | null>(() => (location.state as { deletedId?: string; deletedName?: string } | null) ?? null);
+  const [listVersion, setListVersion] = useState(0);
+  // Set by the add-item form after a save that comes straight back here.
+  const [savedNotice, setSavedNotice] = useState(
+    () => (location.state as { saved?: boolean } | null)?.saved === true,
+  );
+  useEffect(() => {
+    if (!savedNotice) return;
+    const timer = window.setTimeout(() => setSavedNotice(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [savedNotice]);
 
   const membership = session
     ? {
@@ -74,7 +95,26 @@ export function ItemsPage() {
     return () => {
       cancelled = true;
     };
-  }, [session, canViewCost, search, selectedCat]);
+  }, [session, canViewCost, search, selectedCat, listVersion]);
+
+  useEffect(() => {
+    if (!session || !deletedOnly) return;
+    void catalogRepo.listDeletedProducts(session.activeBusinessId).then(setDeletedItems);
+  }, [session, deletedOnly, listVersion]);
+
+  const undoDelete = async () => {
+    if (!deletedNotice?.deletedId) return;
+    try {
+      await catalogRepo.restoreProduct(deletedNotice.deletedId);
+      setDeletedNotice(null);
+      setListVersion((v) => v + 1);
+    } catch (err) {
+      setDeletedNotice({
+        ...deletedNotice,
+        error: t(err instanceof Error ? err.message : 'items.errors.saveFailed'),
+      });
+    }
+  };
 
   const visibleItems = useMemo(() => {
     let list = items;
@@ -204,9 +244,10 @@ export function ItemsPage() {
             setSelectedCat('');
             setLowStockOnly(false);
             setNoPhotoOnly(false);
+            setDeletedOnly(false);
           }}
           className={`shrink-0 rounded-full border px-3.5 min-h-touch text-label font-medium transition-colors ${
-            selectedCat === '' && !lowStockOnly && !noPhotoOnly
+            selectedCat === '' && !lowStockOnly && !noPhotoOnly && !deletedOnly
               ? 'border-accent-border bg-accent-soft text-accent font-semibold'
               : 'border-border bg-surface text-ink-2 hover:text-ink'
           }`}
@@ -223,7 +264,7 @@ export function ItemsPage() {
               : 'border-border bg-surface text-ink-2 hover:text-ink'
           }`}
         >
-          Low stock
+          {t('stock.lowStockOnly')}
         </button>
 
         <button
@@ -236,6 +277,19 @@ export function ItemsPage() {
           }`}
         >
           {t('items.noPhoto')}
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={deletedOnly}
+          onClick={() => setDeletedOnly((v) => !v)}
+          className={`shrink-0 rounded-full border px-3.5 min-h-touch text-label font-medium transition-colors ${
+            deletedOnly
+              ? 'border-border-strong bg-surface-2 text-ink font-semibold'
+              : 'border-border bg-surface text-ink-2 hover:text-ink'
+          }`}
+        >
+          {t('items.deletedFilter')}
         </button>
 
         {categories.map((cat) => (
@@ -254,17 +308,86 @@ export function ItemsPage() {
         ))}
       </div>
 
-      {visibleItems.length === 0 ? (
+      {savedNotice && (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-md bg-success-soft px-3 py-2.5 text-label font-medium text-success"
+        >
+          <Check className="h-4 w-4 shrink-0 animate-pop" strokeWidth={2.5} aria-hidden="true" />
+          {t('items.savedNotice')}
+        </p>
+      )}
+
+      {deletedNotice?.deletedName && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2.5"
+        >
+          <p className="text-label text-ink">
+            {deletedNotice.error ?? t('items.deletedNotice', { name: deletedNotice.deletedName })}
+          </p>
+          <div className="flex items-center gap-1">
+            {canEdit && !deletedNotice.error && (
+              <button
+                type="button"
+                onClick={() => void undoDelete()}
+                className="inline-flex items-center gap-1.5 rounded-md px-3 min-h-touch text-label font-semibold text-accent"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                {t('items.undo')}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setDeletedNotice(null)}
+              className="rounded-md px-3 min-h-touch text-label text-ink-2"
+            >
+              {t('common.close')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {deletedOnly ? (
+        deletedItems.length === 0 ? (
+          <p className="rounded-lg border border-border bg-surface p-6 text-center text-body text-ink-2">
+            {t('items.deletedEmpty')}
+          </p>
+        ) : (
+          <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+            {deletedItems.map(({ product, barcodes }) => (
+              <li key={product.id}>
+                <Link
+                  to={`/items/${product.id}`}
+                  className="flex items-center justify-between gap-3 p-3.5 min-h-[60px] hover:bg-surface-2"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-body font-medium text-ink-2 line-through">
+                      {product.name}
+                    </p>
+                    {barcodes.length > 0 && (
+                      <p className="truncate font-code text-caption text-ink-3">
+                        {barcodes.join(' · ')}
+                      </p>
+                    )}
+                  </div>
+                  <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-caption font-medium text-ink-2">
+                    {t('productDetail.deleted')}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )
+      ) : visibleItems.length === 0 ? (
         <div className="rounded-lg border border-border bg-surface p-6 md:p-8 text-center space-y-4">
           <div className="space-y-1">
             <p className="text-heading text-ink">
               {search || selectedCat || lowStockOnly
                 ? t('items.empty')
-                : 'Add your first product to start billing'}
+                : t('items.emptyFirstTitle')}
             </p>
-            <p className="text-label text-ink-2">
-              Scan a product barcode for quick entry or add item details manually.
-            </p>
+            <p className="text-label text-ink-2">{t('items.emptyFirstHint')}</p>
           </div>
           {canEdit && (
             <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
@@ -318,7 +441,15 @@ export function ItemsPage() {
                         .filter(Boolean)
                         .join(' · ')}
                       {variant.barcode && (
-                        <span className="font-code text-ink-3"> · {variant.barcode}</span>
+                        <span className="font-code text-ink-3">
+                          {product.brand ||
+                          variant.attributes.size ||
+                          variant.attributes.color ||
+                          categoryName
+                            ? ' · '
+                            : ''}
+                          {variant.barcode}
+                        </span>
                       )}
                     </p>
                   </div>

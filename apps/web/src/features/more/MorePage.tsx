@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Tag,
   UserCog,
+  History,
 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
 import { useAuth } from '../auth/AuthContext';
@@ -37,30 +38,37 @@ export function MorePage() {
 
   const operations = [
     {
+      to: '/bills',
+      label: t('bills.title'),
+      desc: t('more.desc.bills'),
+      icon: History,
+      show: true,
+    },
+    {
       to: '/returns',
       label: t('returns.title'),
-      desc: 'Refund items or void completed bills',
+      desc: t('more.desc.returns'),
       icon: RotateCcw,
       show: !isCashier,
     },
     {
       to: '/labels',
       label: t('labels.title'),
-      desc: 'Print product barcode sticker sheets',
+      desc: t('more.desc.labels'),
       icon: Tag,
       show: !isCashier,
     },
     {
       to: '/stock',
       label: t('stock.title'),
-      desc: 'Adjust opening stock & inventory counts',
+      desc: t('more.desc.stock'),
       icon: ClipboardList,
       show: !isCashier,
     },
     {
       to: '/reports',
       label: t('more.reports'),
-      desc: 'Daily sales summary & cash close',
+      desc: t('more.desc.reports'),
       icon: BarChart3,
       show: !isCashier,
     },
@@ -70,14 +78,14 @@ export function MorePage() {
     {
       to: '/staff',
       label: t('more.staff'),
-      desc: 'Manage cashiers, managers, and PINs',
+      desc: t('more.desc.staff'),
       icon: UserCog,
       show: isOwner,
     },
     {
       to: '/businesses',
       label: t('more.businesses'),
-      desc: 'Switch or add shop locations',
+      desc: t('more.desc.businesses'),
       icon: Building2,
       show: isOwner,
     },
@@ -101,7 +109,7 @@ export function MorePage() {
     {
       to: '/settings',
       label: t('more.settings'),
-      desc: 'Shop details, plan status, printer, UPI & WhatsApp',
+      desc: t('more.desc.settings'),
       icon: Settings,
       show: isOwner,
     },

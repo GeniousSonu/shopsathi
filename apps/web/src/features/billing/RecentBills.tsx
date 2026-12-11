@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronRight } from 'lucide-react';
 import { formatINR } from '@tillivo/shared';
@@ -31,9 +32,17 @@ export function RecentBills({
       aria-labelledby="recent-bills-title"
       className="rounded-md border border-border bg-surface"
     >
-      <h2 id="recent-bills-title" className="px-3 pt-3 pb-1 text-label text-ink-2">
-        {t('recentBills.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2 px-3 pt-2">
+        <h2 id="recent-bills-title" className="text-label text-ink-2">
+          {t('recentBills.title')}
+        </h2>
+        <Link
+          to="/bills"
+          className="inline-flex items-center rounded-md px-2 min-h-touch text-label font-medium text-accent"
+        >
+          {t('bills.seeAll')}
+        </Link>
+      </div>
       <ul className="divide-y divide-border">
         {rows.map(({ bill, customerName }) => {
           const created = new Date(bill.createdAt);

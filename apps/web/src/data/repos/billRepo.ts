@@ -12,8 +12,11 @@ import {
   type LocalBillItem,
   type LocalCoinLedger,
   type LocalCreditLedger,
+  type LocalCustomer,
   type LocalHeldBill,
   type LocalPayment,
+  type LocalReturn,
+  type LocalReturnItem,
   type LocalStockMovement,
 } from '../../lib/db';
 import { hashSaltedSecret, randomHex } from '../../lib/crypto';
@@ -37,6 +40,60 @@ export interface CompletedBillBundle {
   items: LocalBillItem[];
   payments: LocalPayment[];
   earnedCoins: number;
+}
+
+export type BillPeriod = 'today' | 'yesterday' | '7d' | '30d' | 'all';
+export type PaymentMethod = LocalPayment['method'];
+
+/** [from, to) ISO bounds of a period, counted in the device's local days. */
+export function periodRange(period: BillPeriod, now = new Date()): { from: string; to: string } {
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysAgo = (n: number) => new Date(startOfToday.getTime() - n * 86_400_000).toISOString();
+  const tomorrow = new Date(startOfToday.getTime() + 86_400_000).toISOString();
+  switch (period) {
+    case 'today':
+      return { from: startOfToday.toISOString(), to: tomorrow };
+    case 'yesterday':
+      return { from: daysAgo(1), to: startOfToday.toISOString() };
+    case '7d':
+      return { from: daysAgo(6), to: tomorrow };
+    case '30d':
+      return { from: daysAgo(29), to: tomorrow };
+    case 'all':
+      return { from: '', to: '\uffff' };
+  }
+}
+
+export interface BillHistoryRow {
+  bill: LocalBill;
+  customerName: string | null;
+  customerPhone: string | null;
+  itemCount: number;
+  methods: PaymentMethod[];
+  returnedPaise: number;
+}
+
+export interface BillHistoryEvent {
+  kind: 'created' | 'return' | 'exchange' | 'void';
+  at: string;
+  by: string | null;
+  amountPaise?: number;
+  refundMethod?: LocalReturn['refundMethod'];
+  reason?: string;
+  items?: Array<{ name: string; qty: number }>;
+  linkedBillId?: string | null;
+  linkedBillNo?: string | null;
+}
+
+export interface BillHistoryDetail {
+  bundle: CompletedBillBundle;
+  customer: LocalCustomer | null;
+  createdByName: string | null;
+  approvedByName: string | null;
+  coinsRedeemedPaise: number;
+  creditPaise: number;
+  returnedQtyByItem: Record<string, number>;
+  events: BillHistoryEvent[];
 }
 
 export const billRepo = {
@@ -338,6 +395,193 @@ export const billRepo = {
       .filter((c) => c.type === 'earn')
       .reduce((sum, c) => sum + c.coins, 0);
     return { bill, items, payments, earnedCoins };
+  },
+
+  /**
+   * Bills of one shop for the Bills screen. A search (bill number, customer name or phone
+   * digits) looks across all dates, because people come back for old bills.
+   * ponytail: loads the whole period in memory; add a [businessId+createdAt] index and
+   * cursor paging if a shop passes ~50k bills.
+   */
+  async listBillHistory(input: {
+    orgId: string;
+    businessId: string;
+    period: BillPeriod;
+    query?: string;
+    method?: PaymentMethod | 'all';
+    /** Cashiers only see the bills they made. */
+    createdBy?: string | null;
+  }): Promise<BillHistoryRow[]> {
+    const q = (input.query ?? '').trim().toLowerCase();
+    const digits = q.replace(/\D/g, '');
+    let bills: LocalBill[];
+    if (q) {
+      const matchedCustomers = await db.customers
+        .where('orgId')
+        .equals(input.orgId)
+        .filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            (digits.length >= 3 && c.phone.replace(/\D/g, '').includes(digits)),
+        )
+        .primaryKeys();
+      const customerIds = new Set(matchedCustomers);
+      bills = await db.bills
+        .where('businessId')
+        .equals(input.businessId)
+        .filter(
+          (b) =>
+            b.billNo.toLowerCase().includes(q) ||
+            (b.customerId !== null && customerIds.has(b.customerId)),
+        )
+        .toArray();
+    } else {
+      const { from, to } = periodRange(input.period);
+      bills = await db.bills
+        .where('createdAt')
+        .between(from, to, true, false)
+        .filter((b) => b.businessId === input.businessId)
+        .toArray();
+    }
+    if (input.createdBy) bills = bills.filter((b) => b.createdBy === input.createdBy);
+    bills.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    const ids = bills.map((b) => b.id);
+    const customerIds = [
+      ...new Set(bills.map((b) => b.customerId).filter((id): id is string => !!id)),
+    ];
+    const [payments, items, returns, customers] = await Promise.all([
+      ids.length ? db.payments.where('billId').anyOf(ids).toArray() : [],
+      ids.length ? db.billItems.where('billId').anyOf(ids).toArray() : [],
+      ids.length ? db.returns.where('originalBillId').anyOf(ids).toArray() : [],
+      customerIds.length ? db.customers.bulkGet(customerIds) : [],
+    ]);
+    const methodsByBill = new Map<string, Set<PaymentMethod>>();
+    for (const p of payments) {
+      if (p.amountPaise <= 0) continue;
+      const set = methodsByBill.get(p.billId) ?? new Set<PaymentMethod>();
+      set.add(p.method);
+      methodsByBill.set(p.billId, set);
+    }
+    const qtyByBill = new Map<string, number>();
+    for (const i of items) qtyByBill.set(i.billId, (qtyByBill.get(i.billId) ?? 0) + i.qty);
+    const returnedByBill = new Map<string, number>();
+    for (const r of returns) {
+      returnedByBill.set(
+        r.originalBillId,
+        (returnedByBill.get(r.originalBillId) ?? 0) + r.refundPaise,
+      );
+    }
+    const customerById = new Map(
+      (customers as Array<LocalCustomer | undefined>)
+        .filter((c): c is LocalCustomer => !!c)
+        .map((c) => [c.id, c]),
+    );
+
+    const rows: BillHistoryRow[] = [];
+    for (const bill of bills) {
+      const methods = [...(methodsByBill.get(bill.id) ?? [])];
+      if (input.method && input.method !== 'all' && !methods.includes(input.method)) continue;
+      const customer = bill.customerId ? customerById.get(bill.customerId) : undefined;
+      rows.push({
+        bill,
+        customerName: customer ? customer.name.trim() || null : null,
+        customerPhone: customer?.phone ?? null,
+        itemCount: qtyByBill.get(bill.id) ?? 0,
+        methods,
+        returnedPaise: returnedByBill.get(bill.id) ?? 0,
+      });
+    }
+    return rows;
+  },
+
+  /** Everything that happened to one bill: who made it, returns, exchanges, void. */
+  async getBillHistory(billId: string): Promise<BillHistoryDetail | null> {
+    const bundle = await this.getBillBundle(billId);
+    if (!bundle) return null;
+    const { bill } = bundle;
+    const [customer, returns, creditRows, auditRows, accounts, exchangeOf] = await Promise.all([
+      bill.customerId ? db.customers.get(bill.customerId) : Promise.resolve(undefined),
+      db.returns.where('originalBillId').equals(bill.id).toArray(),
+      db.creditLedger.where('billId').equals(bill.id).toArray(),
+      db.auditLog
+        .where('businessId')
+        .equals(bill.businessId)
+        .filter((a) => a.entityId === bill.id && a.action === 'bill_voided')
+        .toArray(),
+      metaDb.authAccounts.toArray(),
+      bill.exchangeOf ? db.bills.get(bill.exchangeOf) : Promise.resolve(undefined),
+    ]);
+    const returnItems: LocalReturnItem[] = returns.length
+      ? await db.returnItems
+          .where('returnId')
+          .anyOf(returns.map((r) => r.id))
+          .toArray()
+      : [];
+    const exchangeBills = await db.bills.bulkGet(
+      returns.map((r) => r.exchangeBillId).filter((id): id is string => !!id),
+    );
+    const exchangeNo = new Map(
+      exchangeBills.filter((b): b is LocalBill => !!b).map((b) => [b.id, b.billNo]),
+    );
+    const nameOf = (userId: string | null): string | null =>
+      userId ? (accounts.find((a) => a.id === userId)?.displayName ?? null) : null;
+    const itemName = new Map(bundle.items.map((i) => [i.id, i.nameSnapshot]));
+
+    const returnedQtyByItem: Record<string, number> = {};
+    for (const ri of returnItems) {
+      returnedQtyByItem[ri.billItemId] = (returnedQtyByItem[ri.billItemId] ?? 0) + ri.qty;
+    }
+
+    const events: BillHistoryEvent[] = [
+      { kind: 'created', at: bill.createdAt, by: nameOf(bill.createdBy) },
+    ];
+    if (exchangeOf) {
+      events.push({
+        kind: 'exchange',
+        at: bill.createdAt,
+        by: null,
+        linkedBillId: exchangeOf.id,
+        linkedBillNo: exchangeOf.billNo,
+      });
+    }
+    for (const r of returns) {
+      events.push({
+        kind: 'return',
+        at: r.createdAt,
+        by: nameOf(r.createdBy),
+        amountPaise: r.refundPaise,
+        refundMethod: r.refundMethod,
+        reason: r.reason || undefined,
+        items: returnItems
+          .filter((ri) => ri.returnId === r.id)
+          .map((ri) => ({ name: itemName.get(ri.billItemId) ?? '', qty: ri.qty })),
+        linkedBillId: r.exchangeBillId ?? null,
+        linkedBillNo: r.exchangeBillId ? (exchangeNo.get(r.exchangeBillId) ?? null) : null,
+      });
+    }
+    for (const a of auditRows) {
+      events.push({
+        kind: 'void',
+        at: a.createdAt,
+        by: nameOf(a.actor),
+        reason: typeof a.meta?.reason === 'string' ? a.meta.reason : undefined,
+      });
+    }
+    events.sort((x, y) => x.at.localeCompare(y.at));
+
+    return {
+      bundle,
+      customer: customer ?? null,
+      createdByName: nameOf(bill.createdBy),
+      approvedByName: nameOf(bill.approvedBy),
+      coinsRedeemedPaise: bill.coinDiscountPaise,
+      creditPaise: creditRows
+        .filter((c) => c.type === 'charge')
+        .reduce((sum, c) => sum + c.amountPaise, 0),
+      returnedQtyByItem,
+      events,
+    };
   },
 
   /** Newest bills of one business with the customer's display name (walks the createdAt index). */
