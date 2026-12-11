@@ -57,7 +57,9 @@ function AppRoutes() {
   }
 
   return (
-    <Routes>
+    // Keyed by shop: switching shops starts every screen fresh (an open cart must never
+    // carry over to another shop), while other session refreshes keep the page mounted.
+    <Routes key={session?.activeBusinessId ?? 'signed-out'}>
       <Route path="/b/:token" element={<PublicBillPage />} />
       <Route path="/platform" element={<PlatformAdminPage />} />
       <Route element={<AppShell />}>

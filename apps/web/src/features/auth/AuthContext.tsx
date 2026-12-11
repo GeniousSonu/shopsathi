@@ -54,8 +54,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [locked, setLocked] = useState(false);
   const [profile, setProfile] = useState<AccountProfile | null>(null);
 
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+
   const refreshSession = async () => {
-    setLoading(true);
+    // Only a cold start or a sign-in needs the full-screen loader. Refreshing while signed in
+    // (settings saved, shop switched) must not unmount the screen the shopkeeper is on.
+    if (!sessionRef.current) setLoading(true);
     try {
       const current = await authRepo.getCurrentSession();
       setSession(current);

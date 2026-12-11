@@ -257,3 +257,32 @@ Current milestone: **M0–M15 feature work complete; verified 2026-12-10 with kn
 - [x] "Remove this shop from this phone" was destructive with no confirmation — now confirms, per `RULES.md` §8
 - [x] No horizontal overflow at 360px on `/bill`, `/items`, `/items/new`, `/customers`, `/settings`
 - [ ] Native-speaker review of the new `hi`/`bn`/`or` strings (AI drafts, per `RULES.md` §7)
+
+## M17: SaaS Accounts — profiles, email OTP, devices (2026-12-11)
+
+- [x] Migration `20261211000001_accounts_profiles_email_otp.sql`: profile email/phone/avatar, private-column grants, `get_my_profile` / `update_my_profile`, server-only `email_otps`
+- [x] Device sessions bound to Supabase auth sessions; remote sign-out deletes the auth session; re-login after sign-out works; token hook checks the current session's device
+- [x] Edge Function `account` + `_shared/email.ts` (Brevo/Resend): verify email, reset password, email login, change password, new sign-in alerts (en/hi/bn/or)
+- [x] Sign-up asks name + email → verify-email step (skippable) → onboarding; owners log in with username or email; `/forgot-password`
+- [x] Account page (`/account`, `/account/security`, `/account/devices`): profile + photo, email change/verify, password change with "sign out others", quick login + app lock (moved from Settings), this device / other devices / team devices
+- [x] Shell: sidebar + mobile avatar → Account; owner "verify your email" banner; More page profile card
+- [x] Fix: cached owner login now checks the server when online (changed/reset passwords take effect)
+- [x] Fix: duplicate `businesses` block in all 4 locale files (Businesses page strings were missing)
+- [x] Fix: WhatsApp recovery stripped `.` from usernames
+- [x] Tests: shared `account.test.ts`, RLS (`rls.mjs` M17 block), E2E `account.spec.ts`; existing sign-up specs updated
+- [ ] Apply migration + deploy `account` and `owner-recovery-otp` to live Supabase; set email secrets (`docs/MANUAL_STEPS.md` §10)
+- [ ] Native review of AI-drafted hi/bn/or account strings and email templates
+
+## M18: First-day journey and bill sharing (2026-12-11)
+
+- [x] Setup checklist on the Bill screen for new shops (owner only): first item, UPI ID (link lands on the focused field), first bill, send a bill, install the app. Progress bar, "Do later", hides itself after 10 bills or when complete
+- [x] Empty Bill screen: "No items yet" with Add item (staff get a hint instead); the idle screen lists the last 5 bills, tap one to reopen, print or send it again
+- [x] Payment: quick cash amounts (exact, then the next ₹10/50/100/500), "₹X short" blocks a short cash sale, change is shown large; UPI QR shows the amount and UPI ID; owners with no UPI ID get a shortcut to Settings; stale "Added to bill" notice removed
+- [x] Bill saved screen: change to give back, coins earned and balance, one-tap WhatsApp to the saved customer or to a typed number (no saved contact needed), Print, Share (share sheet, else copy link), QR code the customer scans to open the bill, "link works once synced" note; Enter or the next scan starts a new bill
+- [x] Customer receipt `/b/:token`: date and time, size/colour, qty × price with struck MRP, subtotal/discount/coins/round-off, paid by, "You saved ₹X", coins earned and balance, Save PDF (print CSS), Share, Call/WhatsApp the shop, language switcher, cancelled-bill banner, keeps retrying while a new bill syncs, "Bill made with Tillivo" link
+- [x] Migration `20261211000002_public_bill_receipt_v2.sql`: `get_public_bill` also returns `payments` and `coins_earned`, still no customer identity; RLS test added
+- [x] Landing page fully translated (part of it was hard-coded English) and shows the feature list on phones
+- [x] Fix: saving Settings (or any signed-in refresh) flashed the full-screen loader, remounted the page and hid "Saved"; refreshes are now silent and switching shops still starts every screen fresh
+- [x] Tests: `suggestCashTendered` unit test, RLS receipt v2 block, E2E `journey.spec.ts` (phone + desktop)
+- [ ] Apply migration `20261211000002` to live Supabase (`docs/MANUAL_STEPS.md` §11)
+- [ ] Native review of AI-drafted hi/bn/or M18 strings

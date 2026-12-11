@@ -167,3 +167,24 @@
 - **New `hi`/`bn`/`or` Strings Are AI Drafts — `needs native review`:** the `pwa.*` keys and
   the strings added while removing hardcoded English from Settings, Data status, Items, the
   landing page and the error boundary are AI-drafted, per `RULES.md` §7.
+
+## 2026-12-11 — M17 SaaS Accounts
+
+- **Scope change (owner instruction):** transactional email for owners is now in scope (verification code, password reset code, new sign-in alert). Still no marketing/receipt email, no SMS.
+- **Own OTP over Supabase Auth email:** keeps the username + synthetic-email auth model (staff PIN login, offline cache, existing accounts) untouched. Codes are HMAC-hashed in `email_otps`, mirroring `wa_otps`.
+- **Email provider:** HTTP API, no SDK. Brevo (free 300/day, works with one verified sender address — no domain needed) is the default; Resend supported when a domain is verified. Chosen by `EMAIL_PROVIDER`.
+- **Avatar storage:** 256px WebP data URL on `profiles.avatar_url` (≤120 KB check). Ceiling: fine for profile photos; move to the `product-images`-style bucket if avatars are ever shown in large lists.
+- **Real remote sign-out:** device revocation deletes the bound `auth.sessions` row (refresh token dies) instead of only flagging `device_sessions`.
+- **Translations:** account UI strings and email templates in hi/bn/or are AI drafts — `needs native review`.
+- **Native-review flags (M17 strings):** `auth.signupSubtitle` (no longer says "no email needed"); hi `account.security.strength2` ("ठीक-ठाक" vs "सामान्य"); hi `account.email.attemptsLeft_*` ("मौका" vs "प्रयास"); or `account.devices.signOutPersonTitle` (suffix ଙ୍କୁ after `{{name}}`); or `auth.forgot.sentGeneric` (long sentence).
+
+## 2026-12-11: M18 First-Day Journey and Bill Sharing
+
+- **The customer's receipt is a page, not a PDF file:** the WhatsApp message already carries the `/b/:token` link. The page's "Save PDF" uses the browser's print dialog with a print stylesheet, so no PDF library ships to every phone.
+- **Send to any number without saving a customer:** walk-in customers often want the bill on WhatsApp without joining loyalty. `wa.me/91XXXXXXXXXX` opens the chat even when the number is not in the shopkeeper's contacts. Nothing is stored.
+- **QR code for the bill link:** the customer scans it with their own camera, so no phone number changes hands. The link works once the bill syncs, and the screen says so while the outbox still holds it.
+- **Short cash is blocked:** a cash bill can no longer be confirmed when "cash received" is below the total. It used to save as fully paid, so Day close could not balance. An empty box means exact cash; when the customer pays less, go Back and give a discount.
+- **Setup checklist only for new shops:** owner-only, until the shop has 10 bills; "Do later" hides it for the session. The "sent a bill" step is remembered per business on the device, so a second device may show it until a bill is shared there.
+- **Signed-in refreshes are silent:** `refreshSession()` shows the full-screen loader only when nobody is signed in, so saving Settings no longer remounts the page. Routes are keyed by the active business, so switching shops still starts every screen fresh and an open cart never carries over.
+- **One install module:** `lib/pwaInstall.ts` (from 19cad86) is the only `beforeinstallprompt` handler; the landing page and the setup checklist use `usePwaInstall`.
+- **New hi/bn/or strings are AI drafts — `needs native review`** (`billDone.*`, `recentBills.*`, `setup.*`, `publicBill.*`, `home.features.*`, new `bill.*` keys).

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { logOut, openSection } from './nav';
 import { attachSupabaseMocks, signupOwner, type MockServerState } from './supabaseMock';
 
 test.describe('Part A0/A3: Persistent sessions (never ask to log in after 1 minute)', () => {
@@ -89,8 +90,7 @@ test.describe('Part A0/A3: Persistent sessions (never ask to log in after 1 minu
   test('staff session survives reload and offline reopen', async ({ page, context }) => {
     await signupOwner(page, context, { shopName: 'Staff Persist Shop', username: 'spowner' });
 
-    await page.getByRole('link', { name: 'More' }).click();
-    await page.getByRole('link', { name: 'Staff & Permissions' }).click();
+    await openSection(page, '/staff');
     const shopCode =
       (await page.locator('p.text-heading.tabular-nums').first().textContent())?.trim() ?? '';
     await page.getByRole('button', { name: 'Add staff' }).click();
@@ -100,8 +100,7 @@ test.describe('Part A0/A3: Persistent sessions (never ask to log in after 1 minu
     await page.getByRole('button', { name: 'Save staff' }).click();
     await expect(page.getByText('Sita', { exact: true })).toBeVisible();
 
-    await page.getByRole('link', { name: 'More' }).click();
-    await page.getByRole('button', { name: 'Log out' }).click();
+    await logOut(page);
     await page.getByRole('tab', { name: 'Staff PIN' }).click();
     await page.getByLabel('Shop code').fill(shopCode);
     await page.getByLabel('Username').fill('sitastaff');

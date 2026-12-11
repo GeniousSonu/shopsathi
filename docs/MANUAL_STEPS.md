@@ -95,3 +95,27 @@ Always deploy in this order to avoid client/server schema drift:
   2. `supabase/migrations/20261209000005_sync_push_v3_and_returns.sql`
 - **Redeploy Edge Function:** `owner-signup` (adds `idempotency_keys` support).
 - **Duplicate Audit:** Run `DATABASE_URL=<prod-db-url> pnpm audit:duplicates` (dry run first), then `pnpm audit:duplicates -- --fix` if empty duplicate businesses/categories are found.
+
+## 10. SaaS Accounts — profiles, email OTP, devices (M17, Live Supabase)
+
+1. **Apply migration:** `supabase/migrations/20261211000001_accounts_profiles_email_otp.sql` (`supabase db push`).
+2. **Deploy Edge Functions:** `supabase functions deploy account` and redeploy `owner-recovery-otp` (username fix).
+3. **Email provider (free):**
+   - Brevo (no domain needed): create a free account → Senders → add and verify the address mail should come from → SMTP & API → create an API key.
+   - Or Resend (needs a verified domain).
+4. **Set Edge Function secrets:**
+   ```bash
+   supabase secrets set EMAIL_PROVIDER=brevo EMAIL_API_KEY=<key> EMAIL_FROM=<verified sender> EMAIL_FROM_NAME=Tillivo
+   ```
+   `OTP_HMAC_SECRET` (already used by WhatsApp OTP) also hashes email codes; set it if missing.
+5. **Check:** sign up a test owner → verify email code arrives → sign out → "Forgot password?" → reset by code → sign in on a second browser → owner gets a "New sign-in" email → Account → Devices → sign the second browser out (it returns to the login screen within a minute).
+6. **Optional:** enable the Custom Access Token Hook (`public.custom_access_token_hook`) — it now checks the device bound to the current auth session.
+
+Until the secrets are set, sign-up still works: the verify step shows "Email isn't set up for this app yet" and can be skipped.
+
+## 11. Customer receipt v2 (M18, Live Supabase)
+
+1. **Apply migration:** `supabase/migrations/20261211000002_public_bill_receipt_v2.sql` (`supabase db push`). It only replaces the `get_public_bill` function; no table changes.
+2. **Check:** make a bill for a saved customer → "View customer bill page" on another phone → the receipt shows "Paid by", "You earned N coins" and, when the MRP is above the price, "You saved".
+
+Until it is applied the receipt page still works; it only hides the "Paid by" and coins-earned lines.

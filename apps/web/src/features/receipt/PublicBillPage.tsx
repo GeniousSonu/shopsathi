@@ -39,6 +39,18 @@ interface PublicBillData {
   customer_coin_balance: number;
 }
 
+// get_public_bill returns one jsonb object or null. Anything else (an array, a scalar, or an
+// object without a bill number) is not a bill: fall back to the local copy instead of
+// rendering an empty receipt.
+function isPublicBillPayload(value: unknown): value is PublicBillData {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    typeof (value as { bill_no?: unknown }).bill_no === 'string'
+  );
+}
+
 async function loadLocalBill(token: string): Promise<PublicBillData | null> {
   const bill = await db.bills.where('publicToken').equals(token).first();
   if (!bill) return null;
@@ -103,7 +115,7 @@ export function PublicBillPage() {
     if (supabase && navigator.onLine) {
       const { data: rpcData, error } = await supabase.rpc('get_public_bill', { p_token: token });
       if (error) console.warn('[receipt] server lookup failed, trying this device', error.message);
-      if (rpcData) return rpcData as PublicBillData;
+      if (isPublicBillPayload(rpcData)) return rpcData;
     }
     // Same-device preview before the bill has synced.
     return loadLocalBill(token);

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Coins, Download, MessageCircle, ScanBarcode, WifiOff, X } from 'lucide-react';
-import { promptInstall, useCanInstall } from '../lib/installPrompt';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 
 const FEATURES = [
   { key: 'scan', Icon: ScanBarcode },
@@ -13,7 +13,7 @@ const FEATURES = [
 
 export function HomePage() {
   const { t } = useTranslation();
-  const canInstall = useCanInstall();
+  const pwa = usePwaInstall();
   const [installDismissed, setInstallDismissed] = useState(false);
 
   return (
@@ -60,11 +60,11 @@ export function HomePage() {
             </Link>
           </div>
 
-          {canInstall && !installDismissed && (
+          {pwa.state === 'available' && !installDismissed && (
             <div className="flex items-center justify-between gap-2 rounded-md border border-accent-border bg-accent-soft px-3 py-2.5">
               <button
                 type="button"
-                onClick={() => void promptInstall()}
+                onClick={() => void pwa.install()}
                 className="inline-flex items-center gap-2 text-label font-medium text-accent min-h-touch"
               >
                 <Download className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />

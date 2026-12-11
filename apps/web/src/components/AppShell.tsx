@@ -25,6 +25,7 @@ import { Avatar } from './Avatar';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { TillivoLogo } from './TillivoLogo';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { useAppUpdate } from '../hooks/useAppUpdate';
 import { useAuth } from '../features/auth/AuthContext';
 import { businessRepo } from '../data/repos/businessRepo';
 import { consumeResetNotice } from '../data/sync/silentSync';
@@ -38,6 +39,7 @@ export function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isOnline = useOnlineStatus();
+  const appUpdate = useAppUpdate();
   const { session, profile, business, accessEvaluation, supportContact, logout, refreshSession } =
     useAuth();
   const [verifyBannerDismissed, setVerifyBannerDismissed] = useState(() => {
@@ -283,7 +285,7 @@ export function AppShell() {
           {session?.role !== 'cashier' && (
             <div className="space-y-1">
               <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">
-                Operations
+                {t('nav.sectionOperations')}
               </p>
               {sidebarOps.map((item) => {
                 const Icon = item.icon;
@@ -310,7 +312,7 @@ export function AppShell() {
           {sidebarShop.length > 0 && (
             <div className="space-y-1">
               <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">
-                Shop
+                {t('nav.sectionShop')}
               </p>
               {sidebarShop.map((item) => {
                 const Icon = item.icon;
@@ -360,14 +362,14 @@ export function AppShell() {
               disabled={loggingOut}
               onClick={() => void handleLogoutClick()}
               aria-label={t('nav.logout')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 min-h-[38px] text-caption font-medium text-ink-2 hover:text-danger disabled:opacity-60"
+              title={t('nav.logout')}
+              className="inline-flex shrink-0 items-center justify-center rounded-md border border-border bg-surface min-h-touch min-w-touch text-ink-2 hover:text-danger disabled:opacity-60"
             >
               {loggingOut ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
               ) : (
-                <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <LogOut className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               )}
-              <span>{t('nav.logout')}</span>
             </button>
           </div>
         </div>
@@ -432,6 +434,26 @@ export function AppShell() {
             {t('sync.calmOfflineLine', {
               defaultValue: 'No internet. Everything is saved on this phone.',
             })}
+          </div>
+        )}
+
+        {/* New version ready. Normally it installs itself at once; this strip only appears
+            when the update is being held back so a bill in progress is not lost. */}
+        {appUpdate.status === 'ready' && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-2 border-b border-accent-border bg-accent-soft px-4 py-2 text-label text-ink"
+          >
+            <span>
+              {appUpdate.heldForBusy ? t('pwa.update.heldForSale') : t('pwa.update.readyNow')}
+            </span>
+            <button
+              type="button"
+              onClick={() => void appUpdate.apply()}
+              className="rounded px-2 py-1 text-caption font-semibold text-accent underline min-h-touch"
+            >
+              {t('pwa.update.applyNow')}
+            </button>
           </div>
         )}
 

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Check, ChevronRight, Download } from 'lucide-react';
 import { db } from '../../lib/db';
-import { promptInstall, useCanInstall } from '../../lib/installPrompt';
+import { usePwaInstall } from '../../hooks/usePwaInstall';
 import { BILL_SHARED_KEY } from './BillDone';
 
 const DISMISS_KEY = 'tillivo:setup_later';
@@ -23,7 +23,7 @@ interface Step {
 /** Owner-only "Finish setup" card on the Bill screen for brand-new shops. */
 export function SetupChecklist({ businessId, upiSet }: { businessId: string; upiSet: boolean }) {
   const { t } = useTranslation();
-  const canInstall = useCanInstall();
+  const pwa = usePwaInstall();
   const [hidden, setHidden] = useState(() => sessionStorage.getItem(DISMISS_KEY) === '1');
   const counts = useLiveQuery(async () => {
     const [items, bills] = await Promise.all([
@@ -64,13 +64,14 @@ export function SetupChecklist({ businessId, upiSet }: { businessId: string; upi
       done: shared,
     },
   ];
-  if (canInstall) {
+  // One-tap install where the browser offers it; elsewhere Settings shows the browser's steps.
+  if (pwa.state === 'available' || pwa.state === 'manual') {
     steps.push({
       id: 'install',
       label: t('setup.install'),
       hint: t('setup.installHint'),
       done: false,
-      onClick: () => void promptInstall(),
+      ...(pwa.state === 'available' ? { onClick: () => void pwa.install() } : { to: '/settings' }),
     });
   }
 
@@ -131,12 +132,17 @@ export function SetupChecklist({ businessId, upiSet }: { businessId: string; upi
               </span>
               <span className="min-w-0 flex-1">
                 <span
+                  id={`setup-${step.id}-label`}
                   className={`block text-label ${step.done ? 'text-ink-3 line-through' : 'text-ink'}`}
                 >
                   {step.label}
                   {step.done && <span className="sr-only"> ({t('setup.doneSr')})</span>}
                 </span>
-                {!step.done && <span className="block text-caption text-ink-2">{step.hint}</span>}
+                {!step.done && (
+                  <span id={`setup-${step.id}-hint`} className="block text-caption text-ink-2">
+                    {step.hint}
+                  </span>
+                )}
               </span>
               {!step.done &&
                 (step.onClick ? (
@@ -151,13 +157,20 @@ export function SetupChecklist({ businessId, upiSet }: { businessId: string; upi
           return (
             <li key={step.id}>
               {!step.done && step.to ? (
-                <Link to={step.to} className={`${rowClass} hover:bg-surface-2`}>
+                <Link
+                  to={step.to}
+                  aria-labelledby={`setup-${step.id}-label`}
+                  aria-describedby={`setup-${step.id}-hint`}
+                  className={`${rowClass} hover:bg-surface-2`}
+                >
                   {body}
                 </Link>
               ) : !step.done && step.onClick ? (
                 <button
                   type="button"
                   onClick={step.onClick}
+                  aria-labelledby={`setup-${step.id}-label`}
+                  aria-describedby={`setup-${step.id}-hint`}
                   className={`${rowClass} hover:bg-surface-2`}
                 >
                   {body}

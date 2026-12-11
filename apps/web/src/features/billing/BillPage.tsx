@@ -934,7 +934,7 @@ export function BillPage() {
                 className="inline-flex items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover px-4 min-h-touch text-label font-semibold text-on-accent"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{t('items.addFirst')}</span>
+                <span>{t('items.add')}</span>
               </Link>
             )}
           </div>
@@ -1278,7 +1278,7 @@ export function BillPage() {
 
       <BarcodeScannerModal
         open={scannerOpen}
-        pauseAfterScan={false}
+        pauseAfterScan
         onScan={handleBarcodeAdd}
         onAddMissingItem={(code) => {
           setScannerOpen(false);
