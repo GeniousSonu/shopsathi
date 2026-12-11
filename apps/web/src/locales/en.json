@@ -6,7 +6,10 @@
   },
   "errors": {
     "actionFailed": "Could not complete this action. Please try again.",
-    "globalSafe": "Something went wrong. Your data is safe."
+    "globalSafe": "Something went wrong. Your data is safe.",
+    "boundaryTitle": "Something went wrong",
+    "reloadApp": "Reload app",
+    "goHome": "Go to home"
   },
   "language": {
     "label": "Language",
@@ -62,6 +65,8 @@
     "customers": "Customers",
     "more": "More",
     "logout": "Log out",
+    "sectionOperations": "Operations",
+    "sectionShop": "Shop",
     "account": "My account"
   },
   "auth": {
@@ -188,7 +193,14 @@
     "stuckAlert": "Some data is waiting to sync.",
     "errorCodeLine": "Could not save this item. Code {{code}}",
     "permissionDenied": "Not allowed for your role.",
-    "clientUpgradeReady": "New version ready — please restart the app."
+    "clientUpgradeReady": "New version ready — please restart the app.",
+    "dataStatusTitle": "Data status",
+    "lastUploadTime": "Last upload time",
+    "itemsWaiting": "Items waiting",
+    "itemsNeedingAttention": "Items needing attention",
+    "copyDiagnostics": "Copy diagnostics",
+    "copied": "Copied",
+    "dataStatusHint": "Last upload time, waiting items, and diagnostics"
   },
   "items": {
     "title": "Items",
@@ -223,7 +235,8 @@
       "categoryRequired": "Enter a category name",
       "invalidAmount": "Enter a valid amount in rupees",
       "imageFailed": "Could not process photo",
-      "saveFailed": "Could not save item"
+      "saveFailed": "Could not save item",
+      "notFound": "Item not found"
     },
     "changePhoto": "Change photo",
     "removePhoto": "Remove photo",
@@ -235,7 +248,13 @@
     "takePhoto": "Take photo",
     "chooseFromGallery": "Choose from gallery",
     "retakePhoto": "Retake",
-    "usePhoto": "Use photo"
+    "usePhoto": "Use photo",
+    "price": "Price",
+    "outOfStock": "Out of stock",
+    "flash": "Flash",
+    "cameraPermissionDenied": "Allow camera access to scan the label, or choose a photo from your gallery.",
+    "cameraUnavailable": "Camera unavailable. Choose a photo from your gallery instead.",
+    "scanToAdd": "Scan barcode to add"
   },
   "scanner": {
     "title": "Scan barcode",
@@ -271,7 +290,10 @@
     "testTitle": "Scanner check",
     "testHint": "Scan any barcode to verify your camera or scanner gun works.",
     "testButton": "Test barcode scanner",
-    "testSuccess": "Scanner working! Read code: {{code}}"
+    "testSuccess": "Scanner working! Read code: {{code}}",
+    "torch": "Torch",
+    "permissionDenied": "Allow camera access to take a photo, or choose a photo from your gallery.",
+    "cameraUnavailable": "Camera unavailable. Choose a photo from your gallery instead."
   },
   "stock": {
     "title": "Stock",
@@ -353,7 +375,12 @@
     "addUpiId": "Add your UPI ID to show a payment QR",
     "noItemsTitle": "No items yet",
     "noItemsHint": "Add what you sell, then scan or search it here to make a bill.",
-    "noItemsStaffHint": "Ask the shop owner to add items before billing."
+    "noItemsStaffHint": "Ask the shop owner to add items before billing.",
+    "cash": "Cash",
+    "upi": "UPI",
+    "credit": "Credit",
+    "printReceipt": "Print receipt",
+    "sendWhatsapp": "Send on WhatsApp"
   },
   "receipt": {
     "print": "Print",
@@ -456,7 +483,8 @@
     "reports": "Reports & Day Close",
     "staff": "Staff & Permissions",
     "businesses": "Businesses",
-    "settings": "Settings"
+    "settings": "Settings",
+    "labels": "Labels"
   },
   "staff": {
     "title": "Staff & Permissions",
@@ -480,14 +508,14 @@
     }
   },
   "businesses": {
+    "errors": {
+      "duplicateName": "You already have a shop with this name."
+    },
     "add": "Add business",
     "type": "Business type",
     "save": "Create business",
     "active": "Active",
-    "switch": "Switch",
-    "errors": {
-      "duplicateName": "You already have a shop with this name."
-    }
+    "switch": "Switch"
   },
   "settings": {
     "address": "Shop address",
@@ -511,8 +539,18 @@
     "days15": "15 days",
     "loggedInDevices": "Logged-in devices",
     "logoutEverywhere": "Log out everywhere",
+    "confirmLogoutEverywhere": "Log out of all other devices? They will need to log in again.",
     "logoutDevice": "Log out device",
     "noOtherDevices": "No active devices recorded yet.",
+    "accountPlanTitle": "Account & plan",
+    "planActive": "Active",
+    "planEnded": "Ended",
+    "planTrial": "Trial: {{days}} days left",
+    "supportLabel": "Support",
+    "betaChip": "Beta",
+    "removeShop": "Remove this shop from this phone",
+    "confirmRemoveShop": "Remove this shop from this phone? Bills and items already uploaded stay safe on the server.",
+    "removeShopFailed": "Could not remove shop",
     "manageDevicesLink": "Manage signed-in devices"
   },
   "reports": {
@@ -748,6 +786,38 @@
     "description": "Description / notes",
     "discardChanges": "Discard unsaved changes?",
     "saved": "Changes saved."
+  },
+  "pwa": {
+    "install": {
+      "title": "Install app",
+      "body": "Add this app to your home screen and open it like any other app.",
+      "action": "Install app",
+      "installedChip": "Installed",
+      "installedBody": "This app is installed on this device. Open it from your home screen.",
+      "manualTitle": "How to install",
+      "stepsIos": "Tap the Share button, then choose \"Add to Home Screen\".",
+      "stepsAndroid": "Open your browser menu, then choose \"Install app\" or \"Add to Home screen\".",
+      "stepsDesktop": "Click the install icon in the address bar, or open the browser menu and choose \"Install\".",
+      "unsupported": "Open this page in Chrome or Safari to install the app.",
+      "benefitOffline": "Works with no internet",
+      "benefitFullScreen": "Opens full screen, without browser bars",
+      "benefitFast": "Starts faster from your home screen"
+    },
+    "update": {
+      "title": "App updates",
+      "bodyAuto": "New versions install on their own. The app never updates in the middle of a sale.",
+      "bodyUnsupported": "This browser cannot update in the background. Reload the page to get the newest version.",
+      "chipUpToDate": "Up to date",
+      "chipChecking": "Checking",
+      "chipReady": "Update ready",
+      "readyNow": "A new version is ready.",
+      "heldForSale": "A new version is ready. It will install after this bill.",
+      "applyNow": "Update now",
+      "checkNow": "Check for updates",
+      "checking": "Checking...",
+      "versionLabel": "Version",
+      "lastCheckedLabel": "Last checked"
+    }
   },
   "account": {
     "title": "Account",

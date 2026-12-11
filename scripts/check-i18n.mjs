@@ -75,7 +75,9 @@ for (const file of collectSourceFiles(SRC_DIR)) {
   }
 }
 
-const undefinedKeys = [...usedKeys.keys()].filter((k) => !enKeys.has(k)).sort();
+const undefinedKeys = [...usedKeys.keys()]
+  .filter((k) => !enKeys.has(k) && !enKeys.has(`${k}_one`) && !enKeys.has(`${k}_other`))
+  .sort();
 if (undefinedKeys.length > 0) {
   console.error(`[en] Keys used in code but not defined (${undefinedKeys.length}):`);
   for (const key of undefinedKeys) {
