@@ -346,10 +346,10 @@ export function AppShell() {
           >
             <Avatar name={displayName} src={profile?.avatarUrl} size="sm" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-label font-semibold text-ink">{displayName}</span>
-              <span className="block truncate text-caption text-ink-2">
-                {t('nav.account')}
+              <span className="block truncate text-label font-semibold text-ink">
+                {displayName}
               </span>
+              <span className="block truncate text-caption text-ink-2">{t('nav.account')}</span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
           </NavLink>

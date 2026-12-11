@@ -25,13 +25,7 @@ export type ScanFeedback =
   | { status: 'captured'; code: string };
 
 type ScannerUiState =
-  | 'ready'
-  | 'scanning'
-  | 'added'
-  | 'captured'
-  | 'not_found'
-  | 'non_product_qr'
-  | 'camera_error';
+  'ready' | 'scanning' | 'added' | 'captured' | 'not_found' | 'non_product_qr' | 'camera_error';
 
 interface BarcodeScannerModalProps {
   open: boolean;
@@ -148,9 +142,7 @@ export function BarcodeScannerModal({
       if (result && result.status === 'added') {
         setFeedback(result);
         if (scanMany) {
-          setContinuousToast(
-            `${result.productName}${result.detail ? ` (${result.detail})` : ''}`,
-          );
+          setContinuousToast(`${result.productName}${result.detail ? ` (${result.detail})` : ''}`);
           setUiState('ready');
           return;
         }

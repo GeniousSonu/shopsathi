@@ -54,7 +54,10 @@ test.describe('Scanner UX: Add Product barcode/QR scan & Billing scan-and-pause 
     await expect(page.locator('dialog video, [role="dialog"] video')).toHaveCount(0);
 
     // User manually restarts scanning for next item (use the one in the scanner modal)
-    await page.getByTestId('scanner-added-card').getByRole('button', { name: 'Scan next item' }).click();
+    await page
+      .getByTestId('scanner-added-card')
+      .getByRole('button', { name: 'Scan next item' })
+      .click();
     await expect(page.getByTestId('scanner-status-pill')).toHaveText('Ready to scan');
 
     // Unknown barcode shows Product not found card

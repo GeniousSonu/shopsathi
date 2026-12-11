@@ -536,9 +536,7 @@ export function BillPage() {
 
   const quickSellItems = catalog.filter((c) => c.product.quickSell);
   // An empty "cash received" box means the customer paid the exact amount.
-  const cashGivenPaise = cashReceived.trim()
-    ? safePaise(cashReceived)
-    : billCalc.totals.totalPaise;
+  const cashGivenPaise = cashReceived.trim() ? safePaise(cashReceived) : billCalc.totals.totalPaise;
   const cashChangePaise = Math.max(0, cashGivenPaise - billCalc.totals.totalPaise);
   const cashShortPaise = Math.max(0, billCalc.totals.totalPaise - cashGivenPaise);
 
@@ -919,7 +917,11 @@ export function BillPage() {
       {cart.length === 0 ? (
         catalogLoaded && catalog.length === 0 ? (
           <div className="rounded-md border border-dashed border-border-strong bg-surface p-6 text-center space-y-3">
-            <PackagePlus className="mx-auto h-8 w-8 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+            <PackagePlus
+              className="mx-auto h-8 w-8 text-ink-3"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
             <div className="space-y-1">
               <p className="text-heading text-ink">{t('bill.noItemsTitle')}</p>
               <p className="text-label text-ink-2">

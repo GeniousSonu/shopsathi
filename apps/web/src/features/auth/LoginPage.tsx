@@ -4,7 +4,17 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Eye, EyeOff, Fingerprint, KeyRound, Loader2, Store, UserCheck, Zap } from 'lucide-react';
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  KeyRound,
+  Loader2,
+  Store,
+  UserCheck,
+  Zap,
+} from 'lucide-react';
 import { isValidEmail, normalizeUsername } from '@tillivo/shared';
 import { AuthRepoError, authRepo } from '../../data/repos/authRepo';
 import { accountRepo } from '../../data/repos/accountRepo';
@@ -166,9 +176,7 @@ export function LoginPage() {
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-50 min-h-[52px] px-4 text-body font-semibold text-on-accent"
           >
             <Fingerprint className="h-5 w-5" aria-hidden="true" />
-            <span>
-              {passkeyBusy ? t('passkey.signingIn') : t('passkey.loginWithPasskey')}
-            </span>
+            <span>{passkeyBusy ? t('passkey.signingIn') : t('passkey.loginWithPasskey')}</span>
           </button>
         )}
 

@@ -1,5 +1,9 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
-import { PROACTIVE_REFRESH_MARGIN_SEC, describeDevice, isTransientAuthError } from '@tillivo/shared';
+import {
+  PROACTIVE_REFRESH_MARGIN_SEC,
+  describeDevice,
+  isTransientAuthError,
+} from '@tillivo/shared';
 
 export const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;

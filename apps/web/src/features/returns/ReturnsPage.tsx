@@ -104,9 +104,7 @@ export function ReturnsPage() {
     setDamagedByItem(initDamaged);
 
     const coins = await db.coinLedger.where('billId').equals(bundle.bill.id).toArray();
-    setEarnedOnSelected(
-      coins.filter((c) => c.type === 'earn').reduce((s, c) => s + c.coins, 0),
-    );
+    setEarnedOnSelected(coins.filter((c) => c.type === 'earn').reduce((s, c) => s + c.coins, 0));
     setRedeemedOnSelected(
       Math.abs(coins.filter((c) => c.type === 'redeem').reduce((s, c) => s + c.coins, 0)),
     );
@@ -141,8 +139,7 @@ export function ReturnsPage() {
   const outsideWindow = selected
     ? isOutsideReturnWindow(selected.bill.createdAt, Date.now(), 30)
     : false;
-  const needsManagerApproval =
-    Boolean(selected) && (session?.role === 'cashier' || outsideWindow);
+  const needsManagerApproval = Boolean(selected) && (session?.role === 'cashier' || outsideWindow);
 
   const executeReturn = async (approvedByUserId: string | null) => {
     if (!session || !selected || !preview) return;
@@ -219,30 +216,28 @@ export function ReturnsPage() {
     }
   });
 
-  const voidAction = useAction(
-    async () => {
-      if (!session || !selected) return;
-      if (!window.confirm(t('returns.confirmVoid'))) return;
-      const reasonText = reasonNote.trim()
-        ? `${t(`returns.reasons.${reasonKey}`)}: ${reasonNote.trim()}`
-        : t(`returns.reasons.${reasonKey}`);
-      try {
-        await returnRepo.voidBill({
-          orgId: session.orgId,
-          businessId: session.activeBusinessId,
-          billId: selected.bill.id,
-          reason: reasonText,
-          userId: session.userId,
-        });
-        setVoidSuccessMsg(t('returns.voidDone'));
-        setSelected(null);
-        await load();
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'returns.errors.unexpected';
-        voidAction.setError(message);
-      }
-    },
-  );
+  const voidAction = useAction(async () => {
+    if (!session || !selected) return;
+    if (!window.confirm(t('returns.confirmVoid'))) return;
+    const reasonText = reasonNote.trim()
+      ? `${t(`returns.reasons.${reasonKey}`)}: ${reasonNote.trim()}`
+      : t(`returns.reasons.${reasonKey}`);
+    try {
+      await returnRepo.voidBill({
+        orgId: session.orgId,
+        businessId: session.activeBusinessId,
+        billId: selected.bill.id,
+        reason: reasonText,
+        userId: session.userId,
+      });
+      setVoidSuccessMsg(t('returns.voidDone'));
+      setSelected(null);
+      await load();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'returns.errors.unexpected';
+      voidAction.setError(message);
+    }
+  });
 
   const selectedQtyTotal = selected
     ? selected.items.reduce((s, i) => s + (qtyByItem[i.id] ?? 0), 0)
@@ -299,7 +294,9 @@ export function ReturnsPage() {
       {activeError && (
         <div role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-label text-danger">
           {activeError.message}
-          {activeError.code && <span className="ml-2 font-code text-caption">({activeError.code})</span>}
+          {activeError.code && (
+            <span className="ml-2 font-code text-caption">({activeError.code})</span>
+          )}
         </div>
       )}
 

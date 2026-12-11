@@ -120,4 +120,3 @@ test.describe('Part A0/A3: Persistent sessions (never ask to log in after 1 minu
     await expect(page.getByRole('button', { name: 'Scan barcode' })).toBeVisible();
   });
 });
-

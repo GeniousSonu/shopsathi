@@ -405,7 +405,9 @@ async function main() {
         amr: [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) + 5 }],
       });
       await client.query(`SELECT set_config('request.jwt.claims', $1, true)`, [claims]);
-      const res = await client.query(`SELECT public.session_touch('dev-cashier-2', 'Cashier Phone') AS st`);
+      const res = await client.query(
+        `SELECT public.session_touch('dev-cashier-2', 'Cashier Phone') AS st`,
+      );
       assert.equal(res.rows[0].st.ok, true, 'fresh sign-in after revoke must work');
       assert.equal(res.rows[0].st.is_new, true);
       const active = await client.query(
@@ -423,13 +425,18 @@ async function main() {
       [ownerA, orgA],
     );
     await asUser(ownerA, async () => {
-      const res = await client.query(`SELECT public.revoke_other_device_sessions('owner-laptop') AS n`);
+      const res = await client.query(
+        `SELECT public.revoke_other_device_sessions('owner-laptop') AS n`,
+      );
       assert.equal(res.rows[0].n, 1);
       const left = await client.query(
         `SELECT device_id FROM public.device_sessions WHERE user_id = $1 AND revoked_at IS NULL`,
         [ownerA],
       );
-      assert.deepEqual(left.rows.map((r) => r.device_id), ['owner-laptop']);
+      assert.deepEqual(
+        left.rows.map((r) => r.device_id),
+        ['owner-laptop'],
+      );
       await assert.rejects(
         client.query(`SELECT public.admin_end_user_sessions($1, null)`, [ownerA]),
         /permission denied/,
@@ -445,7 +452,9 @@ async function main() {
       assert.equal(res.rows[0].p.display_name, 'Ravi K');
       assert.equal(res.rows[0].p.phone, '+919876543210');
       assert.equal(res.rows[0].p.language, 'hi');
-      const cleared = await client.query(`SELECT public.update_my_profile(null, '', null, null, false) AS p`);
+      const cleared = await client.query(
+        `SELECT public.update_my_profile(null, '', null, null, false) AS p`,
+      );
       assert.equal(cleared.rows[0].p.phone, null);
       assert.equal(cleared.rows[0].p.display_name, 'Ravi K', 'NULL keeps existing values');
     });
@@ -457,7 +466,9 @@ async function main() {
     });
     await asUser(cashierA, async () => {
       await assert.rejects(
-        client.query(`SELECT public.update_my_profile(null, null, null, 'javascript:alert(1)', false)`),
+        client.query(
+          `SELECT public.update_my_profile(null, null, null, 'javascript:alert(1)', false)`,
+        ),
         /profiles_avatar_url_check/,
       );
     });

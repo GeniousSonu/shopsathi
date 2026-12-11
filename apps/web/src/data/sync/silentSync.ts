@@ -258,7 +258,10 @@ async function runPushAndPullForOrg(orgId: string): Promise<void> {
       if (td.ok && td.is_new && td.device_session_id) {
         accountRepo.notifyNewDevice(td.device_session_id, document.documentElement.lang || 'en');
       }
-      if (!td.ok && (td.reason === 'revoked' || td.reason === 'membership_inactive' || td.reason === 'expired')) {
+      if (
+        !td.ok &&
+        (td.reason === 'revoked' || td.reason === 'membership_inactive' || td.reason === 'expired')
+      ) {
         await metaDb.sessions.delete('current');
         broadcastAuthSync({ type: 'logout' });
         if (typeof window !== 'undefined') {

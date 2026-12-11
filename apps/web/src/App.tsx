@@ -64,23 +64,11 @@ function AppRoutes() {
         <Route path="/offline" element={<OfflinePage />} />
         <Route
           path="/login"
-          element={
-            session ? (
-              <Navigate to={homeFor(session)} replace />
-            ) : (
-              <LoginPage />
-            )
-          }
+          element={session ? <Navigate to={homeFor(session)} replace /> : <LoginPage />}
         />
         <Route
           path="/signup"
-          element={
-            session ? (
-              <Navigate to={homeFor(session)} replace />
-            ) : (
-              <SignupPage />
-            )
-          }
+          element={session ? <Navigate to={homeFor(session)} replace /> : <SignupPage />}
         />
         <Route
           path="/onboarding"
