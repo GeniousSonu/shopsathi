@@ -31,7 +31,7 @@ Current milestone: **M0–M15 feature work complete; verified 2026-12-10 with kn
 - [x] Supabase client and local Supabase via CLI
 - [x] `packages/shared`: money helpers, coin functions, tests
 - [x] ESLint, Prettier, Vitest, Playwright, CI pipeline
-- [~] Cloudflare Pages deploy with preview per branch (CI workflow ready; manual steps in `docs/MANUAL_STEPS.md`)
+- [~] Cloudflare Pages deploy with preview per branch — workflow fixed 2026-12-11 (it previously shipped the E2E-placeholder build and passed silently when `CLOUDFLARE_API_TOKEN` was unset). Still needs the four repository secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) and a Pages project named `tillivo`; manual steps in `docs/MANUAL_STEPS.md`
 - [x] `docs/decisions.md` created
 - DoD: installable PWA, language switch works, offline page loads, CI green, preview URL pending manual setup.
 

@@ -67,11 +67,18 @@ jobs:
         run: pnpm build
 
       - name: Audit schema & run RLS matrix + sync contract tests
+        # Order matters. The Postgres service container starts empty; rls.mjs,
+        # rls-matrix.mjs and sync-contract.mjs each apply supabase/migrations
+        # themselves, but audit-schema.mjs only reads the live schema -- it never
+        # writes, deliberately, because it takes TEST_DATABASE_URL and must stay safe
+        # to point at any database. So the audit has to run after a step that has
+        # built the schema, not before it.
         run: |
-          pnpm audit:schema
+          set -euo pipefail
           pnpm test:rls
           pnpm test:rls:matrix
           pnpm test:sync:contract
+          pnpm audit:schema
           pnpm test:keepalive
 
       - name: Install Playwright browsers
@@ -82,14 +89,60 @@ jobs:
       - name: E2E tests
         run: pnpm test:e2e
 
+      - name: Rebuild with production env
+        if: github.ref == 'refs/heads/main'
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          # Vite inlines VITE_* at build time and Cloudflare Pages never rebuilds a
+          # direct-upload bundle, so the dist built above -- which carries the E2E
+          # placeholders -- must never be the thing that ships. Rebuild with the real
+          # values first. VITE_PUBLIC_BASE_URL is deliberately left unset: getPublicBaseUrl
+          # then falls back to window.location.origin, which is right on the pages.dev
+          # domain and on any custom domain added later.
+          missing=""
+          [ -n "${VITE_SUPABASE_URL:-}" ] || missing="$missing VITE_SUPABASE_URL"
+          [ -n "${VITE_SUPABASE_ANON_KEY:-}" ] || missing="$missing VITE_SUPABASE_ANON_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Cannot deploy to production: missing repository secret(s):$missing"
+            echo "Add them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          cat > apps/web/.env.local <<ENV
+          VITE_SUPABASE_URL=$VITE_SUPABASE_URL
+          VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
+          ENV
+          pnpm build
+
+      - name: Verify no test placeholders shipped
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          # Fail closed rather than publish a bundle that talks to a mock backend.
+          if grep -rqE 'mock-project\.supabase\.co|mock-anon-key-for-e2e|localhost:4173' apps/web/dist; then
+            echo "::error::E2E placeholder values found in the production bundle; refusing to deploy."
+            grep -rlE 'mock-project\.supabase\.co|mock-anon-key-for-e2e|localhost:4173' apps/web/dist || true
+            exit 1
+          fi
+          echo "Production bundle is clean."
+
       - name: Deploy to Cloudflare Pages
         if: github.ref == 'refs/heads/main'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -n "${CLOUDFLARE_API_TOKEN:-}" ]; then
-            npx -y wrangler pages deploy apps/web/dist --project-name=tillivo --branch=main
-          else
-            echo "Skipping Cloudflare Pages deploy (CLOUDFLARE_API_TOKEN secret not set)"
+          set -euo pipefail
+          # A missing token used to make this step print a notice and pass, so a green
+          # main looked deployed when nothing had shipped. Fail instead.
+          missing=""
+          [ -n "${CLOUDFLARE_API_TOKEN:-}" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Cannot deploy: missing repository secret(s):$missing"
+            echo "Add them under Settings > Secrets and variables > Actions."
+            exit 1
           fi
+          npx -y wrangler pages deploy apps/web/dist --project-name=tillivo --branch=main

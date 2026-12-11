@@ -1,5 +1,12 @@
 # Tillivo — Decisions Log
 
+## 2026-12-11 — Deploy pipeline corrected
+
+- **Production rebuild before deploy:** the deploy step published `apps/web/dist` as built earlier in the same job, and that build used the E2E placeholder env (`mock-project.supabase.co`, `mock-anon-key-for-e2e`, `localhost:4173`). Vite inlines `VITE_*` at build time and Cloudflare Pages never rebuilds a direct-upload bundle, so those values would have been baked into the live site permanently — a shop app pointed at a mock backend, with every public bill link pointing at `localhost:4173`. The workflow now rebuilds from `secrets.VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` before deploying, and a guard greps `dist` for the placeholders and fails closed.
+- **`VITE_PUBLIC_BASE_URL` left unset in production:** `getPublicBaseUrl()` falls back to `window.location.origin` when it is empty, which is correct on `tillivo.pages.dev` and on any custom domain added later. Hardcoding a URL would silently break the public bill link after a domain change.
+- **Missing secrets now fail the job:** previously a missing `CLOUDFLARE_API_TOKEN` printed "Skipping Cloudflare Pages deploy" and the job passed, so a green `main` looked deployed when nothing had shipped. The step now errors and names the missing secrets.
+- **Schema gate order:** the Postgres service container starts empty and `scripts/audit-schema.mjs` only reads the live schema, while `rls.mjs`, `rls-matrix.mjs` and `sync-contract.mjs` each apply `supabase/migrations` themselves. Running the audit first meant it compared the generated schema against an empty database and failed every column. The audit now runs after those three. It was left read-only on purpose: it takes `TEST_DATABASE_URL` and must stay safe to point at any database.
+
 ## 2026-12-07 — M0 Foundation
 
 - **Monorepo:** `pnpm` workspace with `/apps/web` and `/packages/shared`, plus `/supabase/migrations`, `/supabase/functions`, and `/docs` per PRD 6.5.
