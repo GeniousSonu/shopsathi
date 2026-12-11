@@ -13,9 +13,12 @@ test.describe('Auth incognito, multi-tab, normalization, and error states', () =
     const page1 = await ctx1.newPage();
     await page1.goto('/signup');
     await page1.getByLabel('Shop name').fill('Bazaar Shoes');
+    await page1.getByLabel('Your name').fill('Test Owner');
+    await page1.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page1.getByLabel('Username').fill('ramesh1');
     await page1.locator('#signup-password').fill('secret1234');
     await page1.locator('button[type="submit"]').click();
+    await page1.getByRole('button', { name: 'Skip for now' }).click();
 
     await expect(page1.getByRole('heading', { name: 'What kind of shop is this?' })).toBeVisible();
     await page1.getByRole('button', { name: 'Shoe store' }).click();

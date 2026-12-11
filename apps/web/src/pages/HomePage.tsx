@@ -1,85 +1,70 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Download, ReceiptText, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { Coins, Download, MessageCircle, ScanBarcode, WifiOff, X } from 'lucide-react';
+import { promptInstall, useCanInstall } from '../lib/installPrompt';
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
+const FEATURES = [
+  { key: 'scan', Icon: ScanBarcode },
+  { key: 'whatsapp', Icon: MessageCircle },
+  { key: 'offline', Icon: WifiOff },
+  { key: 'coins', Icon: Coins },
+] as const;
 
 export function HomePage() {
   const { t } = useTranslation();
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const canInstall = useCanInstall();
   const [installDismissed, setInstallDismissed] = useState(false);
 
-  useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e as BeforeInstallPromptEvent);
-    };
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
-
-  const handleInstall = async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    await installPrompt.userChoice;
-    setInstallPrompt(null);
-  };
-
   return (
-    <section className="mx-auto max-w-[960px] md:grid md:grid-cols-12 md:gap-8 md:items-center">
-      {/* Left column: Value prop */}
-      <div className="md:col-span-6 space-y-4 md:pr-4 mb-6 md:mb-0">
-        <h1 className="text-title md:text-display text-ink">{t('home.welcome')}</h1>
+    <section className="mx-auto max-w-[960px] md:grid md:grid-cols-12 md:items-center md:gap-10">
+      <div className="mb-6 space-y-3 md:col-span-6 md:mb-0">
+        <h1 className="text-title text-ink md:text-display">{t('home.welcome')}</h1>
         <p className="text-body text-ink-2">{t('home.subtitle')}</p>
-        <ul className="hidden md:block space-y-3 pt-2">
-          <li className="flex items-start gap-3 text-label text-ink-2">
-            <ReceiptText className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
-            <span>Fast barcode billing with instant thermal print & WhatsApp receipts</span>
-          </li>
-          <li className="flex items-start gap-3 text-label text-ink-2">
-            <Smartphone className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
-            <span>Works on your phone at the counter even when internet drops</span>
-          </li>
-          <li className="flex items-start gap-3 text-label text-ink-2">
-            <ShieldCheck className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
-            <span>Track Udhaar credit, loyalty coins, and multi-shop inventory</span>
-          </li>
+        <ul className="hidden space-y-4 pt-3 md:block">
+          {FEATURES.map(({ key, Icon }) => (
+            <li key={key} className="flex items-start gap-3">
+              <Icon
+                className="mt-0.5 h-5 w-5 shrink-0 text-accent"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-label text-ink">{t(`home.features.${key}.title`)}</p>
+                <p className="text-caption text-ink-2">{t(`home.features.${key}.desc`)}</p>
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
 
-      {/* Right column: Focused action sheet */}
-      <div className="md:col-span-6">
-        <div className="rounded-lg border border-border bg-surface p-5 md:p-6 space-y-4">
+      <div className="space-y-6 md:col-span-6">
+        <div className="space-y-4 rounded-lg border border-border bg-surface p-5 md:p-6">
           <div className="space-y-1">
             <h2 className="text-heading text-ink">{t('home.getStarted')}</h2>
             <p className="text-label text-ink-2">{t('home.getStartedHint')}</p>
           </div>
 
-          <div className="pt-1 flex flex-col gap-3">
+          <div className="flex flex-col gap-3 pt-1">
             <Link
               to="/signup"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover px-4 min-h-[48px] text-body font-semibold text-on-accent transition-colors"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 min-h-[48px] text-body font-semibold text-on-accent transition-colors hover:bg-accent-hover"
             >
-              <span>{t('auth.createMyShop')}</span>
+              {t('auth.createMyShop')}
             </Link>
-
             <Link
               to="/login"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface hover:bg-surface-2 px-4 min-h-touch text-body font-medium text-ink transition-colors"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 min-h-touch text-body font-medium text-ink transition-colors hover:bg-surface-2"
             >
-              <span>{t('auth.logIn')}</span>
+              {t('auth.logIn')}
             </Link>
           </div>
 
-          {installPrompt && !installDismissed && (
+          {canInstall && !installDismissed && (
             <div className="flex items-center justify-between gap-2 rounded-md border border-accent-border bg-accent-soft px-3 py-2.5">
               <button
                 type="button"
-                onClick={() => void handleInstall()}
+                onClick={() => void promptInstall()}
                 className="inline-flex items-center gap-2 text-label font-medium text-accent min-h-touch"
               >
                 <Download className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -88,14 +73,36 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => setInstallDismissed(true)}
-                aria-label="Dismiss install prompt"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-sm text-ink-2 hover:text-ink"
+                aria-label={t('home.dismissInstall')}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-ink-2 hover:text-ink"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           )}
         </div>
+
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:hidden">
+          {FEATURES.map(({ key, Icon }) => (
+            <li
+              key={key}
+              className="flex items-start gap-3 rounded-md border border-border bg-surface p-3"
+            >
+              <Icon
+                className="mt-0.5 h-5 w-5 shrink-0 text-accent"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-label text-ink">{t(`home.features.${key}.title`)}</p>
+                <p className="text-caption text-ink-2">{t(`home.features.${key}.desc`)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="text-center text-caption text-ink-3 md:text-left">
+          {t('home.languagesLine')}
+        </p>
       </div>
     </section>
   );

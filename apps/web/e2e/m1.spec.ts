@@ -13,9 +13,12 @@ test('M1: Simplified owner signup, 1-tap onboarding, logout, and login failure/s
   await expect(page.getByRole('heading', { name: 'Create my shop' })).toBeVisible();
 
   await page.getByLabel('Shop name').fill('Bazaar Shoes');
+  await page.getByLabel('Your name').fill('Test Owner');
+  await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
   await page.getByLabel('Username').fill('ramesh1');
   await page.locator('#signup-password').fill('secret1234');
   await page.getByRole('button', { name: 'Create my shop' }).click();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
 
   // Straight into 1-screen onboarding (no blocking recovery step)
   await expect(page.getByRole('heading', { name: 'What kind of shop is this?' })).toBeVisible();

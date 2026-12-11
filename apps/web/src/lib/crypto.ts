@@ -36,6 +36,12 @@ export async function hashSaltedSecret(secret: string, salt: string): Promise<st
   return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** New salt + hash for the offline login cache (after a password change or reset). */
+export async function freshSecret(password: string): Promise<{ salt: string; secretHash: string }> {
+  const salt = randomHex(16);
+  return { salt, secretHash: await hashSaltedSecret(password, salt) };
+}
+
 export function generateRecoveryCodes(count = 10): string[] {
   const codes: string[] = [];
   for (let i = 0; i < count; i++) {

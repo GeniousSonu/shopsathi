@@ -35,6 +35,9 @@ export function OnboardingPage() {
       });
       await refreshSession();
       navigate('/bill', { replace: true });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'onboarding.errors.saveFailed';
+      pickAction.setError(message);
     } finally {
       setSavingType(null);
     }

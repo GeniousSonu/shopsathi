@@ -6,10 +6,7 @@
   },
   "errors": {
     "actionFailed": "Could not complete this action. Please try again.",
-    "globalSafe": "Something went wrong. Your data is safe.",
-    "boundaryTitle": "Something went wrong",
-    "reloadApp": "Reload app",
-    "goHome": "Go to home"
+    "globalSafe": "Something went wrong. Your data is safe."
   },
   "language": {
     "label": "Language",
@@ -37,7 +34,27 @@
     "installButton": "Install app",
     "viewOfflinePage": "Preview offline screen",
     "getStarted": "Get started",
-    "getStartedHint": "Set up your shop in under a minute or log in to an existing counter."
+    "getStartedHint": "Set up your shop in under a minute, or log in to an existing counter.",
+    "dismissInstall": "Hide install suggestion",
+    "languagesLine": "Works in English, हिन्दी, বাংলা and ଓଡ଼ିଆ.",
+    "features": {
+      "scan": {
+        "title": "Bill in seconds",
+        "desc": "Scan barcodes with your phone camera or a scanner gun."
+      },
+      "whatsapp": {
+        "title": "Bills on WhatsApp",
+        "desc": "Customers get a digital bill they can open, save and share."
+      },
+      "offline": {
+        "title": "Works without internet",
+        "desc": "Keep billing when the network drops. Everything syncs later."
+      },
+      "coins": {
+        "title": "Loyalty coins",
+        "desc": "Customers earn coins on every bill and come back to use them."
+      }
+    }
   },
   "nav": {
     "bill": "Bill",
@@ -45,8 +62,7 @@
     "customers": "Customers",
     "more": "More",
     "logout": "Log out",
-    "sectionOperations": "Operations",
-    "sectionShop": "Shop"
+    "account": "My account"
   },
   "auth": {
     "loginTitle": "Sign in to {{brand}}",
@@ -55,14 +71,14 @@
     "shopName": "Shop name",
     "ownerName": "Your name",
     "username": "Username",
-    "password": "Password (min 8 characters)",
+    "password": "Password (min 6 characters)",
     "shopCode": "Shop code",
     "pin": "6-digit PIN",
     "signIn": "Sign in",
     "createShop": "Create new shop",
     "alreadyHaveShop": "Already have a shop? Sign in",
     "signupTitle": "Create your shop account",
-    "signupSubtitle": "No email needed. Works offline after setup.",
+    "signupSubtitle": "Set up in a minute. Works offline after setup.",
     "recoveryTitle": "Save your 10 recovery codes",
     "recoverySubtitle": "Write these down or take a photo. Each code works once if you forget your password.",
     "recoveryShopCode": "Your shop code for staff login:",
@@ -85,13 +101,37 @@
       "offlineFirstLogin": "Internet is needed to log in on this phone the first time.",
       "offlineSignup": "Internet is needed to create your shop.",
       "serverUnreachable": "Cannot reach the server. Try again in a minute.",
-      "missingShopData": "Your shop data is missing. Contact support."
+      "missingShopData": "Your shop data is missing. Contact support.",
+      "identifierInvalid": "Enter your username (3 to 20 characters) or a valid email"
     },
     "createMyShop": "Create my shop",
     "logIn": "Log in",
     "usernameHint": "Small letters, numbers, . or _ only (3–20 characters)",
     "details": "Details",
-    "offlineLogoutConfirm": "You are offline. Data on this phone stays safe, and will finish saving to the cloud when back online. Sign out anyway?"
+    "offlineLogoutConfirm": "You are offline. Data on this phone stays safe, and will finish saving to the cloud when back online. Sign out anyway?",
+    "passwordPlain": "Password",
+    "usernameOrEmail": "Username or email",
+    "forgotPassword": "Forgot password?",
+    "recoverWithWhatsApp": "Recover with WhatsApp instead",
+    "emailLabel": "Email",
+    "emailHint": "We'll send a code to confirm it. Used for password reset and sign-in alerts.",
+    "verifyEmailTitle": "Verify your email",
+    "verifyEmailSubtitle": "Enter the code we send you, so you can reset your password if you ever forget it.",
+    "skipForNow": "Skip for now",
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter your username or the email on your account. We'll email you a 6-digit code.",
+      "identifier": "Username or email",
+      "sendCode": "Send reset code",
+      "sentGeneric": "If an account with a verified email matches, we've sent a code. It can take a minute to arrive.",
+      "code": "6-digit code",
+      "newPassword": "New password",
+      "reset": "Reset password",
+      "tryAgain": "Didn't get a code? Try again",
+      "done": "Password updated. Sign in with your new password.",
+      "backToLogin": "Back to sign in",
+      "noEmailHelp": "No email on your account? Go back and use WhatsApp recovery or one of your recovery codes."
+    }
   },
   "onboarding": {
     "stepOf": "Step {{step}} of 4",
@@ -148,14 +188,7 @@
     "stuckAlert": "Some data is waiting to sync.",
     "errorCodeLine": "Could not save this item. Code {{code}}",
     "permissionDenied": "Not allowed for your role.",
-    "clientUpgradeReady": "New version ready — please restart the app.",
-    "dataStatusTitle": "Data status",
-    "lastUploadTime": "Last upload time",
-    "itemsWaiting": "Items waiting",
-    "itemsNeedingAttention": "Items needing attention",
-    "copyDiagnostics": "Copy diagnostics",
-    "copied": "Copied",
-    "dataStatusHint": "Last upload time, waiting items, and diagnostics"
+    "clientUpgradeReady": "New version ready — please restart the app."
   },
   "items": {
     "title": "Items",
@@ -190,8 +223,7 @@
       "categoryRequired": "Enter a category name",
       "invalidAmount": "Enter a valid amount in rupees",
       "imageFailed": "Could not process photo",
-      "saveFailed": "Could not save item",
-      "notFound": "Item not found"
+      "saveFailed": "Could not save item"
     },
     "changePhoto": "Change photo",
     "removePhoto": "Remove photo",
@@ -203,13 +235,7 @@
     "takePhoto": "Take photo",
     "chooseFromGallery": "Choose from gallery",
     "retakePhoto": "Retake",
-    "usePhoto": "Use photo",
-    "price": "Price",
-    "outOfStock": "Out of stock",
-    "flash": "Flash",
-    "cameraPermissionDenied": "Allow camera access to scan the label, or choose a photo from your gallery.",
-    "cameraUnavailable": "Camera unavailable. Choose a photo from your gallery instead.",
-    "scanToAdd": "Scan barcode to add"
+    "usePhoto": "Use photo"
   },
   "scanner": {
     "title": "Scan barcode",
@@ -245,10 +271,7 @@
     "testTitle": "Scanner check",
     "testHint": "Scan any barcode to verify your camera or scanner gun works.",
     "testButton": "Test barcode scanner",
-    "testSuccess": "Scanner working! Read code: {{code}}",
-    "torch": "Torch",
-    "permissionDenied": "Allow camera access to take a photo, or choose a photo from your gallery.",
-    "cameraUnavailable": "Camera unavailable. Choose a photo from your gallery instead."
+    "testSuccess": "Scanner working! Read code: {{code}}"
   },
   "stock": {
     "title": "Stock",
@@ -321,7 +344,16 @@
       "paymentMismatch": "Payment total must match bill total",
       "customerRequiredForCredit": "Select a customer for credit sale",
       "saveFailed": "Could not save bill"
-    }
+    },
+    "cashShort": "{{amount}} short",
+    "quickCash": "Quick cash amounts",
+    "exactCash": "Exact",
+    "upiQrAlt": "UPI payment QR code",
+    "upiScanToPay": "Scan to pay {{amount}}",
+    "addUpiId": "Add your UPI ID to show a payment QR",
+    "noItemsTitle": "No items yet",
+    "noItemsHint": "Add what you sell, then scan or search it here to make a bill.",
+    "noItemsStaffHint": "Ask the shop owner to add items before billing."
   },
   "receipt": {
     "print": "Print",
@@ -424,8 +456,7 @@
     "reports": "Reports & Day Close",
     "staff": "Staff & Permissions",
     "businesses": "Businesses",
-    "settings": "Settings",
-    "labels": "Labels"
+    "settings": "Settings"
   },
   "staff": {
     "title": "Staff & Permissions",
@@ -449,14 +480,14 @@
     }
   },
   "businesses": {
-    "errors": {
-      "duplicateName": "You already have a shop with this name."
-    },
     "add": "Add business",
     "type": "Business type",
     "save": "Create business",
     "active": "Active",
-    "switch": "Switch"
+    "switch": "Switch",
+    "errors": {
+      "duplicateName": "You already have a shop with this name."
+    }
   },
   "settings": {
     "address": "Shop address",
@@ -480,18 +511,9 @@
     "days15": "15 days",
     "loggedInDevices": "Logged-in devices",
     "logoutEverywhere": "Log out everywhere",
-    "confirmLogoutEverywhere": "Log out of all other devices? They will need to log in again.",
     "logoutDevice": "Log out device",
     "noOtherDevices": "No active devices recorded yet.",
-    "accountPlanTitle": "Account & plan",
-    "planActive": "Active",
-    "planEnded": "Ended",
-    "planTrial": "Trial: {{days}} days left",
-    "supportLabel": "Support",
-    "betaChip": "Beta",
-    "removeShop": "Remove this shop from this phone",
-    "confirmRemoveShop": "Remove this shop from this phone? Bills and items already uploaded stay safe on the server.",
-    "removeShopFailed": "Could not remove shop"
+    "manageDevicesLink": "Manage signed-in devices"
   },
   "reports": {
     "days1": "Today",
@@ -727,36 +749,202 @@
     "discardChanges": "Discard unsaved changes?",
     "saved": "Changes saved."
   },
-  "pwa": {
-    "install": {
-      "title": "Install app",
-      "body": "Add this app to your home screen and open it like any other app.",
-      "action": "Install app",
-      "installedChip": "Installed",
-      "installedBody": "This app is installed on this device. Open it from your home screen.",
-      "manualTitle": "How to install",
-      "stepsIos": "Tap the Share button, then choose \"Add to Home Screen\".",
-      "stepsAndroid": "Open your browser menu, then choose \"Install app\" or \"Add to Home screen\".",
-      "stepsDesktop": "Click the install icon in the address bar, or open the browser menu and choose \"Install\".",
-      "unsupported": "Open this page in Chrome or Safari to install the app.",
-      "benefitOffline": "Works with no internet",
-      "benefitFullScreen": "Opens full screen, without browser bars",
-      "benefitFast": "Starts faster from your home screen"
+  "account": {
+    "title": "Account",
+    "viewProfile": "View",
+    "memberSince": "Member since {{date}}",
+    "tabs": {
+      "profile": "Profile",
+      "security": "Security",
+      "devices": "Devices"
     },
-    "update": {
-      "title": "App updates",
-      "bodyAuto": "New versions install on their own. The app never updates in the middle of a sale.",
-      "bodyUnsupported": "This browser cannot update in the background. Reload the page to get the newest version.",
-      "chipUpToDate": "Up to date",
-      "chipChecking": "Checking",
-      "chipReady": "Update ready",
-      "readyNow": "A new version is ready.",
-      "heldForSale": "A new version is ready. It will install after this bill.",
-      "applyNow": "Update now",
-      "checkNow": "Check for updates",
-      "checking": "Checking...",
-      "versionLabel": "Version",
-      "lastCheckedLabel": "Last checked"
+    "roles": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "cashier": "Cashier"
+    },
+    "profile": {
+      "title": "Personal details",
+      "subtitle": "How you appear to your team and on receipts you create.",
+      "photo": "Profile photo",
+      "uploadPhoto": "Upload photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "name": "Full name",
+      "username": "Username",
+      "usernameHint": "Used to sign in. It can't be changed.",
+      "usernameHintStaff": "Used with your shop code and PIN to sign in.",
+      "phone": "Mobile number",
+      "phoneHint": "Optional. Include the country code, e.g. +91.",
+      "language": "App language",
+      "save": "Save changes",
+      "saved": "Profile saved",
+      "offlineNote": "You're offline. You can view your profile, and edit it when you're back online."
+    },
+    "email": {
+      "title": "Email address",
+      "subtitle": "Used for password reset codes and new sign-in alerts. Never shown to customers.",
+      "label": "Email",
+      "placeholder": "you@example.com",
+      "verified": "Verified",
+      "notVerified": "Not verified",
+      "change": "Change email",
+      "sendCode": "Send code",
+      "codeSentTo": "We sent a 6-digit code to {{email}}.",
+      "useDifferent": "Use a different email",
+      "enterCode": "6-digit code from your email",
+      "attemptsLeft_one": "{{count}} try left.",
+      "attemptsLeft_other": "{{count}} tries left.",
+      "verify": "Verify email",
+      "resendIn": "Resend code in {{seconds}}s",
+      "resend": "Resend code",
+      "verifiedDone": "Email verified",
+      "bannerBody": "Verify your email so you can reset your password if you forget it.",
+      "bannerAction": "Verify"
+    },
+    "security": {
+      "menuDesc": "Password, fingerprint login and app lock",
+      "passwordTitle": "Password",
+      "passwordSubtitle": "Change the password you use to sign in.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "mismatch": "Passwords don't match",
+      "signOutOthers": "Sign out of all other devices",
+      "change": "Change password",
+      "changed": "Password changed",
+      "changedSignedOut_one": "Password changed. Signed out of {{count}} other device.",
+      "changedSignedOut_other": "Password changed. Signed out of {{count}} other devices.",
+      "manageDevices": "See signed-in devices",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "strength0": "Too weak",
+      "strength1": "Weak",
+      "strength2": "Fair",
+      "strength3": "Good",
+      "strength4": "Strong",
+      "pinTitle": "Sign-in PIN",
+      "staffPinNote": "Your 6-digit PIN is managed by the shop owner. Ask them if you need it reset.",
+      "quickLoginSubtitle": "Sign in on this phone with your fingerprint or screen lock instead of typing.",
+      "noPasskeys": "Not set up on any device yet.",
+      "addedOn": "Added {{date}}"
+    },
+    "devices": {
+      "menuDesc": "See where you're signed in and sign out remotely",
+      "title": "Where you're signed in",
+      "subtitle": "Sign out any device you don't recognise or no longer use.",
+      "thisDevice": "This device",
+      "activeNow": "Active now",
+      "lastActive": "Last active {{time}}",
+      "signedIn": "Signed in {{date}}",
+      "signOut": "Sign out",
+      "signOutOthers": "Sign out all other devices",
+      "signOutOthersConfirm": "Every other device will be signed out and will need your password to sign in again. Bills already saved on them are kept.",
+      "signedOutOne": "Device signed out",
+      "signedOutOthers_one": "Signed out of {{count}} device",
+      "signedOutOthers_other": "Signed out of {{count}} devices",
+      "none": "No devices are signed in.",
+      "teamTitle": "Team devices",
+      "teamSubtitle": "Staff phones signed in to your shop.",
+      "noTeam": "No staff devices are signed in.",
+      "deviceCount_one": "{{count}} device",
+      "deviceCount_other": "{{count}} devices",
+      "signOutPerson": "Sign out all",
+      "signOutPersonTitle": "Sign out {{name}} everywhere?",
+      "signOutPersonBody": "{{name}} will be signed out on every device and must sign in again with the shop code and PIN.",
+      "signedOutPerson": "{{name}} was signed out everywhere",
+      "confirmTitle": "Sign out this device?",
+      "confirmBody": "{{device}} will be signed out within a minute. Bills already saved on it are kept.",
+      "offline": "Connect to the internet to see and manage your devices."
+    },
+    "errors": {
+      "offline": "You're offline. Connect to the internet and try again.",
+      "server_error": "Something went wrong. Please try again in a minute.",
+      "unauthorized": "Your session has expired. Please sign in again.",
+      "email_not_configured": "Email isn't set up for this app yet. Please contact support.",
+      "email_invalid": "Enter a valid email address.",
+      "email_in_use": "This email is already used by another account.",
+      "email_send_failed": "We couldn't send the email. Check the address and try again.",
+      "cooldown": "Please wait a moment before asking for another code.",
+      "rate_limited": "Too many codes requested. Please try again in an hour.",
+      "code_invalid": "That code isn't right.",
+      "code_expired": "This code has expired. Ask for a new one.",
+      "too_many_attempts": "Too many wrong tries. Ask for a new code.",
+      "password_short": "Password must be at least 6 characters.",
+      "wrong_password": "Your current password is wrong.",
+      "invalid_credentials": "Email or password is wrong.",
+      "forbidden": "Only the shop owner can do this.",
+      "phone_invalid": "Enter a valid mobile number with country code, e.g. +91 98765 43210.",
+      "avatar_invalid": "That photo couldn't be used. Please try another one.",
+      "name_invalid": "Name must be 1 to 60 characters."
     }
+  },
+  "billDone": {
+    "reopenedTitle": "Bill details",
+    "voided": "Voided",
+    "changeDue": "Give back {{amount}} change",
+    "coinsEarned_one": "+{{count}} coin",
+    "coinsEarned_other": "+{{count}} coins",
+    "coinBalance_one": "Balance {{count}} coin",
+    "coinBalance_other": "Balance {{count}} coins",
+    "sendTitle": "Send bill to customer",
+    "sendWhatsAppTo": "Send on WhatsApp to {{name}}",
+    "waNumberLabel": "Customer's WhatsApp number",
+    "waNumberHint": "Leave empty to pick a chat in WhatsApp.",
+    "invalidNumber": "Enter a valid 10-digit mobile number.",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "qr": "QR code",
+    "qrAlt": "QR code that opens this bill",
+    "qrHint": "The customer scans this with their phone camera to open the bill.",
+    "linkPending": "The link works once this bill syncs. Keep the internet on.",
+    "copyManually": "Copy this link and send it to the customer:",
+    "billLink": "Bill link",
+    "scanNextHint": "Press Enter or scan the next item to start a new bill."
+  },
+  "recentBills": {
+    "title": "Recent bills",
+    "walkIn": "Walk-in customer"
+  },
+  "setup": {
+    "progress": "{{done}} of {{total}} done",
+    "addItem": "Add your first item",
+    "addItemHint": "Name, price and barcode. Takes a minute.",
+    "upi": "Add your UPI ID",
+    "upiHint": "Customers scan a QR to pay the exact amount.",
+    "firstBill": "Make your first bill",
+    "firstBillHint": "Scan or search an item on this screen.",
+    "share": "Send a bill to a customer",
+    "shareHint": "On WhatsApp, as a QR code, or printed.",
+    "install": "Install the app on this device",
+    "installHint": "Opens in one tap and works without internet.",
+    "doneSr": "done"
+  },
+  "publicBill": {
+    "notFoundHint": "If the shop just made this bill, it can take a minute to show up here.",
+    "checkingAgain": "Checking again…",
+    "tryAgain": "Try again",
+    "gstin": "GSTIN",
+    "billNo": "Bill",
+    "cancelled": "This bill was cancelled by the shop.",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "roundOff": "Round off",
+    "paidBy": "Paid by",
+    "methods": {
+      "cash": "Cash",
+      "upi": "UPI",
+      "credit": "Credit (pay later)"
+    },
+    "youSaved": "You saved {{amount}} on this bill",
+    "coinsEarned_one": "You earned {{count}} coin on this bill",
+    "coinsEarned_other": "You earned {{count}} coins on this bill",
+    "coinsUseNext": "Use them on your next visit.",
+    "thanks": "Thank you for shopping with us!",
+    "savePdf": "Save PDF",
+    "callShop": "Call shop",
+    "messageShop": "WhatsApp shop",
+    "waShopText": "Hello, I have a question about bill {{billNo}}.",
+    "poweredBy": "Bill made with {{brand}}, the billing app for small shops"
   }
 }

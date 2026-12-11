@@ -24,3 +24,4 @@ export * from './phone.js';
 export * from './otp.js';
 export * from './waSafety.js';
 export * from './waTemplates.js';
+export * from './account.js';

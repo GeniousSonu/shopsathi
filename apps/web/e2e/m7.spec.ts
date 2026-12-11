@@ -12,7 +12,7 @@ test('M7: Customer capture, coin earn, capped redemption, and public bill coin b
   await page.getByRole('link', { name: 'Add item' }).click();
   await page.getByLabel('Product name').fill('Shoe 600');
   await page.getByLabel('Selling price (₹)').fill('600');
-  await page.getByLabel('Barcode').fill('8907777777771');
+  await page.getByLabel('Barcode').fill('8907777777772');
   await page.getByRole('button', { name: 'Save item' }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByText('Shoe 600')).toBeVisible();
@@ -31,7 +31,7 @@ test('M7: Customer capture, coin earn, capped redemption, and public bill coin b
 
   // Bill 1: ₹600 -> earns 10 coins
   await page.getByRole('link', { name: 'Bill' }).click();
-  await page.getByLabel('Type barcode or SKU').fill('8907777777771');
+  await page.getByLabel('Type barcode or SKU').fill('8907777777772');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByLabel('Customer (optional, phone or name)').fill('3210');
   await page.getByRole('button', { name: /Sita Devi/ }).click();
@@ -45,7 +45,7 @@ test('M7: Customer capture, coin earn, capped redemption, and public bill coin b
 
   // Bill 2: ₹1,200 (qty 2), try redeeming 51 -> clamped to max 10
   await page.goto('/bill');
-  await page.getByLabel('Type barcode or SKU').fill('8907777777771');
+  await page.getByLabel('Type barcode or SKU').fill('8907777777772');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Increase quantity' }).click();
   await page.getByLabel('Customer (optional, phone or name)').fill('3210');

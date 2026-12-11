@@ -68,7 +68,16 @@ export function useAction<TArgs extends unknown[], TResult>(
     [fn, i18n, options, t],
   );
 
-  return { run, pending, error, successMessage, clear };
+  const setErrorKey = useCallback(
+    (key: string, code?: string) =>
+      setError({
+        message: i18n.exists(key) ? t(key) : t(options.fallbackErrorKey ?? 'errors.actionFailed'),
+        code,
+      }),
+    [i18n, options.fallbackErrorKey, t],
+  );
+
+  return { run, pending, error, successMessage, clear, setError: setErrorKey };
 }
 
 /**

@@ -52,7 +52,7 @@ First customer: the product owner's uncle, who runs a shoe store at a rural rail
 - Online store, delivery, or customer-facing shopping app.
 - Payment gateway integration or automatic UPI confirmation.
 - GST filing, e-invoicing, or e-way bills. (Optional GSTIN and tax fields may be stored; no compliance features.)
-- Email system, SMS OTP, or paid official WhatsApp Business API. (Unofficial WhatsApp automation and WhatsApp OTP via a self-hosted `@whiskeysockets/baileys` gateway are in scope as an optional, gracefully degrading layer.)
+- Marketing email, SMS OTP, or paid official WhatsApp Business API. (2026-12-11, owner instruction: transactional account email — verification codes, password reset codes and new sign-in alerts for owners — is IN scope; see M17.) (Unofficial WhatsApp automation and WhatsApp OTP via a self-hosted `@whiskeysockets/baileys` gateway are in scope as an optional, gracefully degrading layer.)
 - Native iOS or Android apps (a TWA wrapper may come later).
 - Multi-owner shared coin network across different owners.
 - Supplier purchase orders, accounting, payroll.
@@ -97,7 +97,7 @@ Permissions are stored as a JSON flag set per membership, with the three roles a
 ## 4. Constraints (non-negotiable)
 
 - **Cost:** Everything free. No paid services, no domain purchase. Hosted on a free `*.pages.dev` address.
-- **No email system.** No email verification, no email notifications.
+- **Email (updated 2026-12-11):** Owners give an email at sign-up and verify it with a 6-digit code. Email is used only for verification, password reset codes and new sign-in alerts, via a free-tier provider (Brevo or Resend). No marketing or receipt email. Staff never need email.
 - **Devices:** Primarily low/mid-range Android phones, Chrome. Poor and intermittent internet.
 - **Users:** Non-technical. Large touch targets, few screens, icons plus words.
 - **Languages:** English, Hindi, Bengali, Odia — full coverage.
@@ -208,7 +208,9 @@ Snapshots: bills copy product name, price and cost at sale time so later edits n
 
 Each feature lists behavior and acceptance criteria (AC).
 
-### 8.1 Accounts and login (no email)
+### 8.1 Accounts and login
+
+> Updated by M17 (2026-12-11): owners sign in with username **or verified email**; sign-up collects name + email and asks for a 6-digit email code (skippable, then nudged by a banner); password reset by emailed code; Account page with profile, security and signed-in devices. The username + synthetic-email Supabase Auth model below is unchanged.
 
 - Owner sign-up: shop/business name, owner name, username, password (min 8) or 6-digit PIN option, language. Creates organization and first business.
 - Supabase Auth with synthetic email `{username}@shop.local` (never shown, never mailed). Email confirmation OFF.
@@ -548,7 +550,7 @@ DO
 
 DO NOT
 
-- Add paid services, email, SMS, or a custom domain dependency.
+- Add paid services, marketing email, SMS, or a custom domain dependency.
 - Use floats for money, or compute coins in components.
 - Delete financial records, or silently edit past bills.
 - Put secrets, phone numbers or amounts in analytics, logs or the repo.

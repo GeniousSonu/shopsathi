@@ -19,13 +19,9 @@ import './styles/index.css';
 import App from './App';
 import { migrateLegacyLocalData } from './lib/dbMigration';
 import { installGlobalErrorHandlers } from './lib/globalErrors';
-import { initPwaInstall } from './lib/pwaInstall';
+import './lib/installPrompt';
 
 installGlobalErrorHandlers();
-
-// Must run before React mounts: the browser fires `beforeinstallprompt` early and only
-// once, so a listener added later would miss it and the install button would never appear.
-initPwaInstall();
 
 void migrateLegacyLocalData().finally(() => {
   createRoot(document.getElementById('root')!).render(

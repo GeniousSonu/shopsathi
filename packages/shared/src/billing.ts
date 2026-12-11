@@ -174,3 +174,18 @@ export function buildUpiUri(params: {
   });
   return `upi://pay?${query.toString()}`;
 }
+
+/**
+ * Cash amounts a customer is likely to hand over for a bill (paise), smallest first:
+ * the exact total, then the next round amounts in common Indian notes (10/50/100/500).
+ * Used for one-tap "cash received" chips at the counter. Max 4 values.
+ */
+export function suggestCashTendered(totalPaise: Paise): Paise[] {
+  if (!Number.isSafeInteger(totalPaise) || totalPaise <= 0) return [];
+  const rupees = Math.ceil(totalPaise / 100);
+  const up = (step: number) => Math.ceil(rupees / step) * step;
+  const next500 = up(500);
+  const candidates = [up(10), up(50), up(100), next500, next500 + 500].map((r) => r * 100);
+  const above = [...new Set(candidates.filter((p) => p > totalPaise))].sort((a, b) => a - b);
+  return [totalPaise, ...above.slice(0, 3)];
+}

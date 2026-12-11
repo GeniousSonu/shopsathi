@@ -9,11 +9,14 @@ import {
   ClipboardList,
   Loader2,
   LogOut,
+  MonitorSmartphone,
   RotateCcw,
   Settings,
+  ShieldCheck,
   Tag,
   UserCog,
 } from 'lucide-react';
+import { Avatar } from '../../components/Avatar';
 import { useAuth } from '../auth/AuthContext';
 import { db } from '../../lib/db';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
@@ -21,7 +24,7 @@ import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 export function MorePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { session, logout } = useAuth();
+  const { session, profile, logout } = useAuth();
   const isOnline = useOnlineStatus();
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -81,6 +84,20 @@ export function MorePage() {
   ].filter((item) => item.show);
 
   const appAccount = [
+    {
+      to: '/account/security',
+      label: t('account.tabs.security'),
+      desc: t('account.security.menuDesc'),
+      icon: ShieldCheck,
+      show: true,
+    },
+    {
+      to: '/account/devices',
+      label: t('account.tabs.devices'),
+      desc: t('account.devices.menuDesc'),
+      icon: MonitorSmartphone,
+      show: true,
+    },
     {
       to: '/settings',
       label: t('more.settings'),
@@ -150,6 +167,30 @@ export function MorePage() {
   return (
     <section className="mx-auto max-w-[760px] space-y-6">
       <h1 className="text-title text-ink">{t('nav.more')}</h1>
+
+      {session && (
+        <Link
+          to="/account"
+          className="flex items-center gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:bg-surface-2/60"
+        >
+          <Avatar
+            name={profile?.displayName || session.displayName}
+            src={profile?.avatarUrl}
+            size="lg"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-heading text-ink">
+              {profile?.displayName || session.displayName}
+            </p>
+            <p className="truncate text-caption text-ink-2">
+              @{session.username} · {t(`account.roles.${session.role}`)}
+            </p>
+          </div>
+          <span className="shrink-0 text-label font-medium text-accent">
+            {t('account.viewProfile')}
+          </span>
+        </Link>
+      )}
 
       {renderGroup('Operations', operations)}
       {renderGroup('Management', management)}

@@ -19,9 +19,12 @@ test.describe('Product photos: live camera, offline saving, thumbnails, and 360p
 
     await page.goto('/signup');
     await page.getByLabel('Shop name').fill('Photo Shop');
+    await page.getByLabel('Your name').fill('Test Owner');
+    await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page.getByLabel('Username').fill('photoowner');
     await page.locator('#signup-password').fill('secret1234');
     await page.locator('button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
     await expect(page.getByRole('heading', { name: 'What kind of shop is this?' })).toBeVisible();
     await page.getByRole('button', { name: 'Shoe store' }).click();
 
@@ -72,9 +75,12 @@ test.describe('Product photos: live camera, offline saving, thumbnails, and 360p
 
     await page.goto('/signup');
     await page.getByLabel('Shop name').fill('Offline Photo Shop');
+    await page.getByLabel('Your name').fill('Test Owner');
+    await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page.getByLabel('Username').fill('offphoto');
     await page.locator('#signup-password').fill('secret1234');
     await page.locator('button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
     await page.getByRole('button', { name: 'Shoe store' }).click();
 
     await context.setOffline(true);

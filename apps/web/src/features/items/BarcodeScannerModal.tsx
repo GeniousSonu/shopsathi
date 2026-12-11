@@ -25,7 +25,13 @@ export type ScanFeedback =
   | { status: 'captured'; code: string };
 
 type ScannerUiState =
-  'ready' | 'scanning' | 'added' | 'captured' | 'not_found' | 'non_product_qr' | 'camera_error';
+  | 'ready'
+  | 'scanning'
+  | 'added'
+  | 'captured'
+  | 'not_found'
+  | 'non_product_qr'
+  | 'camera_error';
 
 interface BarcodeScannerModalProps {
   open: boolean;
@@ -132,6 +138,7 @@ export function BarcodeScannerModal({
 
     try {
       const result = await onScanRef.current(code);
+
       if (result && result.status === 'not_found') {
         stopCamera();
         setFeedback(result);
@@ -141,11 +148,15 @@ export function BarcodeScannerModal({
       if (result && result.status === 'added') {
         setFeedback(result);
         if (scanMany) {
-          setContinuousToast(`${result.productName}${result.detail ? ` (${result.detail})` : ''}`);
+          setContinuousToast(
+            `${result.productName}${result.detail ? ` (${result.detail})` : ''}`,
+          );
           setUiState('ready');
           return;
         }
-        if (pauseAfterScan && !allowContinuous) {
+        // If allowContinuous is enabled but user hasn't checked "Scan many items",
+        // or if legacy pauseAfterScan is set, pause on result card
+        if (pauseAfterScan || allowContinuous) {
           setUiState('added');
           return;
         }
@@ -161,11 +172,11 @@ export function BarcodeScannerModal({
       }
       setUiState('captured');
       onCloseRef.current();
-    } catch {
-      // Never leave the scanner stuck on "Scanning..." if the lookup fails: stop the camera
-      // and show the not-found card so the cashier can retype the code or add the item.
+    } catch (err) {
+      // Handle unexpected errors from onScan callback
+      const errorCode = err instanceof Error ? err.message : 'scan.error';
       stopCamera();
-      setFeedback({ status: 'not_found', code });
+      setFeedback({ status: 'not_found', code: errorCode });
       setUiState('not_found');
     } finally {
       processingRef.current = false;

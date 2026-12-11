@@ -99,9 +99,12 @@ test.describe('Part B: Passkey quick login & offline quick unlock (Virtual Authe
 
     await page.goto('/signup');
     await page.getByLabel('Shop name').fill('PK Shop');
+    await page.getByLabel('Your name').fill('Test Owner');
+    await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page.getByLabel('Username').fill('pkowner');
     await page.locator('#signup-password').fill('secret1234');
     await page.locator('button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
     await page.getByRole('button', { name: 'Shoe store' }).click();
 
     // One-time passkey prompt card appears on BillPage

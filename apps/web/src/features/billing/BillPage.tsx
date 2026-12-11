@@ -2,32 +2,25 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import {
-  Check,
-  ExternalLink,
-  MessageCircle,
   Minus,
+  PackagePlus,
   PauseCircle,
   PlayCircle,
   Plus,
-  Printer,
   ScanBarcode,
   Trash2,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  BRAND,
   DEFAULT_COIN_RULES,
-  SUPPORTED_LANGUAGES,
   buildUpiUri,
   calculateBill,
   formatINR,
-  getPublicBaseUrl,
   hasPermission,
   rupeesToPaise,
+  suggestCashTendered,
   type CartLineInput,
   type PaymentEntryInput,
-  type ReceiptModel,
-  type SupportedLanguage,
 } from '@tillivo/shared';
 import { useAuth } from '../auth/AuthContext';
 import { setBusy } from '../../lib/appBusy';
@@ -36,11 +29,12 @@ import { PasskeyPromptCard } from '../auth/PasskeyPromptCard';
 import { catalogRepo, type VariantWithProduct } from '../../data/repos/catalogRepo';
 import { billRepo, type CompletedBillBundle } from '../../data/repos/billRepo';
 import { customerRepo } from '../../data/repos/customerRepo';
-import { printReceipt } from '../../device/printer';
-import { shareBill } from '../../device/whatsapp';
-import { whatsappRepo, type WaSessionView } from '../../data/repos/whatsappRepo';
+import { whatsappRepo } from '../../data/repos/whatsappRepo';
 import { BarcodeScannerModal, type ScanFeedback } from '../items/BarcodeScannerModal';
 import { ProductSearchPicker } from './ProductSearchPicker';
+import { BillDone } from './BillDone';
+import { RecentBills } from './RecentBills';
+import { SetupChecklist } from './SetupChecklist';
 import { useScannerGun } from '../../device/scannerGun';
 import { ProductThumbnail } from '../items/ProductThumbnail';
 import type { LocalCustomer, LocalHeldBill } from '../../lib/db';
@@ -59,6 +53,7 @@ export function BillPage() {
   const [syncIssueDismissed, setSyncIssueDismissed] = useState(false);
 
   const [catalog, setCatalog] = useState<VariantWithProduct[]>([]);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [heldBills, setHeldBills] = useState<LocalHeldBill[]>([]);
   const [cart, setCart] = useState<CartRow[]>([]);
   const [billDiscountRupees, setBillDiscountRupees] = useState('');
@@ -101,11 +96,10 @@ export function BillPage() {
   const [splitCash, setSplitCash] = useState('');
   const [upiQrDataUrl, setUpiQrDataUrl] = useState<string | null>(null);
   const [completedBundle, setCompletedBundle] = useState<CompletedBillBundle | null>(null);
+  const [changeDuePaise, setChangeDuePaise] = useState(0);
+  const [reopened, setReopened] = useState(false);
 
-  // WhatsApp & OTP state
-  const [waSession, setWaSession] = useState<WaSessionView | null>(null);
-  const [waOutboxId, setWaOutboxId] = useState<string | null>(null);
-  const [waMsgStatus, setWaMsgStatus] = useState<string | null>(null);
+  // WhatsApp OTP state (coin redemption)
   const [otpModalOpen, setOtpModalOpen] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [otpError, setOtpError] = useState<string | null>(null);
@@ -131,6 +125,7 @@ export function BillPage() {
   );
 
   const canViewCost = hasPermission(membership, 'can_view_cost_profit');
+  const canEditProducts = hasPermission(membership, 'can_edit_products');
 
   const loadData = useCallback(async () => {
     if (!session) return;
@@ -139,6 +134,7 @@ export function BillPage() {
       billRepo.listHeldBills(session.activeBusinessId),
     ]);
     setCatalog(list);
+    setCatalogLoaded(true);
     setHeldBills(held);
 
     if (session.role === 'owner') {
@@ -258,29 +254,58 @@ export function BillPage() {
 
   const handleBarcodeAdd = async (code: string): Promise<ScanFeedback> => {
     if (!session) return { status: 'not_found', code };
-    const found = await catalogRepo.findVariantByBarcode(
-      session.activeBusinessId,
-      code,
-      canViewCost,
-    );
-    if (!found) {
-      setLastAddedNotice(null);
-      setError(t('bill.errors.itemNotFound', { code }));
-      return { status: 'not_found', code };
+    try {
+      const found = await catalogRepo.findVariantByBarcode(
+        session.activeBusinessId,
+        code,
+        canViewCost,
+      );
+      if (!found) {
+        setLastAddedNotice(null);
+        setError(t('bill.errors.itemNotFound', { code }));
+        return { status: 'not_found', code };
+      }
+      addVariantToCart(found);
+      const price = formatINR(found.variant.pricePaise);
+      setLastAddedNotice({ name: found.product.name, price });
+      return {
+        status: 'added',
+        productName: found.product.name,
+        detail: price,
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'scan.error';
+      setError(message);
+      return { status: 'not_found', code: message };
     }
-    addVariantToCart(found);
-    const price = formatINR(found.variant.pricePaise);
-    setLastAddedNotice({ name: found.product.name, price });
-    return {
-      status: 'added',
-      productName: found.product.name,
-      detail: price,
-    };
+  };
+
+  const startNewBill = useCallback(() => {
+    setCompletedBundle(null);
+    setSelectedCustomer(null);
+    setRedeemCoins(0);
+    setOtpVerifiedToken(null);
+    setChangeDuePaise(0);
+    setReopened(false);
+    setLastAddedNotice(null);
+    setError(null);
+    setStep('cart');
+  }, []);
+
+  const openRecentBill = async (billId: string) => {
+    const bundle = await billRepo.getBillBundle(billId);
+    if (!bundle) return;
+    setCompletedBundle(bundle);
+    setChangeDuePaise(0);
+    setReopened(true);
+    setStep('done');
   };
 
   useScannerGun({
-    enabled: !scannerOpen && !isReadOnly && step === 'cart',
+    enabled: !scannerOpen && !isReadOnly && (step === 'cart' || step === 'done'),
     onScan: (code) => {
+      // Scanning on the "Bill saved" screen starts the next bill right away.
+      if (step === 'done') startNewBill();
       void handleBarcodeAdd(code);
     },
   });
@@ -303,24 +328,10 @@ export function BillPage() {
   };
 
   useEffect(() => {
-    if (!session) return;
-    void whatsappRepo.getSessionStatus(session.orgId).then(setWaSession);
-  }, [session, step]);
-
-  useEffect(() => {
     if (otpResendSec <= 0) return;
     const t = setTimeout(() => setOtpResendSec((s) => Math.max(0, s - 1)), 1000);
     return () => clearTimeout(t);
   }, [otpResendSec]);
-
-  useEffect(() => {
-    if (!waOutboxId || !['queued', 'claimed', 'sent'].includes(waMsgStatus ?? '')) return;
-    const timer = setInterval(async () => {
-      const st = await whatsappRepo.getOutboxStatus(waOutboxId);
-      if (st) setWaMsgStatus(st.status);
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [waOutboxId, waMsgStatus]);
 
   const startRedeemOtp = async () => {
     if (!session || !selectedCustomer) return;
@@ -474,6 +485,12 @@ export function BillPage() {
     setError(null);
 
     const total = billCalc.totals.totalPaise;
+    if (payMethod === 'cash' && cashShortPaise > 0) {
+      setError(
+        t('bill.cashShort', { amount: formatINR(cashShortPaise, { locale: i18n.language }) }),
+      );
+      return;
+    }
     let payments: PaymentEntryInput[] = [];
 
     if (payMethod === 'cash') {
@@ -503,10 +520,13 @@ export function BillPage() {
         approvedBy,
       });
       setCompletedBundle(bundle);
+      setChangeDuePaise(payMethod === 'cash' ? cashChangePaise : 0);
+      setReopened(false);
       setCart([]);
       setBillDiscountRupees('');
       setRedeemCoins(0);
       setApprovedBy(null);
+      setLastAddedNotice(null);
       setStep('done');
       await loadData();
     } catch (err) {
@@ -515,175 +535,23 @@ export function BillPage() {
   };
 
   const quickSellItems = catalog.filter((c) => c.product.quickSell);
-  const cashChangePaise = Math.max(0, safePaise(cashReceived) - billCalc.totals.totalPaise);
+  // An empty "cash received" box means the customer paid the exact amount.
+  const cashGivenPaise = cashReceived.trim()
+    ? safePaise(cashReceived)
+    : billCalc.totals.totalPaise;
+  const cashChangePaise = Math.max(0, cashGivenPaise - billCalc.totals.totalPaise);
+  const cashShortPaise = Math.max(0, billCalc.totals.totalPaise - cashGivenPaise);
 
-  if (step === 'done' && completedBundle) {
-    const lang: SupportedLanguage = (SUPPORTED_LANGUAGES as readonly string[]).includes(
-      i18n.language,
-    )
-      ? (i18n.language as SupportedLanguage)
-      : 'en';
-    const receiptModel: ReceiptModel = {
-      businessName: business?.name ?? BRAND.name,
-      businessAddress: business?.address ?? '',
-      businessPhone: business?.phone ?? '',
-      gstin: business?.gstin ?? null,
-      billNo: completedBundle.bill.billNo,
-      createdAtIso: completedBundle.bill.createdAt,
-      items: completedBundle.items.map((i) => ({
-        name: i.nameSnapshot,
-        size: i.attributesSnapshot.size,
-        qty: i.qty,
-        mrpPaise: i.mrpPaise,
-        lineTotalPaise: i.lineTotalPaise,
-      })),
-      subtotalPaise: completedBundle.bill.subtotalPaise,
-      discountPaise:
-        completedBundle.bill.itemDiscountPaise + completedBundle.bill.billDiscountPaise,
-      coinDiscountPaise: completedBundle.bill.coinDiscountPaise,
-      coinsRedeemed: completedBundle.bill.coinRedeemed,
-      coinsEarned: completedBundle.earnedCoins,
-      totalPaise: completedBundle.bill.totalPaise,
-      paymentSummary: completedBundle.payments
-        .map((p) => `${p.method.toUpperCase()}: ${formatINR(p.amountPaise, { locale: lang })}`)
-        .join(' + '),
-      footer: business?.receiptFooter ?? '',
-      publicUrl: `${getPublicBaseUrl(import.meta.env.VITE_PUBLIC_BASE_URL as string | undefined)}/b/${completedBundle.bill.publicToken}`,
-      language: lang,
-    };
-
+  if (step === 'done' && completedBundle && session) {
     return (
-      <section className="mx-auto max-w-[1280px] space-y-4">
-        <div className="rounded-md border border-border bg-surface p-5 text-center space-y-4">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-success-soft text-success">
-            <Check className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
-          </div>
-          <h1 className="text-title text-ink">{t('bill.doneTitle')}</h1>
-          <p className="text-label text-ink-2 tabular-nums">{completedBundle.bill.billNo}</p>
-          <p className="text-display text-ink tabular-nums">
-            {formatINR(completedBundle.bill.totalPaise, { locale: i18n.language })}
-          </p>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                void printReceipt(receiptModel, { paperWidth: business?.printerPaper ?? 58 })
-              }
-              className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch px-3 text-label text-ink"
-            >
-              <Printer className="h-5 w-5 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
-              <span>{t('receipt.print')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={async () => {
-                const canAutoSend =
-                  waSession?.status === 'connected' &&
-                  waSession.gatewayOnline &&
-                  selectedCustomer?.customer.whatsappOk &&
-                  !waOutboxId;
-
-                if (canAutoSend && session && business && selectedCustomer) {
-                  const res = await whatsappRepo.queueOutboxMessage({
-                    orgId: session.orgId,
-                    businessId: business.id,
-                    toPhone: selectedCustomer.customer.phone,
-                    kind: 'bill',
-                    templateKey: 'bill',
-                    params: {
-                      shopName: business.name,
-                      billNo: completedBundle.bill.billNo,
-                      total: formatINR(completedBundle.bill.totalPaise, { locale: lang }),
-                      coinsLine:
-                        completedBundle.earnedCoins > 0
-                          ? `Coins +${completedBundle.earnedCoins}`
-                          : '',
-                      billUrl: receiptModel.publicUrl ?? '',
-                    },
-                    lang,
-                    dedupeKey: `bill-${completedBundle.bill.id}`,
-                  });
-                  if (res.ok && res.outboxId) {
-                    setWaOutboxId(res.outboxId);
-                    setWaMsgStatus('queued');
-                    return;
-                  }
-                }
-
-                shareBill({
-                  model: receiptModel,
-                  customerPhone: selectedCustomer?.customer.phone,
-                });
-              }}
-              className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface min-h-touch px-3 text-label text-ink"
-            >
-              <MessageCircle
-                className="h-5 w-5 text-success"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>{waMsgStatus ? t(`wa.msgStatus.${waMsgStatus}`) : t('receipt.whatsapp')}</span>
-            </button>
-          </div>
-
-          {waMsgStatus && (
-            <div className="flex items-center justify-center gap-2 text-caption">
-              <span
-                className={`rounded-sm px-2 py-0.5 ${
-                  waMsgStatus === 'failed'
-                    ? 'bg-danger-soft text-danger'
-                    : waMsgStatus === 'delivered' || waMsgStatus === 'read'
-                      ? 'bg-success-soft text-success'
-                      : 'bg-accent-soft text-accent'
-                }`}
-                data-testid="wa-msg-status-chip"
-              >
-                {t(`wa.msgStatus.${waMsgStatus}`)}
-              </span>
-              {waMsgStatus === 'failed' && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    shareBill({
-                      model: receiptModel,
-                      customerPhone: selectedCustomer?.customer.phone,
-                    })
-                  }
-                  className="text-accent underline"
-                >
-                  {t('wa.sendManually')}
-                </button>
-              )}
-            </div>
-          )}
-
-          <Link
-            to={`/b/${completedBundle.bill.publicToken}`}
-            className="inline-flex w-full items-center justify-center gap-1.5 min-h-touch text-label text-accent"
-          >
-            <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t('receipt.viewPublic')}</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => {
-              setCompletedBundle(null);
-              setSelectedCustomer(null);
-              setRedeemCoins(0);
-              setWaOutboxId(null);
-              setWaMsgStatus(null);
-              setOtpVerifiedToken(null);
-              setStep('cart');
-            }}
-            className="inline-flex w-full items-center justify-center rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
-          >
-            {t('bill.newBill')}
-          </button>
-        </div>
-      </section>
+      <BillDone
+        bundle={completedBundle}
+        business={business}
+        orgId={session.orgId}
+        changeDuePaise={changeDuePaise}
+        reopened={reopened}
+        onNewBill={startNewBill}
+      />
     );
   }
 
@@ -697,18 +565,6 @@ export function BillPage() {
               {formatINR(billCalc.totals.totalPaise, { locale: i18n.language })}
             </span>
           </div>
-
-          {lastAddedNotice && !error && (
-            <div
-              role="status"
-              className="rounded-sm bg-success-soft px-3 py-2 text-label font-medium text-success"
-            >
-              {t('scanner.addedToBill', {
-                name: lastAddedNotice.name,
-                price: lastAddedNotice.price,
-              })}
-            </div>
-          )}
 
           {error && (
             <div
@@ -747,13 +603,57 @@ export function BillPage() {
                 type="text"
                 inputMode="decimal"
                 value={cashReceived}
-                onChange={(e) => setCashReceived(e.target.value)}
+                onChange={(e) => {
+                  setCashReceived(e.target.value);
+                  setError(null);
+                }}
+                onFocus={(e) => e.target.select()}
+                aria-describedby="cash-change"
                 className="w-full h-12 rounded-md border border-border bg-surface px-3 text-right text-body text-ink tabular-nums"
               />
-              <p className="text-label text-ink-2 tabular-nums">
-                {t('bill.changeToReturn', {
-                  amount: formatINR(cashChangePaise, { locale: i18n.language }),
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t('bill.quickCash')}>
+                {suggestCashTendered(billCalc.totals.totalPaise).map((paise, idx) => {
+                  const selected = cashGivenPaise === paise;
+                  return (
+                    <button
+                      key={paise}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setCashReceived(String(paise / 100));
+                        setError(null);
+                      }}
+                      className={`rounded-md border px-3 min-h-touch text-label tabular-nums ${
+                        selected
+                          ? 'border-accent bg-accent-soft text-accent'
+                          : 'border-border bg-surface text-ink hover:bg-surface-2'
+                      }`}
+                    >
+                      {idx === 0
+                        ? t('bill.exactCash')
+                        : formatINR(paise, { locale: i18n.language })}
+                    </button>
+                  );
                 })}
+              </div>
+              <p
+                id="cash-change"
+                aria-live="polite"
+                className={`text-heading tabular-nums ${
+                  cashShortPaise > 0
+                    ? 'text-danger'
+                    : cashChangePaise > 0
+                      ? 'text-warning'
+                      : 'text-ink-2'
+                }`}
+              >
+                {cashShortPaise > 0
+                  ? t('bill.cashShort', {
+                      amount: formatINR(cashShortPaise, { locale: i18n.language }),
+                    })
+                  : t('bill.changeToReturn', {
+                      amount: formatINR(cashChangePaise, { locale: i18n.language }),
+                    })}
               </p>
             </div>
           )}
@@ -784,8 +684,32 @@ export function BillPage() {
 
           {(payMethod === 'upi' || payMethod === 'split') && (
             <div className="rounded-md border border-border bg-surface-2 p-3 text-center space-y-2">
-              {upiQrDataUrl ? (
-                <img src={upiQrDataUrl} alt="UPI QR" className="mx-auto h-40 w-40" />
+              {upiQrDataUrl && business?.upiId ? (
+                <>
+                  <img
+                    src={upiQrDataUrl}
+                    alt={t('bill.upiQrAlt')}
+                    className="mx-auto h-48 w-48 rounded-sm bg-surface p-1.5"
+                  />
+                  <p className="text-heading text-ink tabular-nums">
+                    {t('bill.upiScanToPay', {
+                      amount: formatINR(
+                        payMethod === 'upi'
+                          ? billCalc.totals.totalPaise
+                          : Math.max(0, billCalc.totals.totalPaise - safePaise(splitCash)),
+                        { locale: i18n.language },
+                      ),
+                    })}
+                  </p>
+                  <p className="text-caption text-ink-2 break-all">{business.upiId}</p>
+                </>
+              ) : session?.role === 'owner' ? (
+                <Link
+                  to="/settings#set-upi"
+                  className="inline-flex items-center justify-center rounded-md border border-accent-border bg-surface px-3 min-h-touch text-label font-medium text-accent"
+                >
+                  {t('bill.addUpiId')}
+                </Link>
               ) : (
                 <p className="text-label text-ink-2">{t('bill.noUpiId')}</p>
               )}
@@ -803,8 +727,9 @@ export function BillPage() {
             </button>
             <button
               type="button"
+              disabled={payMethod === 'cash' && cashShortPaise > 0}
               onClick={() => void handleCompleteSale()}
-              className="flex-1 rounded-md bg-accent hover:bg-accent-hover min-h-[56px] px-4 text-body font-semibold text-on-accent"
+              className="flex-1 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-50 min-h-[56px] px-4 text-body font-semibold text-on-accent"
             >
               {t('bill.confirmPayment')}
             </button>
@@ -818,6 +743,9 @@ export function BillPage() {
     <section className="mx-auto max-w-[1280px] space-y-3 pb-24">
       <RecoveryBannerCard />
       <PasskeyPromptCard />
+      {session?.role === 'owner' && cart.length === 0 && (
+        <SetupChecklist businessId={session.activeBusinessId} upiSet={Boolean(business?.upiId)} />
+      )}
       {session?.role === 'owner' && syncIssueAlert && !syncIssueDismissed && (
         <div
           role="status"
@@ -989,9 +917,38 @@ export function BillPage() {
       )}
 
       {cart.length === 0 ? (
-        <div className="rounded-md border border-border bg-surface p-6 text-center text-body text-ink-2">
-          {t('bill.emptyCart')}
-        </div>
+        catalogLoaded && catalog.length === 0 ? (
+          <div className="rounded-md border border-dashed border-border-strong bg-surface p-6 text-center space-y-3">
+            <PackagePlus className="mx-auto h-8 w-8 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="text-heading text-ink">{t('bill.noItemsTitle')}</p>
+              <p className="text-label text-ink-2">
+                {canEditProducts ? t('bill.noItemsHint') : t('bill.noItemsStaffHint')}
+              </p>
+            </div>
+            {canEditProducts && (
+              <Link
+                to="/items/new"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover px-4 min-h-touch text-label font-semibold text-on-accent"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>{t('items.addFirst')}</span>
+              </Link>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="rounded-md border border-border bg-surface p-6 text-center text-body text-ink-2">
+              {t('bill.emptyCart')}
+            </div>
+            {session && (
+              <RecentBills
+                businessId={session.activeBusinessId}
+                onOpen={(id) => void openRecentBill(id)}
+              />
+            )}
+          </>
+        )
       ) : (
         <div className="rounded-md border border-border bg-surface divide-y divide-border">
           {billCalc.lines.map((line, idx) => {
@@ -1319,7 +1276,7 @@ export function BillPage() {
 
       <BarcodeScannerModal
         open={scannerOpen}
-        allowContinuous
+        pauseAfterScan={false}
         onScan={handleBarcodeAdd}
         onAddMissingItem={(code) => {
           setScannerOpen(false);

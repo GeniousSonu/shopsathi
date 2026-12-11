@@ -94,6 +94,10 @@ Dependencies point downward only: UI → Repository → Domain/Local DB. Domain 
 - Session cached on device. Offline: cached session continues for up to 30 days; a disabled staff account is enforced at next successful sync.
 - Staff and role data are cached locally for offline permission checks, but the server (RLS) is the final authority on sync.
 - Recovery codes: 10 single-use codes, stored hashed, shown once.
+- **Accounts (M17):** `profiles` adds `email`, `email_verified_at`, `phone`, `avatar_url` (256px WebP data URL). Teammates can read name/avatar only (column grants); own private fields come from `get_my_profile()`, edits go through `update_my_profile()`. Email is server-owned.
+- **Email OTP:** Edge Function `account` (`send_email_code`, `verify_email_code`, `request_password_reset`, `reset_password`, `resolve_login`, `change_password`, `new_device_alert`). Codes: 6 digits, 10 min TTL, 5 tries, 60 s resend cooldown, 5/hour, stored as HMAC in server-only `email_otps`. Reset requests never reveal whether an account exists. Mail goes out via `_shared/email.ts` (Brevo or Resend HTTP API).
+- **Devices:** `device_sessions.auth_session_id` binds each device to its Supabase auth session. Signing a device out (`revoke_device_session`, `revoke_other_device_sessions`, `admin_end_user_sessions`) also deletes that `auth.sessions` row, so its refresh token stops working; the app logs out at its next `session_touch`. A newer sign-in on a signed-out device (JWT `amr` timestamp after the revocation) starts a fresh device session. Password reset ends all sessions; password change can end all others.
+- **Online login is server-checked:** with a cached account, the password is verified against Supabase when online (so a changed/reset password takes effect everywhere); the cached hash is used only offline.
 
 ### 3.4 Coins
 

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildUpiUri, calculateBill, validatePaymentsTotal } from './billing.js';
+import {
+  buildUpiUri,
+  calculateBill,
+  suggestCashTendered,
+  validatePaymentsTotal,
+} from './billing.js';
 import { DEFAULT_COIN_RULES } from './coins.js';
 import { ROLE_PRESETS } from './permissions.js';
 
@@ -80,5 +85,14 @@ describe('billing domain', () => {
     expect(uri).toContain('upi://pay?');
     expect(uri).toContain('pa=uncle%40upi');
     expect(uri).toContain('am=750.00');
+  });
+
+  it('suggests exact and next round cash amounts', () => {
+    expect(suggestCashTendered(179_800)).toEqual([179_800, 180_000, 200_000, 250_000]);
+    expect(suggestCashTendered(12_000)).toEqual([12_000, 15_000, 20_000, 50_000]);
+    expect(suggestCashTendered(49_900)).toEqual([49_900, 50_000, 100_000]);
+    expect(suggestCashTendered(50_000)).toEqual([50_000, 100_000]);
+    expect(suggestCashTendered(12_050)).toEqual([12_050, 13_000, 15_000, 20_000]);
+    expect(suggestCashTendered(0)).toEqual([]);
   });
 });

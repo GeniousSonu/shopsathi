@@ -15,7 +15,7 @@ Every agent MUST follow these rules in every session. If a rule blocks the task,
 
 - **Brand rule:** The product name is **Tillivo**. Use the `BRAND` constant (`@tillivo/shared`) and i18n `{{brand}}` interpolation. Never hardcode the name. Never reintroduce any retired name.
 - MUST NOT build anything in PRD Section 2 "Non-goals".
-- MUST NOT add paid services, email, SMS, payment gateways or custom-domain dependencies.
+- MUST NOT add paid services, SMS, payment gateways or custom-domain dependencies. Email is limited to M17 transactional account email (verification/reset codes, new sign-in alerts) through `supabase/functions/_shared/email.ts`; never send customer data, receipts or marketing by email.
 - MUST NOT start visual polish before milestone M14. Use `DESIGN.md` tokens and plain components until then.
 - Small refactors needed for the current task are fine. Large unrelated refactors are not.
 

@@ -8,6 +8,11 @@ import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
 import { SignupPage } from './features/auth/SignupPage';
 import { OnboardingPage } from './features/auth/OnboardingPage';
+import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
+import { VerifyEmailPage } from './features/auth/VerifyEmailPage';
+import { AccountPage } from './features/account/AccountPage';
+import { accountRepo } from './data/repos/accountRepo';
+import type { LocalSession } from './lib/db';
 import { BillPage } from './features/billing/BillPage';
 import { BusinessesPage } from './features/businesses/BusinessesPage';
 import { CustomerDetailPage } from './features/customers/CustomerDetailPage';
@@ -33,6 +38,12 @@ const ReportsPage = lazy(() =>
   import('./features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
 );
 
+/** Where a signed-in user lands from /login or /signup. */
+function homeFor(session: LocalSession): string {
+  if (accountRepo.getPendingEmail()) return '/verify-email';
+  return session.onboardingCompleted ? '/bill' : '/onboarding';
+}
+
 function AppRoutes() {
   const { session, loading } = useAuth();
   const { t } = useTranslation();
@@ -55,7 +66,7 @@ function AppRoutes() {
           path="/login"
           element={
             session ? (
-              <Navigate to={session.onboardingCompleted ? '/bill' : '/onboarding'} replace />
+              <Navigate to={homeFor(session)} replace />
             ) : (
               <LoginPage />
             )
@@ -65,7 +76,7 @@ function AppRoutes() {
           path="/signup"
           element={
             session ? (
-              <Navigate to={session.onboardingCompleted ? '/bill' : '/onboarding'} replace />
+              <Navigate to={homeFor(session)} replace />
             ) : (
               <SignupPage />
             )
@@ -82,6 +93,18 @@ function AppRoutes() {
               <OnboardingPage />
             )
           }
+        />
+        <Route
+          path="/verify-email"
+          element={session ? <VerifyEmailPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/forgot-password"
+          element={session ? <Navigate to="/bill" replace /> : <ForgotPasswordPage />}
+        />
+        <Route
+          path="/account/*"
+          element={session ? <AccountPage /> : <Navigate to="/login" replace />}
         />
         <Route path="/bill" element={session ? <BillPage /> : <Navigate to="/login" replace />} />
         <Route path="/items" element={session ? <ItemsPage /> : <Navigate to="/login" replace />} />

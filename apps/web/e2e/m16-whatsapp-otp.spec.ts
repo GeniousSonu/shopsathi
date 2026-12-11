@@ -73,7 +73,7 @@ test.describe('M16: WhatsApp Automation, OTP & Fallbacks', () => {
     page,
   }) => {
     await page.goto('/login');
-    await page.getByRole('button', { name: 'Forgot password?' }).click();
+    await page.getByRole('button', { name: 'Recover with WhatsApp instead' }).click();
     await expect(page.getByRole('heading', { name: 'Owner password recovery' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Send WhatsApp OTP' })).toBeVisible();
 

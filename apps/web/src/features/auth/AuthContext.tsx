@@ -1,11 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import {
-  BRAND,
-  DEFAULT_GRACE_DAYS,
-  DEFAULT_TRIAL_DAYS,
-  type AccessEvaluation,
-} from '@tillivo/shared';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { BRAND, DEFAULT_GRACE_DAYS, DEFAULT_TRIAL_DAYS, type AccessEvaluation } from '@tillivo/shared';
 import { authRepo } from '../../data/repos/authRepo';
+import { accountRepo, type AccountProfile } from '../../data/repos/accountRepo';
 import {
   getCachedAccessEvaluation,
   getCachedSupportContact,
@@ -13,13 +9,16 @@ import {
   subscribeAuthSync,
 } from '../../data/sync/silentSync';
 import { scheduleOcrAssetPrefetch } from '../../device/ocrClient';
-import { startProactiveSessionManager } from '../../lib/supabase';
+import { SESSION_ENDED_EVENT, startProactiveSessionManager } from '../../lib/supabase';
 import { getLocalPasskeyDescriptor, getLockTimeoutMinutes } from '../../lib/passkey';
 import { LockScreen } from './LockScreen';
 import type { LocalBusiness, LocalOrganization, LocalSession } from '../../lib/db';
 
 interface AuthContextValue {
   session: LocalSession | null;
+  /** Server profile (cached for offline). Null until loaded or for unconfigured/demo setups. */
+  profile: AccountProfile | null;
+  setProfile: (profile: AccountProfile) => void;
   organization: LocalOrganization | null;
   business: LocalBusiness | null;
   accessEvaluation: AccessEvaluation;
@@ -48,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [supportContact, setSupportContact] = useState('support@tillivo.in');
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(false);
+  const [profile, setProfile] = useState<AccountProfile | null>(null);
 
   const refreshSession = async () => {
     setLoading(true);
@@ -92,6 +92,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const sessionUserId = session?.userId;
   const sessionOrgId = session?.orgId;
+
+  useEffect(() => {
+    if (!sessionUserId) {
+      setProfile(null);
+      return;
+    }
+    setProfile(accountRepo.getCachedProfile(sessionUserId));
+    const load = () =>
+      void accountRepo.fetchProfile().then((fresh) => {
+        if (fresh?.userId === sessionUserId) setProfile(fresh);
+      });
+    load();
+    window.addEventListener('online', load);
+    return () => window.removeEventListener('online', load);
+  }, [sessionUserId]);
+
   useEffect(() => {
     if (!sessionUserId || !sessionOrgId) return;
     if (localStorage.getItem('tillivo.labelReader.enabled') !== 'false') {
@@ -130,10 +146,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccessEvaluation(DEFAULT_ACCESS);
   };
 
+  // Signed out remotely (Account > Devices on another device) or password was reset.
+  const logoutRef = useRef(logout);
+  logoutRef.current = logout;
+  useEffect(() => {
+    const onEnded = () => void logoutRef.current();
+    window.addEventListener(SESSION_ENDED_EVENT, onEnded);
+    return () => window.removeEventListener(SESSION_ENDED_EVENT, onEnded);
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
         session,
+        profile,
+        setProfile,
         organization,
         business,
         accessEvaluation,

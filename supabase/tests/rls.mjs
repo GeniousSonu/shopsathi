@@ -209,6 +209,46 @@ async function main() {
     ]);
     assert.equal(badRes.rows[0].data, null);
 
+    // M18 receipt v2: payments + coins earned on this bill, never the customer's identity
+    const custPub = 'aaaa6666-2222-2222-2222-222222222222';
+    const billPub = 'aaaa6666-3333-3333-3333-333333333333';
+    const tokPub = 'fedcba9876543210fedcba9876543210';
+    await client.query(
+      `INSERT INTO public.customers (id, org_id, phone, name, whatsapp_ok)
+       VALUES ($1, $2, '+919800000001', 'Receipt Person', true)`,
+      [custPub, orgA],
+    );
+    await client.query(
+      `INSERT INTO public.bills (id, business_id, bill_no, customer_id, subtotal_paise, total_paise, public_token, created_by)
+       VALUES ($1, $2, 'SHOE1-D1-000002', $3, 60000, 60000, $4, $5)`,
+      [billPub, bizA1, custPub, tokPub, ownerA],
+    );
+    await client.query(
+      `INSERT INTO public.payments (bill_id, business_id, method, amount_paise) VALUES
+        ($1, $2, 'cash', 20000), ($1, $2, 'upi', 40000), ($1, $2, 'credit', 0)`,
+      [billPub, bizA1],
+    );
+    await client.query(
+      `INSERT INTO public.coin_ledger (org_id, customer_id, business_id, bill_id, type, coins, created_by) VALUES
+        ($1, $2, $3, $4, 'earn', 10, $5), ($1, $2, $3, NULL, 'adjust', -3, $5)`,
+      [orgA, custPub, bizA1, billPub, ownerA],
+    );
+    const v2 = (await client.query('SELECT public.get_public_bill($1) AS data', [tokPub])).rows[0]
+      .data;
+    assert.deepEqual(v2.payments, [
+      { method: 'cash', amount_paise: 20000 },
+      { method: 'upi', amount_paise: 40000 },
+    ]);
+    assert.equal(v2.coins_earned, 10);
+    assert.equal(v2.customer_coin_balance, 7);
+    const v2Text = JSON.stringify(v2);
+    assert.ok(!v2Text.includes('9800000001') && !v2Text.includes('Receipt Person'));
+    assert.deepEqual(
+      (await client.query('SELECT public.get_public_bill($1) AS data', [tok])).rows[0].data
+        .payments,
+      [],
+    );
+
     // 6. M16 WhatsApp & OTP RLS tests
     const sessA = 'aaaa7777-1111-1111-1111-111111111111';
     const sessB = 'bbbb7777-1111-1111-1111-111111111111';
@@ -356,6 +396,81 @@ async function main() {
         orgA,
       ]);
       assert.equal(ds.rows.length, 0);
+    });
+
+    // M17: a NEW sign-in on a signed-out device starts a fresh session (amr timestamp after revoke)
+    await asUser(cashierA, async () => {
+      const claims = JSON.stringify({
+        session_id: '99999999-9999-4999-8999-999999999999',
+        amr: [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) + 5 }],
+      });
+      await client.query(`SELECT set_config('request.jwt.claims', $1, true)`, [claims]);
+      const res = await client.query(`SELECT public.session_touch('dev-cashier-2', 'Cashier Phone') AS st`);
+      assert.equal(res.rows[0].st.ok, true, 'fresh sign-in after revoke must work');
+      assert.equal(res.rows[0].st.is_new, true);
+      const active = await client.query(
+        `SELECT auth_session_id FROM public.device_sessions WHERE device_id = 'dev-cashier-2' AND revoked_at IS NULL`,
+      );
+      assert.equal(active.rows.length, 1);
+      assert.equal(active.rows[0].auth_session_id, '99999999-9999-4999-8999-999999999999');
+    });
+
+    // M17: sign out other devices keeps the current one
+    await client.query(
+      `INSERT INTO public.device_sessions (user_id, org_id, device_id, device_label, role, expires_at)
+       VALUES ($1, $2, 'owner-phone', 'Android', 'owner', now() + interval '15 days'),
+              ($1, $2, 'owner-laptop', 'Chrome on Windows', 'owner', now() + interval '15 days')`,
+      [ownerA, orgA],
+    );
+    await asUser(ownerA, async () => {
+      const res = await client.query(`SELECT public.revoke_other_device_sessions('owner-laptop') AS n`);
+      assert.equal(res.rows[0].n, 1);
+      const left = await client.query(
+        `SELECT device_id FROM public.device_sessions WHERE user_id = $1 AND revoked_at IS NULL`,
+        [ownerA],
+      );
+      assert.deepEqual(left.rows.map((r) => r.device_id), ['owner-laptop']);
+      await assert.rejects(
+        client.query(`SELECT public.admin_end_user_sessions($1, null)`, [ownerA]),
+        /permission denied/,
+        'service-role session helper must not be callable by clients',
+      );
+    });
+
+    // M17: profile edits go through update_my_profile; private fields come from get_my_profile
+    await asUser(cashierA, async () => {
+      const res = await client.query(
+        `SELECT public.update_my_profile('  Ravi K  ', '+91 98765-43210', 'hi', null, false) AS p`,
+      );
+      assert.equal(res.rows[0].p.display_name, 'Ravi K');
+      assert.equal(res.rows[0].p.phone, '+919876543210');
+      assert.equal(res.rows[0].p.language, 'hi');
+      const cleared = await client.query(`SELECT public.update_my_profile(null, '', null, null, false) AS p`);
+      assert.equal(cleared.rows[0].p.phone, null);
+      assert.equal(cleared.rows[0].p.display_name, 'Ravi K', 'NULL keeps existing values');
+    });
+    await asUser(cashierA, async () => {
+      await assert.rejects(
+        client.query(`SELECT public.update_my_profile(null, 'not-a-phone', null, null, false)`),
+        /profiles_phone_check/,
+      );
+    });
+    await asUser(cashierA, async () => {
+      await assert.rejects(
+        client.query(`SELECT public.update_my_profile(null, null, null, 'javascript:alert(1)', false)`),
+        /profiles_avatar_url_check/,
+      );
+    });
+
+    // M17: email OTP rows are server-only
+    await client.query(
+      `INSERT INTO public.email_otps (user_id, purpose, email, code_hash, expires_at)
+       VALUES ($1, 'verify_email', 'owner@example.com', 'hash', now() + interval '10 minutes')`,
+      [ownerA],
+    );
+    await asUser(ownerA, async () => {
+      const otps = await client.query('SELECT * FROM public.email_otps');
+      assert.equal(otps.rows.length, 0, 'email_otps must deny client SELECT');
     });
 
     // Part B: webauthn_credentials RLS (owner sees metadata, user sees own, outsider sees none, challenges hidden)

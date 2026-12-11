@@ -391,9 +391,12 @@ export async function signupOwner(
   await attachSupabaseMocks(context, state);
   await page.goto('/signup');
   await page.getByLabel('Shop name').fill(opts.shopName);
+  await page.getByLabel('Your name').fill('Test Owner');
+  await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
   await page.getByLabel('Username').fill(opts.username);
   await page.locator('#signup-password').fill(opts.password ?? 'secret1234');
   await page.locator('button[type="submit"]').click();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
   await page.getByRole('button', { name: opts.businessType ?? 'Shoe store' }).click();
   return state;
 }

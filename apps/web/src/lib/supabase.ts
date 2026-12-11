@@ -1,10 +1,13 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
-import { PROACTIVE_REFRESH_MARGIN_SEC, isTransientAuthError } from '@tillivo/shared';
+import { PROACTIVE_REFRESH_MARGIN_SEC, describeDevice, isTransientAuthError } from '@tillivo/shared';
 
 export const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+/** Fired when the cloud session can never be refreshed again; AuthProvider logs out locally. */
+export const SESSION_ENDED_EVENT = 'tillivo:session-ended';
 
 const IDB_NAME = 'tillivo_auth_kv';
 const IDB_STORE = 'kv';
@@ -148,11 +151,7 @@ export function getOrCreateDeviceId(): string {
 
 export function getDeviceLabel(): string {
   if (typeof navigator === 'undefined') return 'Device';
-  const ua = navigator.userAgent;
-  if (/Android/i.test(ua)) return 'Android Phone';
-  if (/iPhone|iPad/i.test(ua)) return 'iPhone / iPad';
-  if (/Mobile/i.test(ua)) return 'Mobile Browser';
-  return 'Desktop Browser';
+  return describeDevice(navigator.userAgent).label;
 }
 
 export const supabase: SupabaseClient | null =
@@ -231,6 +230,11 @@ async function runLockedRefresh(): Promise<Session | null> {
   if (res.data?.session) {
     scheduleProactiveRefresh(res.data.session);
     return res.data.session;
+  }
+  if (res.error && !isTransientAuthError(res.error) && typeof window !== 'undefined') {
+    // Refresh token is gone for good (signed out from another device, password reset).
+    // Unsynced bills stay in this device's outbox and upload after the next sign-in.
+    window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
   }
   return current;
 }

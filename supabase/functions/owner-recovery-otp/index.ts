@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { constantTimeEqual, generateNumericOtp, hmacSha256Hex } from '../_shared/crypto.ts';
+import { normalizeUsername } from '../_shared/auth.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -12,10 +13,7 @@ Deno.serve(async (req) => {
     const platformEnabled = Deno.env.get('WA_PLATFORM_SESSION_ENABLED') === 'true';
 
     const { action, username, code, newPassword, lang = 'en' } = await req.json();
-    const cleanUser = String(username ?? '')
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]/g, '');
+    const cleanUser = normalizeUsername(String(username ?? ''));
     if (!cleanUser) {
       return jsonResponse({
         ok: true,

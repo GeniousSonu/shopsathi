@@ -5,9 +5,11 @@ import { useTranslation } from 'react-i18next';
 import {
   BarChart3,
   Building2,
+  ChevronRight,
   ClipboardList,
   Loader2,
   LogOut,
+  MailWarning,
   MoreHorizontal,
   Package,
   ReceiptText,
@@ -16,25 +18,35 @@ import {
   Tag,
   UserCog,
   Users,
+  X,
 } from 'lucide-react';
 import { BRAND } from '@tillivo/shared';
+import { Avatar } from './Avatar';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { TillivoLogo } from './TillivoLogo';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
-import { useAppUpdate } from '../hooks/useAppUpdate';
 import { useAuth } from '../features/auth/AuthContext';
 import { businessRepo } from '../data/repos/businessRepo';
 import { consumeResetNotice } from '../data/sync/silentSync';
 import { subscribeGlobalErrors } from '../lib/globalErrors';
 import { db } from '../lib/db';
 
+const VERIFY_BANNER_KEY = 'tillivo:verify_banner_dismissed';
+
 export function AppShell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isOnline = useOnlineStatus();
-  const appUpdate = useAppUpdate();
-  const { session, business, accessEvaluation, supportContact, logout, refreshSession } = useAuth();
+  const { session, profile, business, accessEvaluation, supportContact, logout, refreshSession } =
+    useAuth();
+  const [verifyBannerDismissed, setVerifyBannerDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem(VERIFY_BANNER_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [showCalmOfflineLine, setShowCalmOfflineLine] = useState(false);
@@ -67,6 +79,23 @@ export function AppShell() {
   const isOnboarding = pathname === '/onboarding';
   const isAuthenticatedShell = Boolean(session) && !isOnboarding;
   const isOwner = session?.role === 'owner';
+  const displayName = profile?.displayName || session?.displayName || '';
+  // Owners without a verified email can't reset their password by email: nudge until done.
+  const showVerifyBanner =
+    isOwner &&
+    Boolean(profile) &&
+    !profile?.emailVerifiedAt &&
+    !verifyBannerDismissed &&
+    !pathname.startsWith('/account') &&
+    pathname !== '/verify-email';
+  const dismissVerifyBanner = () => {
+    setVerifyBannerDismissed(true);
+    try {
+      sessionStorage.setItem(VERIFY_BANNER_KEY, '1');
+    } catch {
+      // Private mode: the banner just stays hidden until reload.
+    }
+  };
 
   const envUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -254,7 +283,7 @@ export function AppShell() {
           {session?.role !== 'cashier' && (
             <div className="space-y-1">
               <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">
-                {t('nav.sectionOperations')}
+                Operations
               </p>
               {sidebarOps.map((item) => {
                 const Icon = item.icon;
@@ -281,7 +310,7 @@ export function AppShell() {
           {sidebarShop.length > 0 && (
             <div className="space-y-1">
               <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">
-                {t('nav.sectionShop')}
+                Shop
               </p>
               {sidebarShop.map((item) => {
                 const Icon = item.icon;
@@ -307,6 +336,23 @@ export function AppShell() {
         </nav>
 
         <div className="p-3 border-t border-border space-y-2">
+          <NavLink
+            to="/account"
+            className={({ isActive }) =>
+              `flex items-center gap-2.5 rounded-md px-2 py-2 transition-colors ${
+                isActive ? 'bg-accent-soft' : 'hover:bg-surface-2'
+              }`
+            }
+          >
+            <Avatar name={displayName} src={profile?.avatarUrl} size="sm" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-label font-semibold text-ink">{displayName}</span>
+              <span className="block truncate text-caption text-ink-2">
+                {t('nav.account')}
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+          </NavLink>
           <div className="flex items-center justify-between gap-2">
             <LanguageSwitcher />
             <button
@@ -366,6 +412,13 @@ export function AppShell() {
 
             <div className="flex items-center gap-2 shrink-0">
               <LanguageSwitcher />
+              <Link
+                to="/account"
+                aria-label={t('nav.account')}
+                className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-full"
+              >
+                <Avatar name={displayName} src={profile?.avatarUrl} size="sm" />
+              </Link>
             </div>
           </div>
         </header>
@@ -379,26 +432,6 @@ export function AppShell() {
             {t('sync.calmOfflineLine', {
               defaultValue: 'No internet. Everything is saved on this phone.',
             })}
-          </div>
-        )}
-
-        {/* New version ready. Normally it installs itself at once; this strip only appears
-            when the update is being held back so a bill in progress is not lost. */}
-        {appUpdate.status === 'ready' && (
-          <div
-            role="status"
-            className="flex items-center justify-between gap-2 border-b border-accent-border bg-accent-soft px-4 py-2 text-label text-ink"
-          >
-            <span>
-              {appUpdate.heldForBusy ? t('pwa.update.heldForSale') : t('pwa.update.readyNow')}
-            </span>
-            <button
-              type="button"
-              onClick={() => void appUpdate.apply()}
-              className="rounded px-2 py-1 text-caption font-semibold text-accent underline min-h-touch"
-            >
-              {t('pwa.update.applyNow')}
-            </button>
           </div>
         )}
 
@@ -418,6 +451,34 @@ export function AppShell() {
             >
               {t('common.dismiss')}
             </button>
+          </div>
+        )}
+
+        {showVerifyBanner && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-2 border-b border-accent-border bg-accent-soft px-4 py-1.5 text-label text-ink"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <MailWarning className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate">{t('account.email.bannerBody')}</span>
+            </span>
+            <span className="flex shrink-0 items-center">
+              <Link
+                to="/account"
+                className="inline-flex min-h-touch items-center rounded px-2 font-semibold text-accent hover:underline"
+              >
+                {t('account.email.bannerAction')}
+              </Link>
+              <button
+                type="button"
+                onClick={dismissVerifyBanner}
+                aria-label={t('common.dismiss')}
+                className="inline-flex min-h-touch min-w-touch items-center justify-center rounded text-ink-2 hover:text-ink"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </span>
           </div>
         )}
 

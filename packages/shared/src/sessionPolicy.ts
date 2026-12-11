@@ -3,6 +3,7 @@ export const DEFAULT_STAFF_SESSION_DAYS = 7;
 export const ALLOWED_STAFF_SESSION_DAYS = [7, 15] as const;
 export const ABSOLUTE_SESSION_CAP_DAYS = 90;
 export const PROACTIVE_REFRESH_MARGIN_SEC = 300; // 5 minutes before JWT expiry
+export const SESSION_GRACE_PERIOD_SEC = 60; // 1 minute grace for clock skew/transient expiry
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -40,7 +41,7 @@ export function isDeviceSessionValid(
     return { valid: false, reason: 'absolute_cap' };
   }
   const expMs = new Date(session.expiresAt).getTime();
-  if (!Number.isFinite(expMs) || nowMs >= expMs) {
+  if (!Number.isFinite(expMs) || nowMs >= expMs + SESSION_GRACE_PERIOD_SEC * 1000) {
     return { valid: false, reason: 'expired' };
   }
   return { valid: true };

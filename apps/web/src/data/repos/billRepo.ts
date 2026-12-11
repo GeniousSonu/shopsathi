@@ -339,4 +339,26 @@ export const billRepo = {
       .reduce((sum, c) => sum + c.coins, 0);
     return { bill, items, payments, earnedCoins };
   },
+
+  /** Newest bills of one business with the customer's display name (walks the createdAt index). */
+  async listRecentBills(
+    businessId: string,
+    limit = 5,
+  ): Promise<Array<{ bill: LocalBill; customerName: string | null }>> {
+    const bills = await db.bills
+      .orderBy('createdAt')
+      .reverse()
+      .filter((b) => b.businessId === businessId)
+      .limit(limit)
+      .toArray();
+    const ids = [...new Set(bills.map((b) => b.customerId).filter((id): id is string => !!id))];
+    const customers = ids.length ? await db.customers.bulkGet(ids) : [];
+    const names = new Map(
+      customers.filter((c) => !!c).map((c) => [c.id, c.name.trim() || c.phone]),
+    );
+    return bills.map((bill) => ({
+      bill,
+      customerName: bill.customerId ? (names.get(bill.customerId) ?? null) : null,
+    }));
+  },
 };

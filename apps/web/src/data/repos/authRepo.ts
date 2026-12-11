@@ -26,7 +26,13 @@ import {
   type LocalOrganization,
   type LocalSession,
 } from '../../lib/db';
-import { generateRecoveryCodes, generateUuid, hashSaltedSecret, randomHex } from '../../lib/crypto';
+import {
+  freshSecret,
+  generateRecoveryCodes,
+  generateUuid,
+  hashSaltedSecret,
+  randomHex,
+} from '../../lib/crypto';
 import { extractEdgeError } from '../../lib/edgeError';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { authenticateWithPasskey } from '../../lib/passkey';
@@ -35,6 +41,24 @@ import { enqueueOutbox, requestPersistentStorage } from '../sync/syncEngine';
 
 const MAX_PIN_ATTEMPTS = 5;
 const LOCK_MINUTES = 10;
+const ONLINE_VERIFY_TIMEOUT_MS = 8000;
+
+/**
+ * Asks Supabase whether the password is right (and starts the cloud session if so).
+ * true/false = the server answered; null = offline, timed out or server error (use the cache).
+ */
+async function verifyPasswordOnline(username: string, password: string): Promise<boolean | null> {
+  if (!isSupabaseConfigured || !supabase || !navigator.onLine) return null;
+  const res = await Promise.race([
+    supabase.auth.signInWithPassword({ email: toAuthEmail(username), password }),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), ONLINE_VERIFY_TIMEOUT_MS)),
+  ]).catch(() => null);
+  if (!res) return null;
+  if (res.data?.session) return true;
+  const status = res.error?.status ?? 0;
+  if (status === 429) throw new AuthRepoError('auth.errors.rateLimited');
+  return status >= 400 && status < 500 && status !== 408 ? false : null;
+}
 const LAST_SIGNIN_KEY = 'tillivo:last_signin';
 const RECOVERY_PENDING_KEY = 'tillivo:recovery_pending';
 
@@ -400,8 +424,11 @@ export const authRepo = {
         throw new AuthRepoError('auth.errors.accountLocked');
       }
 
-      const candidate = await hashSaltedSecret(password, account.salt);
-      if (candidate !== account.secretHash) {
+      // Online, the server decides (the password may have been changed or reset on another
+      // device). Offline or unreachable, fall back to the hash cached on this device.
+      const serverVerdict = await verifyPasswordOnline(cleanUsername, password);
+      const localMatch = (await hashSaltedSecret(password, account.salt)) === account.secretHash;
+      if (!(serverVerdict ?? localMatch)) {
         const nextAttempts = account.failedAttempts + 1;
         const locked = nextAttempts >= MAX_PIN_ATTEMPTS;
         await metaDb.authAccounts.update(account.id, {
@@ -414,10 +441,12 @@ export const authRepo = {
         );
       }
 
-      if (account.failedAttempts > 0 || account.lockedUntil) {
+      const passwordChangedElsewhere = serverVerdict === true && !localMatch;
+      if (account.failedAttempts > 0 || account.lockedUntil || passwordChangedElsewhere) {
         await metaDb.authAccounts.update(account.id, {
           failedAttempts: 0,
           lockedUntil: null,
+          ...(passwordChangedElsewhere ? await freshSecret(password) : {}),
           updatedAt: new Date().toISOString(),
         });
       }
@@ -453,7 +482,8 @@ export const authRepo = {
         shopCode: account.shopCode,
       });
 
-      if (isSupabaseConfigured && supabase && navigator.onLine) {
+      if (serverVerdict === null && isSupabaseConfigured && supabase && navigator.onLine) {
+        // Server was unreachable just now; try to get a cloud session in the background.
         void supabase.auth
           .signInWithPassword({
             email: toAuthEmail(cleanUsername),
@@ -1024,42 +1054,6 @@ export const authRepo = {
     }
     await metaDb.sessions.delete('current');
     broadcastAuthSync({ type: 'logout' });
-  },
-
-  async listDeviceSessions(orgId: string): Promise<
-    Array<{
-      id: string;
-      user_id: string;
-      device_id: string;
-      device_label: string;
-      role: string;
-      last_seen_at: string;
-      expires_at: string;
-      revoked_at: string | null;
-    }>
-  > {
-    if (!isSupabaseConfigured || !supabase || !navigator.onLine) return [];
-    const { data, error } = await supabase
-      .from('device_sessions')
-      .select('id, user_id, device_id, device_label, role, last_seen_at, expires_at, revoked_at')
-      .eq('org_id', orgId)
-      .is('revoked_at', null)
-      .order('last_seen_at', { ascending: false });
-    if (error || !data) return [];
-    return data;
-  },
-
-  async revokeDeviceSession(params: {
-    sessionId?: string;
-    revokeAll?: boolean;
-    targetUserId?: string;
-  }): Promise<void> {
-    if (!isSupabaseConfigured || !supabase || !navigator.onLine) return;
-    await supabase.rpc('revoke_device_session', {
-      p_session_id: params.sessionId ?? null,
-      p_revoke_all: Boolean(params.revokeAll),
-      p_target_user_id: params.targetUserId ?? null,
-    });
   },
 
   async updateStaffSessionDays(days: 7 | 15): Promise<void> {

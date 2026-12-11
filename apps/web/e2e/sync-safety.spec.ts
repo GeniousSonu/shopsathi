@@ -12,9 +12,12 @@ test.describe('Silent sync, multi-org isolation, and safe reset (reproduction)',
 
     await page.goto('/signup');
     await page.getByLabel('Shop name').fill('Sync Shop');
+    await page.getByLabel('Your name').fill('Test Owner');
+    await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page.getByLabel('Username').fill('syncowner');
     await page.locator('#signup-password').fill('secret1234');
     await page.locator('button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
     await expect(page.getByRole('heading', { name: 'What kind of shop is this?' })).toBeVisible();
     await page.getByRole('button', { name: 'Shoe store' }).click();
 
@@ -47,9 +50,12 @@ test.describe('Silent sync, multi-org isolation, and safe reset (reproduction)',
 
     await page.goto('/signup');
     await page.getByLabel('Shop name').fill('Shop Alpha');
+    await page.getByLabel('Your name').fill('Test Owner');
+    await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page.getByLabel('Username').fill('alphaowner');
     await page.locator('#signup-password').fill('secret1234');
     await page.locator('button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
     await expect(page.getByRole('heading', { name: 'What kind of shop is this?' })).toBeVisible();
     await page.getByRole('button', { name: 'Shoe store' }).click();
 
@@ -69,9 +75,12 @@ test.describe('Silent sync, multi-org isolation, and safe reset (reproduction)',
 
     await page.goto('/signup');
     await page.getByLabel('Shop name').fill('Wipe Shop');
+    await page.getByLabel('Your name').fill('Test Owner');
+    await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page.getByLabel('Username').fill('wipeowner');
     await page.locator('#signup-password').fill('secret1234');
     await page.locator('button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
     await expect(page.getByRole('heading', { name: 'What kind of shop is this?' })).toBeVisible();
     await page.getByRole('button', { name: 'Shoe store' }).click();
 
@@ -99,9 +108,12 @@ test.describe('Silent sync, multi-org isolation, and safe reset (reproduction)',
 
     await page.goto('/signup');
     await page.getByLabel('Shop name').fill('Expired Shop');
+    await page.getByLabel('Your name').fill('Test Owner');
+    await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page.getByLabel('Username').fill('expiredowner');
     await page.locator('#signup-password').fill('secret1234');
     await page.locator('button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
     await expect(page.getByRole('heading', { name: 'What kind of shop is this?' })).toBeVisible();
     await page.getByRole('button', { name: 'Shoe store' }).click();
 

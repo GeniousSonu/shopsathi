@@ -1,28 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import {
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  Fingerprint,
-  KeyRound,
-  Loader2,
-  Store,
-  UserCheck,
-  Zap,
-} from 'lucide-react';
-import { normalizeUsername } from '@tillivo/shared';
+import { ArrowLeft, Eye, EyeOff, Fingerprint, KeyRound, Loader2, Store, UserCheck, Zap } from 'lucide-react';
+import { isValidEmail, normalizeUsername } from '@tillivo/shared';
 import { AuthRepoError, authRepo } from '../../data/repos/authRepo';
+import { accountRepo } from '../../data/repos/accountRepo';
 import { whatsappRepo } from '../../data/repos/whatsappRepo';
 import { getLocalPasskeyDescriptor, isPlatformPasskeySupported } from '../../lib/passkey';
 import { useAuth } from './AuthContext';
 
+// Owners sign in with their username or their verified email.
 const ownerLoginSchema = z.object({
-  username: z.string().refine((v) => normalizeUsername(v).length >= 3, { message: 'short' }),
+  username: z
+    .string()
+    .refine((v) => (v.includes('@') ? isValidEmail(v) : normalizeUsername(v).length >= 3), {
+      message: 'short',
+    }),
   password: z.string().min(6),
 });
 
@@ -38,6 +34,8 @@ type StaffLoginForm = z.infer<typeof staffLoginSchema>;
 export function LoginPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const resetDoneFor = (location.state as { resetDoneFor?: string } | null)?.resetDoneFor;
   const { refreshSession } = useAuth();
   const lastHint = authRepo.getLastSignInHint();
   const [mode, setMode] = useState<'owner' | 'staff'>(lastHint?.mode ?? 'owner');
@@ -79,7 +77,7 @@ export function LoginPage() {
   const ownerForm = useForm<OwnerLoginForm>({
     resolver: zodResolver(ownerLoginSchema),
     defaultValues: {
-      username: lastHint?.mode === 'owner' ? lastHint.username : '',
+      username: resetDoneFor ?? (lastHint?.mode === 'owner' ? lastHint.username : ''),
       password: '',
     },
   });
@@ -118,7 +116,10 @@ export function LoginPage() {
     setServerError(null);
     setShowDetails(false);
     try {
-      const session = await authRepo.ownerLogin(values.username, values.password);
+      const username = values.username.includes('@')
+        ? await accountRepo.resolveEmailLogin(values.username, values.password)
+        : values.username;
+      const session = await authRepo.ownerLogin(username, values.password);
       await refreshSession();
       navigate(session.onboardingCompleted ? '/bill' : '/onboarding');
     } catch (err) {
@@ -165,7 +166,9 @@ export function LoginPage() {
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-50 min-h-[52px] px-4 text-body font-semibold text-on-accent"
           >
             <Fingerprint className="h-5 w-5" aria-hidden="true" />
-            <span>{passkeyBusy ? t('passkey.signingIn') : t('passkey.loginWithPasskey')}</span>
+            <span>
+              {passkeyBusy ? t('passkey.signingIn') : t('passkey.loginWithPasskey')}
+            </span>
           </button>
         )}
 
@@ -228,6 +231,15 @@ export function LoginPage() {
           </button>
         </div>
 
+        {resetDoneFor && !serverError && (
+          <p
+            role="status"
+            className="rounded-md bg-success-soft px-3 py-2.5 text-label font-medium text-success"
+          >
+            {t('auth.forgot.done')}
+          </p>
+        )}
+
         {serverError && (
           <div
             role="alert"
@@ -258,7 +270,7 @@ export function LoginPage() {
                 htmlFor="owner-username"
                 className="block text-label font-medium text-ink mb-1"
               >
-                {t('auth.username')}
+                {t('auth.usernameOrEmail')}
               </label>
               <input
                 id="owner-username"
@@ -272,6 +284,8 @@ export function LoginPage() {
                 required
                 {...ownerForm.register('username', {
                   onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                    // Emails are left as typed; usernames are normalised live.
+                    if (e.target.value.includes('@')) return;
                     const cleaned = normalizeUsername(e.target.value);
                     if (cleaned !== e.target.value) {
                       ownerForm.setValue('username', cleaned, { shouldValidate: true });
@@ -281,17 +295,24 @@ export function LoginPage() {
                 className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
               />
               {ownerForm.formState.errors.username && (
-                <p className="mt-1 text-caption text-danger">{t('auth.errors.usernameShort')}</p>
+                <p className="mt-1 text-caption text-danger">
+                  {t('auth.errors.identifierInvalid')}
+                </p>
               )}
             </div>
 
             <div>
-              <label
-                htmlFor="owner-password"
-                className="block text-label font-medium text-ink mb-1"
-              >
-                Password
-              </label>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <label htmlFor="owner-password" className="block text-label font-medium text-ink">
+                  {t('auth.passwordPlain')}
+                </label>
+                <Link
+                  to="/forgot-password"
+                  className="-my-3 inline-flex min-h-touch items-center px-1 text-caption font-medium text-accent hover:underline"
+                >
+                  {t('auth.forgotPassword')}
+                </Link>
+              </div>
               <div className="relative">
                 <input
                   id="owner-password"
@@ -305,7 +326,11 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={
+                    showPassword
+                      ? t('account.security.hidePassword')
+                      : t('account.security.showPassword')
+                  }
                   aria-pressed={showPassword}
                   className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-ink-2"
                 >
@@ -341,9 +366,9 @@ export function LoginPage() {
                   setRecoveryOpen((v) => !v);
                   setRecMessage(null);
                 }}
-                className="text-label font-medium text-accent min-h-touch"
+                className="text-label font-medium text-ink-2 hover:text-ink min-h-touch"
               >
-                {t('wa.forgotPassword')}
+                {t('auth.recoverWithWhatsApp')}
               </button>
             </div>
           </form>

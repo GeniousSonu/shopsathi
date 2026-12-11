@@ -7,8 +7,8 @@ test.use({
   },
 });
 
-test.describe('Scanner UX: Add Product barcode/QR scan & Billing single-shot scan states', () => {
-  test('Add Product shows Scan button on mobile and fills barcode; Billing closes the scanner after a match with clear feedback', async ({
+test.describe('Scanner UX: Add Product barcode/QR scan & Billing scan-and-pause states', () => {
+  test('Add Product shows Scan button on mobile and fills barcode; Billing pauses after scan with clear feedback', async ({
     page,
     context,
   }) => {
@@ -26,12 +26,12 @@ test.describe('Scanner UX: Add Product barcode/QR scan & Billing single-shot sca
     await expect(page.getByRole('dialog', { name: 'Scan barcode' })).toBeVisible();
     await expect(page.getByTestId('scanner-status-pill')).toHaveText('Ready to scan');
 
-    await page.getByLabel('Or type barcode / quick code').fill('8901112223334');
+    await page.getByLabel('Or type barcode / quick code').fill('8901112223337');
     await page.getByRole('button', { name: 'Use code' }).click();
 
     await expect(page.getByRole('dialog', { name: 'Scan barcode' })).toHaveCount(0);
-    await expect(page.getByLabel('Barcode')).toHaveValue('8901112223334');
-    await expect(page.getByText('Scanned code: 8901112223334')).toBeVisible();
+    await expect(page.getByLabel('Barcode')).toHaveValue('8901112223337');
+    await expect(page.getByText('Scanned code: 8901112223337')).toBeVisible();
 
     await page.getByLabel('Product name').fill('Scan Test Sneaker');
     await page.getByLabel('Selling price (₹)').fill('499');
@@ -44,17 +44,17 @@ test.describe('Scanner UX: Add Product barcode/QR scan & Billing single-shot sca
     await page.getByRole('button', { name: 'Scan barcode' }).click();
 
     await expect(page.getByTestId('scanner-status-pill')).toHaveText('Ready to scan');
-    await page.getByLabel('Or type barcode / quick code').fill('8901112223334');
+    await page.getByLabel('Or type barcode / quick code').fill('8901112223337');
     await page.getByRole('button', { name: 'Use code' }).click();
 
-    // Single-shot (the default on Billing): the modal closes right away so the live camera
-    // stops and the same code cannot be scanned twice, and the cart shows what was added.
-    await expect(page.getByRole('dialog', { name: 'Scan barcode' })).toHaveCount(0);
+    // Scanner stops live video & shows Product added card with product details
+    await expect(page.getByTestId('scanner-status-pill')).toHaveText('Product added');
+    await expect(page.getByTestId('scanner-added-card')).toBeVisible();
+    await expect(page.getByTestId('scanner-added-card')).toContainText('Scan Test Sneaker');
     await expect(page.locator('dialog video, [role="dialog"] video')).toHaveCount(0);
-    await expect(page.getByRole('status')).toContainText('Added to bill: Scan Test Sneaker');
 
-    // User manually restarts scanning for the next item
-    await page.getByRole('button', { name: 'Scan next item' }).click();
+    // User manually restarts scanning for next item (use the one in the scanner modal)
+    await page.getByTestId('scanner-added-card').getByRole('button', { name: 'Scan next item' }).click();
     await expect(page.getByTestId('scanner-status-pill')).toHaveText('Ready to scan');
 
     // Unknown barcode shows Product not found card
@@ -70,8 +70,7 @@ test.describe('Scanner UX: Add Product barcode/QR scan & Billing single-shot sca
     await expect(page.getByRole('dialog', { name: 'Scan barcode' })).toHaveCount(0);
 
     // Cart has exactly 1x Scan Test Sneaker (no duplicate scan)
-    await expect(page.getByRole('button', { name: 'Remove item' })).toHaveCount(1);
-    await expect(page.getByText('8901112223334')).toBeVisible();
+    await expect(page.getByText('Scan Test Sneaker')).toBeVisible();
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,

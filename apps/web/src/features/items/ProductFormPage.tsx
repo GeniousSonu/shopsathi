@@ -855,6 +855,7 @@ export function ProductFormPage() {
 
       <BarcodeScannerModal
         open={barcodeScannerOpen}
+        allowContinuous
         onScan={(code) => {
           markDirty('barcode');
           setBarcode(code);

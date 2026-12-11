@@ -4,19 +4,24 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Store } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Mail, Store } from 'lucide-react';
 import {
   SUPPORTED_LANGUAGES,
   generateUuidV7,
+  isValidEmail,
   isValidUsername,
+  normalizeEmail,
   normalizeUsername,
   type SupportedLanguage,
 } from '@tillivo/shared';
 import { AuthRepoError, authRepo } from '../../data/repos/authRepo';
+import { accountRepo } from '../../data/repos/accountRepo';
 import { useAuth } from './AuthContext';
 
 const signupSchema = z.object({
   shopName: z.string().trim().min(2),
+  ownerName: z.string().trim().min(1).max(60),
+  email: z.string().refine((val) => isValidEmail(val), { message: 'invalid_email' }),
   username: z.string().refine((val) => isValidUsername(val), { message: 'invalid_username' }),
   password: z.string().min(6),
 });
@@ -35,7 +40,7 @@ export function SignupPage() {
 
   const form = useForm<SignupForm>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { shopName: '', username: '', password: '' },
+    defaultValues: { shopName: '', ownerName: '', email: '', username: '', password: '' },
   });
 
   const watchedUsername = form.watch('username');
@@ -62,8 +67,11 @@ export function SignupPage() {
         idempotencyKey = generateUuidV7();
       }
 
+      // Read by App's redirect: after sign-up the owner lands on the verify-email step.
+      accountRepo.setPendingEmail(normalizeEmail(values.email));
       await authRepo.ownerSignUp({
         shopName: values.shopName.trim(),
+        ownerName: values.ownerName.trim(),
         username: normalizeUsername(values.username),
         password: values.password,
         language: currentLang,
@@ -75,8 +83,9 @@ export function SignupPage() {
         setShowDetails(false);
       }
       await refreshSession();
-      navigate('/onboarding', { replace: true });
+      navigate('/verify-email', { replace: true });
     } catch (err) {
+      accountRepo.setPendingEmail(null);
       const key = err instanceof Error ? err.message : 'auth.errors.signupFailed';
       const detailCode = err instanceof AuthRepoError ? err.detailCode : undefined;
       setServerError({ message: t(key), detailCode });
@@ -147,6 +156,57 @@ export function SignupPage() {
           </div>
 
           <div>
+            <label
+              htmlFor="signup-owner-name"
+              className="block text-label font-medium text-ink mb-1"
+            >
+              {t('auth.ownerName')}
+            </label>
+            <input
+              id="signup-owner-name"
+              type="text"
+              autoComplete="name"
+              enterKeyHint="next"
+              maxLength={60}
+              required
+              {...form.register('ownerName')}
+              className="w-full h-12 rounded-md border border-border bg-surface px-3 text-body text-ink"
+            />
+            {form.formState.errors.ownerName && (
+              <p className="mt-1 text-caption text-danger">{t('auth.errors.required')}</p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="signup-email" className="block text-label font-medium text-ink mb-1">
+              {t('auth.emailLabel')}
+            </label>
+            <div className="relative">
+              <Mail
+                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-3"
+                aria-hidden="true"
+              />
+              <input
+                id="signup-email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="next"
+                placeholder={t('account.email.placeholder')}
+                required
+                {...form.register('email')}
+                className="w-full h-12 rounded-md border border-border bg-surface pl-10 pr-3 text-body text-ink"
+              />
+            </div>
+            <p className="mt-1 text-caption text-ink-2">{t('auth.emailHint')}</p>
+            {form.formState.errors.email && (
+              <p className="mt-1 text-caption text-danger">{t('account.errors.email_invalid')}</p>
+            )}
+          </div>
+
+          <div>
             <div className="flex items-center justify-between mb-1">
               <label htmlFor="signup-username" className="block text-label font-medium text-ink">
                 {t('auth.username')}
@@ -201,7 +261,11 @@ export function SignupPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={
+                  showPassword
+                    ? t('account.security.hidePassword')
+                    : t('account.security.showPassword')
+                }
                 aria-pressed={showPassword}
                 className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-ink-2"
               >

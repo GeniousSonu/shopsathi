@@ -46,9 +46,12 @@ test.describe('Label Reader: on-device OCR, privacy, same-model-new-size, offlin
 
     await page.goto('/signup');
     await page.getByLabel('Shop name').fill('Label Shoe Shop');
+    await page.getByLabel('Your name').fill('Test Owner');
+    await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page.getByLabel('Username').fill('labelowner');
     await page.locator('#signup-password').fill('secret1234');
     await page.locator('button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
     await expect(page.getByRole('heading', { name: 'What kind of shop is this?' })).toBeVisible();
     await page.getByRole('button', { name: 'Shoe store' }).click();
 
@@ -155,9 +158,12 @@ test.describe('Label Reader: on-device OCR, privacy, same-model-new-size, offlin
 
     await page.goto('/signup');
     await page.getByLabel('Shop name').fill('Offline Label Shop');
+    await page.getByLabel('Your name').fill('Test Owner');
+    await page.getByLabel('Email', { exact: true }).fill('owner@example.com');
     await page.getByLabel('Username').fill('offlabel');
     await page.locator('#signup-password').fill('secret1234');
     await page.locator('button[type="submit"]').click();
+    await page.getByRole('button', { name: 'Skip for now' }).click();
     await page.getByRole('button', { name: 'Shoe store' }).click();
 
     await page.getByRole('link', { name: 'Items' }).click();
